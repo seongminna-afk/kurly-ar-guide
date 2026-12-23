@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AR 길안내 · 동선 편집기</title>
+<style>
+  :root{--p:#5f0080;--pl:#f7f0fa;--line:#e2cfeb;--warn:#ffd400}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f4f2f6;color:#222}
+  button,select,input,textarea{font:inherit}
+  button{border:1.5px solid var(--line);background:#fff;color:var(--p);border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
+  button:hover{background:var(--pl)}
+  button.main{background:var(--p);color:#fff;border-color:var(--p)}
+  button.main:hover{background:#7a1fa8}
+  button:disabled{opacity:.45;cursor:default}
+  button.danger{color:#c0392b;border-color:#f0c4c0}
+  header{position:sticky;top:0;z-index:20;background:var(--p);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px #0003}
+  header h1{font-size:19px;margin:0 12px 0 0}
+  header .sp{flex:1}
+  header button{border-color:#fff6;background:#ffffff22;color:#fff}
+  header button:hover{background:#ffffff44}
+  header button.main{background:#fff;color:var(--p);border-color:#fff}
+  header button.main:hover{background:#f3e6f9}
+  #status{font-size:13px;opacity:.9}
+  #status.dirty{color:#ffe066;font-weight:700}
+  #notice{display:none;margin:12px 20px 0;padding:10px 14px;border-radius:12px;background:#fff4c2;border:1.5px solid #e0b800;font-size:14px;line-height:1.5}
+  #notice button{margin-left:8px}
+  .wrap{display:flex;gap:18px;padding:16px 20px 80px;align-items:flex-start}
+  nav{position:sticky;top:76px;width:230px;flex:none;background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 8px #0001}
+  nav h3{margin:4px 4px 10px;font-size:14px;color:var(--p)}
+  nav button{display:block;width:100%;text-align:left;margin-bottom:6px;font-size:14px}
+  nav button.on{background:var(--p);color:#fff;border-color:var(--p)}
+  nav .help{font-size:12px;color:#666;line-height:1.55;margin:12px 4px 0}
+  main{flex:1;min-width:0}
+  .rhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .rhead h2{margin:0;font-size:20px;color:var(--p)}
+  .rhead input{flex:1;min-width:220px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px}
+  .seg{background:#fff;border-radius:16px;margin-bottom:16px;box-shadow:0 2px 8px #0001;overflow:hidden}
+  .seghead{background:var(--pl);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1.5px solid var(--line)}
+  .seghead input{font-weight:800;color:var(--p);border:1.5px solid transparent;background:transparent;border-radius:8px;padding:4px 6px;min-width:280px}
+  .seghead input:hover,.seghead input:focus{border-color:var(--line);background:#fff}
+  .shared{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#7a4a8f}
+  .step{display:flex;gap:14px;padding:14px;border-bottom:1px solid #eee}
+  .step:last-child{border-bottom:0}
+  .step.haswarn{background:#fffbe6}
+  .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .photo{flex:none;width:120px}
+  .pbox{position:relative;width:120px;height:213px;border-radius:12px;overflow:hidden;background:#ddd;border:2px solid #ccc;cursor:zoom-in}
+  .pbox img{width:100%;height:100%;object-fit:cover;display:block}
+  .pbox svg{position:absolute;left:25%;bottom:2%;width:50%;height:50%}
+  .pbox .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px;text-align:center;padding:8px}
+  .photo select{width:120px;margin-top:6px;font-size:12px;padding:3px}
+  .photo button{width:120px;margin-top:4px;font-size:12px;padding:4px}
+  .fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row label{font-size:13px;font-weight:700;color:#555;min-width:56px}
+  .row select{padding:5px 8px;border-radius:8px;border:1.5px solid var(--line)}
+  .dir button{padding:4px 9px;font-size:13px}
+  .dir button.on{background:var(--p);color:#fff}
+  .dir input[type=number]{width:70px;padding:4px 6px;border:1.5px solid var(--line);border-radius:8px}
+  .dir input[type=range]{width:180px;accent-color:var(--p)}
+  textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical;line-height:1.45}
+  textarea.t{min-height:58px}
+  textarea.w{min-height:46px;background:#fffdf0;border-color:#f0dc7a}
+  .warnrow{display:flex;gap:6px;align-items:flex-start}
+  .warnrow .wl{font-size:13px;font-weight:800;color:#8a6d00;min-width:56px;padding-top:8px}
+  .warnrow .wb{display:flex;flex-direction:column;gap:4px}
+  .warnrow .wb button{font-size:12px;padding:4px 8px;white-space:nowrap}
+  .acts{flex:none;display:flex;flex-direction:column;gap:6px}
+  .acts button{font-size:13px;padding:5px 8px}
+  .empty{padding:14px;color:#888}
+  #big{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+  #big img{max-height:92vh;max-width:92vw;border-radius:12px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:60;font-size:14px;max-width:90vw}
+</style>
+</head>
+<body>
+<header>
+  <h1>AR 길안내 · 동선 편집기</h1>
+  <button id="connect">📂 폴더 연결</button>
+  <button id="save" class="main">💾 저장</button>
+  <button id="preview">▶ 이 경로 미리보기</button>
+  <span id="status"></span>
+  <span class="sp"></span>
+</header>
+<div id="notice"></div>
+<div class="wrap">
+  <nav>
+    <h3>경로 선택</h3>
+    <div id="routeList"></div>
+    <div class="help">
+      • 고친 내용은 <b>💾 저장</b>을 눌러야 앱에 반영돼요.<br>
+      • 처음 저장할 때 <b>컬리로_전달용</b> 폴더를 한 번 골라 주세요.<br>
+      • 저장할 때마다 이전 파일은 <b>js\backup</b> 폴더에 자동으로 보관돼요.<br>
+      • 보라색 칸의 <b>구간</b>은 여러 경로가 같이 써요. 한 곳에서 고치면 같이 쓰는 경로도 함께 바뀌어요.<br>
+      • 노란 칸 <b>주의 문구</b>를 적으면, 그 단계에서 노란 경고와 진동이 나와요.
+    </div>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="big"><img alt=""></div>
+<div id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/routes.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const KINDS=[["w","🚶 걷기"],["d","🚪 문·게이트"],["e","🛗 엘리베이터"],["s","🪜 계단"],["a","🏁 도착"]];
+const CENTER={S:"상온(3F)",C:"냉장(2F)",F:"냉동/허브(1F)"};
+const DEFAULT_WARN="트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고, 휴대폰만 보지 말고 주변을 살피세요.";
+const DIRS=[["◀ 왼쪽",-90],["↖ 왼쪽 앞",-45],["▲ 직진",0],["↗ 오른쪽 앞",45],["▶ 오른쪽",90],["↻ 뒤로",180]];
+const DRAFT_KEY="kurly-ar-editor-draft", PREVIEW_KEY="kurly-ar-preview";
+const photoBase=(window.KURLY_AR_CONFIG||{}).photoBase||"photos/";
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+let saved=clone(window.KURLY_AR_DATA);   // 마지막으로 저장된(파일에 있는) 내용
+let D=clone(saved);                      // 지금 편집 중인 내용
+let cur=0, dirHandle=null, photoList=null, newPhotoURLs={};
+
+/* ── 상태 표시 ── */
+const isDirty=()=>JSON.stringify(D)!==JSON.stringify(saved);
+function setStatus(){
+  const d=isDirty(); const s=$("status");
+  s.textContent=(dirHandle?"📂 폴더 연결됨 · ":"")+(d?"저장하지 않은 변경이 있어요":"모두 저장됨");
+  s.classList.toggle("dirty",d);
+  try{ d ? localStorage.setItem(DRAFT_KEY,JSON.stringify(D)) : localStorage.removeItem(DRAFT_KEY); }catch(e){}
+}
+function toast(msg,ms=3500){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.display="none",ms); }
+function notice(html){ const n=$("notice"); n.innerHTML=html; n.style.display=html?"block":"none"; }
+window.addEventListener("beforeunload",e=>{ if(isDirty()){ e.preventDefault(); e.returnValue=""; } });
+
+/* ── 화살표 그림 (앱과 같은 모양) ── */
+const rad=v=>v*Math.PI/180;
+function arrowSVG(go){
+  let d,E,u;
+  if(Math.abs(go)>=150){ const s=go>0?1:-1,x0=50-s*17,x1=50+s*17; E=[x1,146]; u=[0,1];
+    d=`M${x0} 166 L${x0} 92 A17 17 0 0 ${s>0?1:0} ${x1} 92 L${x1} ${E[1]-16}`; }
+  else{ const r=rad(go); E=[50+34*Math.sin(r),100-34*Math.cos(r)];
+    const t=[E[0]-50,E[1]-95],L=Math.hypot(...t)||1; u=[t[0]/L,t[1]/L]; const P=[E[0]-u[0]*16,E[1]-u[1]*16];
+    d=`M50 166 L50 118 Q50 95 ${P[0].toFixed(1)} ${P[1].toFixed(1)}`; }
+  const n=[-u[1],u[0]],tip=[E[0]+u[0]*6,E[1]+u[1]*6],b=[E[0]-u[0]*18,E[1]-u[1]*18];
+  const head=[tip,[b[0]+n[0]*17,b[1]+n[1]*17],[b[0]-n[0]*17,b[1]-n[1]*17]].map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  return `<path d="${d}" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="${head}" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="#5f0080" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="${head}" fill="#5f0080" stroke="#5f0080" stroke-width="1" stroke-linejoin="round"/>`;
+}
+const photoSrc=k=>newPhotoURLs[k]||(photoBase+"c_"+k+".jpg");
+
+/* ── 사진 목록: 폴더 연결 전에는 경로에 쓰인 사진만 ── */
+function allPhotos(){
+  const s=new Set(photoList||[]);
+  Object.values(D.segments).forEach(g=>g.steps.forEach(st=>{ if(st.img) s.add(st.img); }));
+  return [...s].sort((a,b)=>a.localeCompare(b,"ko",{numeric:true}));
+}
+
+/* ── 화면 그리기 ── */
+function usedBy(segId){ return D.routes.filter(r=>r.segments.includes(segId)).map(r=>CENTER[r.from]+" → "+CENTER[r.to]); }
+function renderNav(){
+  const box=$("routeList"); box.innerHTML="";
+  D.routes.forEach((r,i)=>{ const b=document.createElement("button"); b.textContent=CENTER[r.from]+" → "+CENTER[r.to];
+    b.className=i===cur?"on":""; b.onclick=()=>{cur=i; render();}; box.appendChild(b); });
+}
+function el(tag,attrs={},html){ const e=document.createElement(tag); Object.assign(e,attrs); if(html!=null) e.innerHTML=html; return e; }
+
+function render(){
+  renderNav();
+  const r=D.routes[cur], m=$("main"); m.innerHTML="";
+  const head=el("div",{className:"rhead"});
+  head.appendChild(el("h2",{},CENTER[r.from]+" → "+CENTER[r.to]));
+  const sub=el("input",{value:r.sub||"",title:"시작 화면에 나오는 경로 설명"}); sub.placeholder="시작 화면 경로 설명";
+  sub.oninput=()=>{ r.sub=sub.value; setStatus(); }; head.appendChild(sub);
+  m.appendChild(head);
+  let n=0;
+  r.segments.forEach(segId=>{
+    const g=D.segments[segId]; if(!g) return;
+    const box=el("section",{className:"seg"});
+    const sh=el("div",{className:"seghead"});
+    const name=el("input",{value:g.name,title:"구간 이름 (편집기에서만 보여요)"}); name.oninput=()=>{ g.name=name.value; setStatus(); };
+    sh.appendChild(name);
+    const others=usedBy(segId); if(others.length>1) sh.appendChild(el("span",{className:"shared"},"같이 쓰는 경로 "+others.length+"개: "+others.join(", ")));
+    box.appendChild(sh);
+    if(!g.steps.length){ const e=el("div",{className:"empty"},"단계가 없어요. "); const b=el("button",{},"＋ 단계 추가");
+      b.onclick=()=>{ g.steps.push(blankStep()); render(); setStatus(); }; e.appendChild(b); box.appendChild(e); }
+    g.steps.forEach((st,i)=>box.appendChild(stepCard(g,st,i,++n)));
+    m.appendChild(box);
+  });
+  setStatus();
+}
+const blankStep=()=>({k:"w",img:null,go:0,t:"",warn:""});
+
+function stepCard(g,st,i,num){
+  const row=el("div",{className:"step"+(st.warn?" haswarn":"")});
+  row.appendChild(el("div",{className:"num"},num));
+  // 사진
+  const ph=el("div",{className:"photo"});
+  const pb=el("div",{className:"pbox"});
+  const drawPhoto=()=>{ pb.innerHTML = st.img ? `<img src="${photoSrc(st.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'사진 파일을 찾을 수 없어요'}))">` : `<div class="none">사진 없음<br>(도착하면 '다음' 버튼)</div>`;
+    if(st.k!=="a") pb.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 100 178">${arrowSVG(st.go)}</svg>`); };
+  drawPhoto();
+  pb.onclick=()=>{ if(!st.img) return; $("big").querySelector("img").src=photoSrc(st.img); $("big").style.display="flex"; };
+  ph.appendChild(pb);
+  const sel=el("select",{title:"거점 사진"}); sel.appendChild(el("option",{value:""},"(사진 없음)"));
+  allPhotos().forEach(k=>sel.appendChild(el("option",{value:k,selected:k===st.img},k)));
+  sel.onchange=()=>{ st.img=sel.value||null; drawPhoto(); setStatus(); };
+  ph.appendChild(sel);
+  const add=el("button",{},"＋ 새 사진 넣기"); add.onclick=()=>addPhoto(st,()=>render()); ph.appendChild(add);
+  row.appendChild(ph);
+  // 입력칸
+  const f=el("div",{className:"fields"});
+  const r1=el("div",{className:"row"}); r1.appendChild(el("label",{},"종류"));
+  const ks=el("select"); KINDS.forEach(([v,t])=>ks.appendChild(el("option",{value:v,selected:v===st.k},t)));
+  ks.onchange=()=>{ st.k=ks.value; drawPhoto(); setStatus(); }; r1.appendChild(ks); f.appendChild(r1);
+  const r2=el("div",{className:"row dir"}); r2.appendChild(el("label",{},"방향"));
+  const num2=el("input",{type:"number",min:-180,max:180,step:5,value:st.go,title:"사진 정면 기준 각도. 오른쪽 +, 왼쪽 -"});
+  const rng=el("input",{type:"range",min:-180,max:180,step:5,value:st.go});
+  const btns=DIRS.map(([t,v])=>{ const b=el("button",{},t); b.onclick=()=>setGo(v); r2.appendChild(b); return [b,v]; });
+  const setGo=v=>{ v=Math.max(-180,Math.min(180,Math.round(+v||0))); st.go=v; num2.value=v; rng.value=v;
+    btns.forEach(([b,bv])=>b.classList.toggle("on",bv===v)); drawPhoto(); setStatus(); };
+  btns.forEach(([b,bv])=>b.classList.toggle("on",bv===st.go));
+  num2.oninput=()=>setGo(num2.value); rng.oninput=()=>setGo(rng.value);
+  r2.appendChild(rng); r2.appendChild(num2); r2.appendChild(el("span",{style:"font-size:12px;color:#888"},"도"));
+  f.appendChild(r2);
+  const t=el("textarea",{className:"t",value:st.t,placeholder:"안내문 (예: 게이트를 지나 왼쪽 복도로 직진하세요.)"});
+  t.oninput=()=>{ st.t=t.value; setStatus(); }; f.appendChild(t);
+  const wr=el("div",{className:"warnrow"}); wr.appendChild(el("div",{className:"wl"},"⚠ 주의"));
+  const w=el("textarea",{className:"w",value:st.warn||"",placeholder:"위험 구간일 때만 적어 주세요 (도크, 차량 통행로 등). 비워 두면 안 나와요."});
+  w.oninput=()=>{ st.warn=w.value; row.classList.toggle("haswarn",!!w.value.trim()); setStatus(); };
+  wr.appendChild(w);
+  const wb=el("div",{className:"wb"});
+  const b1=el("button",{},"기본 문구 넣기"); b1.onclick=()=>{ w.value=DEFAULT_WARN; w.oninput(); };
+  const b2=el("button",{},"지우기"); b2.onclick=()=>{ w.value=""; w.oninput(); };
+  wb.appendChild(b1); wb.appendChild(b2); wr.appendChild(wb); f.appendChild(wr);
+  row.appendChild(f);
+  // 순서·추가·삭제
+  const a=el("div",{className:"acts"});
+  const up=el("button",{disabled:i===0,title:"위로"},"▲ 위로"); up.onclick=()=>{ [g.steps[i-1],g.steps[i]]=[g.steps[i],g.steps[i-1]]; render(); };
+  const dn=el("button",{disabled:i===g.steps.length-1,title:"아래로"},"▼ 아래로"); dn.onclick=()=>{ [g.steps[i+1],g.steps[i]]=[g.steps[i],g.steps[i+1]]; render(); };
+  const ad=el("button",{},"＋ 아래에 추가"); ad.onclick=()=>{ g.steps.splice(i+1,0,blankStep()); render(); };
+  const del=el("button",{className:"danger"},"🗑 삭제"); del.onclick=()=>{
+    if(!confirm(`${num}번 단계를 삭제할까요?\n"${(st.t||"").slice(0,40)}"\n\n저장 전까지는 페이지를 새로 고치면 되돌릴 수 있어요.`)) return;
+    g.steps.splice(i,1); render(); };
+  [up,dn,ad,del].forEach(b=>a.appendChild(b));
+  row.appendChild(a);
+  return row;
+}
+$("big").onclick=()=>$("big").style.display="none";
+
+/* ── 폴더 연결 / 저장 ── */
+const FS_OK = "showDirectoryPicker" in window;
+function parseRoutesJS(txt){
+  const a=txt.indexOf("/*DATA-START*/"), b=txt.indexOf("/*DATA-END*/");
+  if(a<0||b<0) throw new Error("routes.js 안의 START/END 표시 줄을 찾을 수 없어요");
+  return JSON.parse(txt.slice(a+14,b));
+}
+function buildRoutesJS(origTxt,data){
+  const a=origTxt.indexOf("/*DATA-START*/"), b=origTxt.indexOf("/*DATA-END*/");
+  return origTxt.slice(0,a+14)+"\n"+JSON.stringify(data,null,1)+"\n"+origTxt.slice(b);
+}
+async function getFile(dir,path){ const parts=path.split("/"); let h=dir; for(const p of parts.slice(0,-1)) h=await h.getDirectoryHandle(p); return h.getFileHandle(parts.at(-1)); }
+async function connect(){
+  if(!FS_OK){ notice("이 브라우저는 폴더에 바로 저장할 수 없어요. <b>크롬</b>이나 <b>엣지</b>로 열어 주세요. 지금은 저장을 누르면 routes.js 파일이 내려받기 폴더에 저장돼요."); return false; }
+  let h;
+  try{ h=await window.showDirectoryPicker({id:"kurly-ar",mode:"readwrite"}); }catch(e){ return false; }
+  try{ await getFile(h,"js/routes.js"); }
+  catch(e){ notice("고른 폴더에 <b>js\\routes.js</b>가 없어요. <b>컬리로_전달용</b> 폴더를 골라 주세요."); return false; }
+  dirHandle=h; notice("");
+  // 폴더 안 사진 목록
+  photoList=[]; try{ const pd=await h.getDirectoryHandle("photos"); for await (const [name] of pd.entries()){ const m=/^c_(.+)\.jpg$/i.exec(name); if(m) photoList.push(m[1]); } }catch(e){}
+  // 파일 내용이 편집기가 연 내용과 다르면 알려 줌
+  try{ const txt=await (await (await getFile(h,"js/routes.js")).getFile()).text(); const disk=parseRoutesJS(txt);
+    if(JSON.stringify(disk)!==JSON.stringify(saved)){
+      if(!isDirty()){ saved=disk; D=clone(disk); toast("폴더의 최신 경로 파일을 불러왔어요"); }
+      else notice("폴더의 경로 파일이 편집기를 연 뒤에 바뀌었어요. 지금 저장하면 지금 화면의 내용으로 덮어써요. (이전 파일은 js\\backup에 보관돼요)");
+    } }catch(e){ notice("경로 파일을 읽지 못했어요: "+e.message); }
+  render(); toast("폴더를 연결했어요. 이제 💾 저장을 누르면 바로 반영돼요."); return true;
+}
+function stamp(){ const d=new Date(),p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; }
+function check(){
+  const probs=[];
+  D.routes.forEach(r=>{ const steps=r.segments.flatMap(id=>D.segments[id]?D.segments[id].steps:[]); const nm=CENTER[r.from]+"→"+CENTER[r.to];
+    steps.forEach((s,i)=>{ if(!s.t.trim()) probs.push(`${nm} ${i+1}번: 안내문이 비어 있어요`); });
+    if(!steps.length||steps.at(-1).k!=="a") probs.push(`${nm}: 마지막 단계가 '도착'이 아니에요`); });
+  return [...new Set(probs)];
+}
+async function save(){
+  const probs=check();
+  if(probs.length && !confirm("확인해 볼 곳이 있어요:\n\n"+probs.slice(0,8).join("\n")+(probs.length>8?"\n…":"")+"\n\n그래도 저장할까요?")) return;
+  const today=new Date(); D.updated=today.toISOString().slice(0,10);
+  if(!dirHandle){ if(FS_OK){ if(!await connect()) return; } }
+  if(dirHandle){
+    try{
+      const fh=await getFile(dirHandle,"js/routes.js"); const orig=await (await fh.getFile()).text();
+      const js=await dirHandle.getDirectoryHandle("js"); const bk=await js.getDirectoryHandle("backup",{create:true});
+      const bf=await bk.getFileHandle("routes_"+stamp()+".js",{create:true}); let w=await bf.createWritable(); await w.write(orig); await w.close();
+      w=await fh.createWritable(); await w.write(buildRoutesJS(orig,D)); await w.close();
+      saved=clone(D); setStatus(); notice(""); toast("저장했어요. 앱에 바로 반영돼요. (이전 파일은 js\\backup에 보관)");
+    }catch(e){ notice("저장하지 못했어요: "+e.message); }
+  }else{
+    // 폴더 저장이 안 되는 브라우저: 파일 내려받기
+    const orig=await fetch("js/routes.js").then(r=>{ if(!r.ok) throw 0; return r.text(); }).catch(()=>fallbackJS());
+    const txt=buildRoutesJS(orig,D);
+    const a=el("a",{href:URL.createObjectURL(new Blob([txt],{type:"text/javascript"})),download:"routes.js"}); a.click();
+    notice("routes.js를 내려받았어요. 내려받기 폴더의 routes.js를 <b>컬리로_전달용\\js</b> 폴더에 덮어써 주세요.");
+  }
+}
+function fallbackJS(){ return "window.KURLY_AR_DATA =\n/*DATA-START*/\n/*DATA-END*/\n;\n"; }
+
+/* ── 새 사진 넣기: 어떤 사진이든 세로 504×896 이하 JPG로 바꿔 photos 폴더에 저장 ── */
+async function addPhoto(st,done){
+  if(!dirHandle){ if(!FS_OK){ notice("새 사진 넣기는 크롬·엣지에서 폴더를 연결해야 쓸 수 있어요."); return; } if(!await connect()) return; }
+  const inp=el("input",{type:"file",accept:"image/*"});
+  inp.onchange=async()=>{
+    const file=inp.files[0]; if(!file) return;
+    let name=file.name.replace(/\.[^.]+$/,"").replace(/^c_/i,"").replace(/[^0-9A-Za-z가-힣_.-]/g,"_");
+    if(allPhotos().includes(name)) name=name+"_"+stamp().slice(9);
+    const img=await createImageBitmap(file);
+    const sc=Math.min(1,896/img.height,504/img.width); const cv=el("canvas",{width:Math.round(img.width*sc),height:Math.round(img.height*sc)});
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.85));
+    const pd=await dirHandle.getDirectoryHandle("photos",{create:true}); const fh=await pd.getFileHandle("c_"+name+".jpg",{create:true});
+    const w=await fh.createWritable(); await w.write(blob); await w.close();
+    (photoList=photoList||[]).push(name); newPhotoURLs[name]=URL.createObjectURL(blob);
+    st.img=name; done(); toast(`사진을 photos\\c_${name}.jpg 로 넣었어요. 💾 저장을 눌러야 경로에 반영돼요.`,5000);
+  };
+  inp.click();
+}
+
+/* ── 미리보기: 저장 전 내용으로 앱을 '카메라 없이 체험'으로 엽니다 ── */
+$("preview").onclick=()=>{
+  try{ localStorage.setItem(PREVIEW_KEY,JSON.stringify(D)); }catch(e){}
+  const r=D.routes[cur]; window.open(`index.html?preview=1&sim=1&from=${r.from}&to=${r.to}`,"_blank");
+};
+$("connect").onclick=connect;
+$("save").onclick=save;
+
+/* ── 시작: 작성하던 내용이 있으면 이어서 ── */
+try{ const dr=localStorage.getItem(DRAFT_KEY);
+  if(dr && dr!==JSON.stringify(saved)){
+    notice('저장하지 않고 닫았던 편집 내용이 있어요. <button id="restore">이어서 편집</button><button id="discard">버리기</button>');
+    $("restore").onclick=()=>{ D=JSON.parse(dr); notice(""); render(); };
+    $("discard").onclick=()=>{ localStorage.removeItem(DRAFT_KEY); notice(""); };
+  } }catch(e){}
+if(!FS_OK) notice("이 브라우저에서는 폴더에 바로 저장할 수 없어요. <b>크롬</b>이나 <b>엣지</b>로 열어 주세요.");
+render();
+</script>
+</body>
+</html>
