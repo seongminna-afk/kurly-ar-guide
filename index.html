@@ -4,9 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Kurly 센터 AR 길안내</title>
-<link rel="stylesheet" href="css/style.css">
+<style>
+  :root{--purple:#5f0080;--green:#2ecc71;--red:#ff4d4f}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#111;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
+  video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#222}
+  button{font:inherit;border:0;border-radius:14px;padding:14px 22px;background:#fff;color:var(--purple);font-weight:700;font-size:17px}
+  button.ghost{background:rgba(255,255,255,.22);color:#fff}
+  /* 경로 선택 */
+  #start{position:fixed;inset:0;z-index:50;background:#fff;color:#333;overflow:auto;padding:0 0 28px}
+  #head{background:var(--purple);color:#fff;padding:calc(env(safe-area-inset-top) + 26px) 20px 22px;border-radius:0 0 24px 24px}
+  #head small{display:block;font-size:13px;font-weight:600;opacity:.75;letter-spacing:.04em;margin-bottom:4px}
+  #start h1{margin:0 0 8px;font-size:25px;line-height:1.3}
+  #start p{margin:0;opacity:.85;line-height:1.5;font-size:13px}
+  #body{padding:4px 18px 0}
+  #start h2{font-size:15px;color:var(--purple);margin:22px 0 10px;font-weight:800;display:flex;align-items:center;gap:8px}
+  #start h2 span{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;font-size:13px;align-items:center;justify-content:center}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #toList{grid-template-columns:repeat(2,1fr)}
+  .ctr{padding:16px 6px;text-align:center;font-size:15px;line-height:1.25;background:#fff;color:var(--purple);border:1.5px solid #e2cfeb;border-radius:14px;box-shadow:0 2px 6px rgba(95,0,128,.06)}
+  .ctr b{display:block;font-size:24px;margin-bottom:2px}
+  .ctr.on{background:var(--purple);color:#fff;border-color:var(--purple);box-shadow:0 4px 12px rgba(95,0,128,.3)}
+  #goBox{margin-top:22px;background:#f7f0fa;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  #goImg{width:100%;max-height:30vh;object-fit:cover;border-radius:12px}
+  #goSub{font-size:14px;line-height:1.55;color:#444}
+  #goSub b{color:var(--purple)}
+  #goBtn{font-size:19px;padding:16px;background:var(--purple);color:#fff}
+  #nocamRow{margin:20px 18px 0;font-size:13px;color:#888;display:flex;align-items:center;gap:8px;accent-color:var(--purple)}
+  /* HUD: 위(상태) / 가운데(화살표) / 아래(안내 카드) */
+  #hud{position:fixed;inset:0;display:none;z-index:10;flex-direction:column}
+  #top{flex:none;padding:calc(env(safe-area-inset-top) + 8px) 12px 18px 16px;background:linear-gradient(#000c,#0000);display:flex;align-items:flex-start;gap:8px}
+  #topL{flex:1;min-width:0}
+  #routeName{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #progress{height:4px;background:rgba(255,255,255,.25);border-radius:2px;margin-top:8px;overflow:hidden}
+  #progress i{display:block;height:100%;width:0;background:#c79be0;transition:width .3s}
+  #top button{padding:6px 10px;font-size:12px;border-radius:10px;white-space:nowrap}
+  #stage{flex:1;position:relative;min-height:0}
+  #scene{position:absolute;left:0;right:0;top:0;bottom:56px;perspective:520px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  #ground{transform-style:preserve-3d;transform:rotateX(60deg)}
+  #arrow{width:200px;height:230px;transform-origin:50% 92%;transition:transform .08s linear;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+  #arrow svg{width:100%;height:100%;overflow:visible}
+  #arrow .p{fill:var(--red);transition:fill .2s}
+  #arrow.ok .p{fill:var(--green)}
+  #arrow.ok{animation:bob 1s ease-in-out infinite}
+  @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -22px}}
+  @media (prefers-reduced-motion:reduce){#arrow.ok,#nextBtn.pulse{animation:none}}
+  #badge{position:absolute;left:0;right:0;top:4px;text-align:center}
+  #badge span{display:inline-block;background:var(--purple);border:2px solid #fff;border-radius:999px;padding:6px 16px;font-weight:800;font-size:16px}
+  #hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:22px;font-weight:800;text-shadow:0 2px 8px #000;padding:0 16px}
+  #arrive{position:absolute;left:0;right:0;top:0;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;font-size:32px;font-weight:800;text-shadow:0 2px 10px #000;padding:0 20px}
+  #arrive b{font-size:64px}
+  #toast{position:absolute;left:12px;right:12px;bottom:60px;background:#000d;border:1px solid #fff6;border-radius:12px;padding:8px 12px;display:none;align-items:center;gap:10px;font-size:14px}
+  #toast span{flex:1}
+  #toast button{padding:6px 12px;font-size:13px}
+  /* 하단 안내 카드 */
+  #card{flex:none;background:linear-gradient(#000d,#000f);border-radius:22px 22px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -6px 24px #0008}
+  #title{font-size:20px;font-weight:800;line-height:1.38;word-break:keep-all}
+  #next{font-size:14px;margin-top:6px;opacity:.8;line-height:1.4}
+  #anchor{display:none;gap:8px;flex-direction:column;font-size:14px;line-height:1.45;background:#5f0080;border:2px solid #fff;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+  #anchor button{padding:10px;font-size:15px}
+  #bottom{display:flex;gap:8px;margin-top:12px}
+  #bottom button{padding:14px 8px;font-size:16px}
+  #prev,#reanchor{flex:1}
+  #nextBtn{flex:2;font-size:19px;background:var(--purple);color:#fff;border:2px solid #fff3}
+  #nextBtn.pulse{animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc71aa}50%{box-shadow:0 0 0 10px #2ecc7100}}
+  /* 거점 사진 + 화면 일치도 */
+  #ref{display:flex;gap:12px;align-items:flex-start}
+  #refBox{position:relative;width:92px;height:164px;flex:none;border-radius:12px;overflow:hidden;border:2px solid #fff;background:#333}
+  #refBox img{width:100%;height:100%;object-fit:cover;display:block}
+  #refArrow,#bigArrow{position:absolute;left:25%;bottom:2%;width:50%;height:50%}
+  #refBox.noimg{background:linear-gradient(160deg,#7a1fa8,#3d0054)}
+  #refR{flex:1;min-width:0;font-size:13px;line-height:1.4}
+  #refCap{font-weight:800;color:#d9b3ec;font-size:15px;margin-bottom:4px}
+  #meter{height:8px;background:rgba(255,255,255,.2);border-radius:4px;margin-top:6px;overflow:hidden}
+  #meter i{display:block;height:100%;width:0;background:#f5a623;transition:width .25s}
+  #meter.hit i{background:var(--green)}
+  #meterTxt{opacity:.75;font-size:12px;margin-top:3px}
+  #anchorImg{display:none;width:100%;max-height:24vh;object-fit:contain;border-radius:10px;background:#0006}
+  #big{position:fixed;inset:0;z-index:60;background:#000e;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:20px}
+  #bigBox{position:relative;height:78vh;aspect-ratio:9/16;max-width:100%}
+  #big img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+  #big div{font-size:14px;opacity:.85}
+  #sim{position:absolute;left:16px;right:16px;bottom:70px;display:none}
+  #sim input{width:100%}
+</style>
 </head>
-<body>
 <body>
 <video id="cam" playsinline muted autoplay></video>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="170"><stop offset="0" stop-color="#a64bd6"/><stop offset="1" stop-color="#5f0080"/></linearGradient>
@@ -55,7 +138,6 @@
       </svg>
     </div></div></div>
     <div id="badge"></div>
-    <div id="warn" role="alert"><b>⚠</b><span id="warnText"></span></div>
     <div id="hint"></div>
     <div id="arrive"></div>
     <div id="toast"><span id="toastText"></span><button id="undo" class="ghost">되돌리기</button></div>
@@ -75,9 +157,404 @@
   </div>
 </div>
 
-<script src="js/config.js"></script>
-<script src="js/routes.js"></script>
-<script src="js/matcher.js"></script>
-<script src="js/app.js"></script>
+<script>
+/* ──────────────────────────────────────────────────────────
+   경로 데이터 (2026-12-14 촬영 영상 26개, 0.5배율)
+   한 단계 = 거점 하나 = {k:종류, img:거점 사진, go:여기서 갈 방향, t:안내문}
+     img : 이 거점에 도착했을 때 눈앞에 보이는 장면 (img/c_<영상번호>_<초>.jpg, 폰 1배 화면 크기로 잘라 둠)
+     go  : 사진 속 정면을 기준으로 가야 할 방향(도). 오른쪽 +, 왼쪽 -, 뒤로 180
+           각 영상에서 몸이 도는 각도를 측정해 정했습니다.
+     k   : w 걷기 / d 문·게이트 / e 엘리베이터 / s 계단 / a 도착
+   다음 거점 사진이 카메라에 잡히면 자동으로 다음 단계로 넘어가고, 그 순간 방향 기준을 새로 잡습니다.
+   영상번호: 00~04 냉동,허브→냉장 / 05~13 냉동,허브→상온 / 14~17 냉장→냉동,허브 / 18~25 상온→냉동,허브
+   층: 상온 3F · 냉장 2F · 냉동/허브 1F. 상온↔냉장은 보안 바리게이트 때문에 1F(냉동/허브)를 거쳐 이동
+   ────────────────────────────────────────────────────────── */
+const C=(k,img,go,t)=>({k,img,go,t});
+
+/* 상온 접수처 → 냉동/허브 접수처 홀 : 2026-12-15 재촬영(1배율) 영상 + 보행로 중간만 예전 사진 */
+const SANGON_TO_FROZEN=[
+  C('d','n5_0.5',20,"사물함(신발장)을 오른쪽에 두고 앞쪽 출입문으로 나가세요."),
+  C('w','n5_17',-60,"큰 게시물 벽 앞에서 왼쪽으로 돌아, 왼쪽 유리문 쪽으로 가세요."),
+  C('d','n5_30',45,"유리문 2개를 지나 밖으로 나간 뒤, 오른쪽 계단 쪽을 보세요."),
+  C('s','n5_58',0,"계단으로 내려간 뒤 아래에서 도크 셔터 벽을 오른쪽에 두고 흰 선 보행로를 따라 직진하세요. (약 1분 30초)"),
+  C('w','20_50',0,"흰 선 보행로를 따라 계속 직진하세요."),
+  C('s','n6_9.5',10,"보행로 끝 계단으로 올라가세요."),
+  C('d','n6_30.4',0,"계단 위 문으로 들어가 복도를 직진하세요."),
+  C('e','n7_7.2',20,"앞쪽 '3' 표시 엘리베이터를 타고 1층으로 내려가세요."),
+  C('d','n8_0',-150,"1층에서 내리면 왼쪽 뒤로 돌아, 경사로 위 문을 지나 게이트까지 가세요."),
+  C('d','n8_6.6',0,"게이트를 통과하세요."),
+  C('w','n9_1',-55,"게이트를 지나 바닥 유도선을 따라 왼쪽 긴 복도로 들어가 직진하세요."),
+  C('d','n9_20',0,"열린 문을 지나 사물함 복도를 계속 직진하세요."),
+  C('w','n9_40',-85,"벽 앞에서 왼쪽으로 돌아, 복도 끝 문(냉동 IB)까지 가세요."),
+  C('w','n9_52',80,"문 앞에서 오른쪽 복도로 들어가세요."),
+  C('w','n9_68',0,"사물함 복도를 직진해 '휴게실' 표지까지 가세요."),
+  C('w','n9_80',0,"계속 직진하면 접수처 홀입니다.")
+];
+/* 냉장 접수처 → 냉동/허브 접수처 홀 : 게이트까지 2026-12-16 재촬영(1배율), 게이트 다음부터 예전 사진 */
+const COLD_TO_FROZEN=[
+  C('d','m13_0',30,"오른쪽 앞 출입문으로 나가세요."),
+  C('w','m13_12',-80,"자판기 앞에서 왼쪽으로 돌아, 복도를 따라가세요."),
+  C('d','m13_21',70,"복도 끝에서 오른쪽 비상구(계단) 문으로 들어가세요."),
+  C('s','m13_30.8',0,"계단으로 1층까지 내려가세요. 계단이 꺾이는 곳마다 오른쪽으로 돌아 내려갑니다. (약 45초)"),
+  C('d','m13_73.7',0,"계단을 다 내려오면 앞의 문을 열고 나가세요."),
+  C('w','m13_82.1',-70,"보라색 게시판 앞에서 왼쪽으로 돌아 게이트로 가세요."),
+  C('d','m13_88.4',0,"게이트를 통과하세요."),
+  C('d','17_5',70,"게이트를 지나 오른쪽 큰 출입문으로 들어가세요."),
+  C('w','17_12',0,"바닥 유도선을 따라 직진하면 접수처 홀입니다.")
+];
+/* 냉동/허브 접수처 홀 → 상온 접수처 : 2026-12-16 재촬영(1배율) */
+const FROZEN_TO_SANGON=[
+  C('w','m10_0',0,"홀 안쪽 사물함 복도로 들어가 직진하세요. ('휴게실' 표지 방향)"),
+  C('w','m10_24.5',0,"바닥 유도선을 따라 좁은 복도 끝까지 가세요."),
+  C('w','m10_45.5',-95,"복도 끝(오른쪽에 냉동 IB 문)에서 왼쪽으로 돌아, 벽까지 직진하세요."),
+  C('w','m10_56',80,"벽 앞에서 오른쪽으로 돌아, 바닥 유도선을 따라 긴 복도를 직진하세요."),
+  C('w','m10_78',0,"긴 복도를 계속 직진하세요."),
+  C('w','m10_90',95,"복도 끝에서 오른쪽으로 돌면 게이트가 있습니다."),
+  C('d','m10_96',0,"게이트를 통과하세요."),
+  C('d','m10_104.5',0,"게이트를 지나 왼쪽으로 돌아 문을 지나가세요."),
+  C('e','m10_112',70,"오른쪽 엘리베이터를 타고 3층으로 올라가세요."),
+  C('w','m11_33.5',0,"3층에서 내리면 왼쪽으로 돌아, 복도 끝 회색 양문까지 가세요."),
+  C('s','m11_41',0,"양문을 열고 나가 계단을 내려간 뒤, 보행로 끝에서 왼쪽으로 돌아 흰 선 보행로로 들어가세요."),
+  C('w','m11_57',0,"흰 선·빨간 선 보행로를 따라 쭉 직진하세요. (약 1분 30초)"),
+  C('w','m11_104',0,"흰 선 보행로를 따라 계속 직진하세요."),
+  C('s','m11_140',0,"보행로 끝 정면 계단으로 올라가세요."),
+  C('d','m11_150',-30,"계단 위 왼쪽 앞 유리문으로 들어가 복도를 따라가세요."),
+  C('w','m11_163.5',75,"복도를 따라가다 오른쪽으로 돌면 바로 상온 접수처가 보입니다.")
+];
+/* 냉동/허브 접수처 홀 → 게이트 : 2026-12-16 재촬영(1배율) */
+const HALL_TO_GATE=[
+  C('w','m12_0',0,"바닥 유도선을 따라 직진해 출입문을 지나세요."),
+  C('d','m12_7.2',-35,"왼쪽 앞 게이트로 가세요.")
+];
+/* 냉동/허브 게이트 → 냉장 접수처 : 2026-12-15 재촬영(1배율) 영상 */
+const FROZEN_TO_COLD=[
+  C('d','n0_0.5',0,"게이트를 통과하세요."),
+  C('w','n0_7.5',-45,"게이트를 지나 왼쪽으로 조금 돌아, 보라색 게시판을 왼쪽에 두고 직진하세요."),
+  C('d','n0_14',60,"오른쪽 비상구(계단) 문으로 들어가세요."),
+  C('s','n0_19',20,"계단으로 2층까지 올라가세요. 계단이 꺾이는 곳마다 왼쪽으로 돌아 올라갑니다. (약 45초)"),
+  C('d','n0_66.7',0,"계단을 다 올라오면 '2' 표시 문으로 들어가세요."),
+  C('w','n0_71.3',-65,"문 안으로 들어와 왼쪽으로 돌아, 복도를 따라가세요."),
+  C('d','n0_76',75,"복도를 따라가다 오른쪽 접수처 홀로 들어가세요."),
+  C('w','n1_9',-95,"홀 안으로 들어와 왼쪽으로 돌면 냉장 접수처입니다.")
+];
+const ARR_FROZEN_DESK=C('a','n9_83',0,"냉동/허브 접수처 홀 도착! 접수처 책상은 홀 안 왼쪽에 있습니다. 안전화를 착용하고 개인 신발을 보관해 주세요.");
+const ARR_FROZEN_HALL=C('a','17_19',0,"냉동/허브 접수처 홀 도착! 안전화를 착용하고 개인 신발을 보관해 주세요.");
+const ARR_COLD=C('a','n1_14',0,"냉장 접수처 도착! 오느라 고생하셨습니다 :)");
+const ARR_SANGON=C('a','m11_174.5',0,"상온 접수처 도착! 오느라 고생하셨습니다 :)");
+
+const ROUTES=[
+ {from:"S",to:"F", name:"상온(3F) → 냉동/허브(1F)", sub:"상온 접수처 → 엘리베이터 → 냉동/허브 접수처",
+  steps:[...SANGON_TO_FROZEN, ARR_FROZEN_DESK]},
+ {from:"S",to:"C", name:"상온(3F) → 냉장(2F)", sub:"보안 바리게이트로 1F 냉동/허브를 거쳐 계단으로 이동",
+  steps:[...SANGON_TO_FROZEN,
+    C('w','m12_0',0,"냉동/허브 접수처 홀입니다. 안전화를 착용한 뒤, 바닥 유도선을 따라 직진해 출입문을 지나세요."),
+    HALL_TO_GATE[1], ...FROZEN_TO_COLD, ARR_COLD]},
+ {from:"C",to:"F", name:"냉장(2F) → 냉동/허브(1F)", sub:"냉장 접수처 → 계단 → 냉동/허브 접수처",
+  steps:[...COLD_TO_FROZEN, ARR_FROZEN_HALL]},
+ {from:"C",to:"S", name:"냉장(2F) → 상온(3F)", sub:"보안 바리게이트로 1F 냉동/허브를 거쳐 엘리베이터로 이동",
+  steps:[...COLD_TO_FROZEN,
+    C('w','m10_0',0,"냉동/허브 접수처 홀입니다. 홀 안쪽 사물함 복도로 들어가 직진하세요. ('휴게실' 표지 방향)"),
+    ...FROZEN_TO_SANGON.slice(1), ARR_SANGON]},
+ {from:"F",to:"C", name:"냉동/허브(1F) → 냉장(2F)", sub:"냉동/허브 접수처 홀 → 게이트 → 계단 → 냉장 접수처",
+  steps:[...HALL_TO_GATE, ...FROZEN_TO_COLD, ARR_COLD]},
+ {from:"F",to:"S", name:"냉동/허브(1F) → 상온(3F)", sub:"접수처 홀 → 냉동 IB 문 → 엘리베이터 → 상온 접수처",
+  steps:[...FROZEN_TO_SANGON, ARR_SANGON]},
+];
+
+/* ───────── 상태 ───────── */
+const $=id=>document.getElementById(id);
+const norm180=a=>((a%360+540)%360)-180;
+const rad=v=>v*Math.PI/180, deg=v=>v*180/Math.PI;
+const KIND_BADGE={d:"🚪 문",e:"🛗 엘리베이터",s:"🪜 계단"};
+const imgURL=k=>"c_"+k+".jpg";   // 거점 사진은 저장소 맨 위 폴더에 있습니다
+let route=null, cur=0, base=null, rawHeading=null, smooth=null, simMode=false, loop=false, started=false;
+let autoOn=true, enterT=0;
+
+/* 경로 목록 */
+const CENTERS={S:["상온","3F"],C:["냉장","2F"],F:["냉동/허브","1F"]};
+let pickFrom=null, pickRoute=null;
+function ctrBtn(key,list,onclick){
+  const b=document.createElement("button"); b.className="ctr"; b.dataset.k=key;
+  b.innerHTML=`<b>${CENTERS[key][1]}</b>${CENTERS[key][0]}`; b.onclick=onclick; $(list).appendChild(b); return b;
+}
+const mark=(list,key)=>[...$(list).children].forEach(b=>b.classList.toggle("on",b.dataset.k===key));
+Object.keys(CENTERS).forEach(k=>ctrBtn(k,"fromList",()=>{
+  pickFrom=k; pickRoute=null; mark("fromList",k);
+  $("toList").innerHTML=""; $("goBox").style.display="none"; $("toBox").style.display="block";
+  ROUTES.forEach((r,i)=>{ if(r.from===k) ctrBtn(r.to,"toList",()=>{
+    pickRoute=i; mark("toList",r.to);
+    $("goImg").src=imgURL(r.steps[0].img);
+    $("goSub").innerHTML=`<b>${r.sub}</b><br>사진과 같은 장면을 바라보고 선 다음 시작하세요.`;
+    $("goBox").style.display="flex"; $("goBox").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }); });
+}));
+$("goBtn").onclick=()=>{ if(pickRoute!=null) enter(pickRoute); };
+
+/* ───────── 센서: 폰이 바라보는 방향 ─────────
+   자이로 기반 방향(alpha·beta·gamma)으로 '얼마나 돌았는지'만 씁니다. 거점마다 기준을 새로 잡으므로 나침반 오차가 쌓이지 않습니다. */
+function onOrient(e){
+  let h=null;
+  if(e.alpha!=null){
+    const a=rad(e.alpha), b=rad(e.beta||0), g=rad(e.gamma||0);
+    const rA=-Math.cos(a)*Math.sin(g)-Math.sin(a)*Math.sin(b)*Math.cos(g);
+    const rB=-Math.sin(a)*Math.sin(g)+Math.cos(a)*Math.sin(b)*Math.cos(g);
+    h=(deg(Math.atan2(rA,rB))+360)%360;
+  }else if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;
+  if(h!=null) rawHeading=h;
+}
+async function startSensors(){
+  // iOS: 버튼을 누른 직후 가장 먼저 호출해야 합니다
+  if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
+    const r=await DeviceOrientationEvent.requestPermission();
+    if(r!=="granted") throw new Error("모션 센서 권한이 거부되었습니다");
+  }
+  window.addEventListener("deviceorientation",onOrient,true);
+}
+async function startCamera(){
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  const v=$("cam"); v.srcObject=stream; await v.play();
+}
+
+/* 사진 위 화살표: go(도)를 '사진 정면 기준' 굽은 화살표로 그립니다 */
+function arrowSVG(go){
+  let d, E, u;
+  if(Math.abs(go)>=150){              // 뒤로 돌기: U자 화살표
+    const s=go>0?1:-1, x0=50-s*17, x1=50+s*17;
+    E=[x1,146]; u=[0,1];
+    d=`M${x0} 166 L${x0} 92 A17 17 0 0 ${s>0?1:0} ${x1} 92 L${x1} ${E[1]-16}`;
+  }else{
+    const r=rad(go); E=[50+34*Math.sin(r), 100-34*Math.cos(r)];
+    const t=[E[0]-50,E[1]-95], L=Math.hypot(...t)||1; u=[t[0]/L,t[1]/L];
+    const P=[E[0]-u[0]*16,E[1]-u[1]*16];
+    d=`M50 166 L50 118 Q50 95 ${P[0].toFixed(1)} ${P[1].toFixed(1)}`;
+  }
+  const n=[-u[1],u[0]], tip=[E[0]+u[0]*6,E[1]+u[1]*6], b=[E[0]-u[0]*18,E[1]-u[1]*18];
+  const head=[tip,[b[0]+n[0]*17,b[1]+n[1]*17],[b[0]-n[0]*17,b[1]-n[1]*17]].map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  return `<g filter="url(#ash)">
+    <path d="${d}" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="${head}" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="url(#ag)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="${head}" fill="url(#ag)" stroke="url(#ag)" stroke-width="1" stroke-linejoin="round"/></g>`;
+}
+const dirWord=go=>{const a=Math.abs(go); if(a<20) return "직진"; if(a>=150) return "뒤로"; const s=go>0?"오른쪽":"왼쪽"; return a<60?s+" 앞":(a>110?s+" 뒤":s);};
+
+/* ───────── 화면 ───────── */
+function showStep(){
+  const st=route.steps[cur], n=route.steps.length, k=st.k;
+  $("routeName").textContent=route.name+"  ·  "+(cur+1)+" / "+n;
+  $("title").textContent=st.t;
+  $("progress").firstElementChild.style.width=((cur+1)/n*100)+"%";
+  $("prev").style.visibility=cur?"visible":"hidden";
+  $("nextBtn").textContent= cur===n-1 ? "처음으로" : "다음 ▶";
+  const isArrive = k==="a";
+  $("scene").style.display = isArrive ? "none":"flex";
+  $("badge").style.display = isArrive ? "none":"block";
+  $("hint").style.display  = isArrive ? "none":"block";
+  $("arrive").style.display= isArrive ? "flex":"none";
+  $("arrive").innerHTML = "<b>🎉</b>도착!";
+  $("badge").innerHTML = KIND_BADGE[k] ? `<span>${KIND_BADGE[k]}${k==="s"?(/내려/.test(st.t)?" 내려가기":" 올라가기"):""}</span>` : "";
+  // 지금 거점 사진 + 갈 방향
+  $("refImg").style.visibility = st.img ? "visible":"hidden";
+  $("refBox").classList.toggle("noimg",!st.img);
+  if(st.img) $("refImg").src=imgURL(st.img);
+  $("refArrow").style.display = isArrive ? "none":"block";
+  $("refArrow").innerHTML=arrowSVG(st.go);
+  $("refCap").textContent = isArrive ? "도착 지점" : (st.img ? "이 장면에서 → "+dirWord(st.go) : "여기서 → "+dirWord(st.go));
+  // 다음 거점 인식 준비
+  const nx=route.steps[cur+1];
+  prepareMatch();
+  $("meter").firstElementChild.style.width="0%"; $("meter").classList.remove("hit");
+  $("meter").style.display = cands.length ? "block":"none";
+  $("meterTxt").textContent = !nx ? "" : (cands.length ? (simMode||!camOn ? "카메라를 켜면 다음 지점을 자동으로 인식합니다" : "다음 지점 찾는 중…")
+                                               : "다음 지점에 도착하면 '다음'을 눌러 주세요");
+  base = smooth;            // 지금 이 순간 바라보는 방향 = 사진 속 정면
+  enterT=performance.now();
+}
+
+// Keypoint matcher: FAST-9 corners + BRIEF-256 on a small blurred grayscale image, 3-level pyramid,
+// matching with Hamming distance + ratio test, then RANSAC on scale+translation (phone is held upright, so no rotation).
+(function () {
+  const PATCH = 31, HALF = 15;
+  // fixed random BRIEF pairs (seeded)
+  let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const PAIRS = []; for (let i = 0; i < 256; i++) { const p = []; for (let j = 0; j < 4; j++) { let g = Math.round(gauss() * PATCH / 5); g = Math.max(-HALF + 2, Math.min(HALF - 2, g)); p.push(g); } PAIRS.push(p); }
+  const CIRC = [[0, -3], [1, -3], [2, -2], [3, -1], [3, 0], [3, 1], [2, 2], [1, 3], [0, 3], [-1, 3], [-2, 2], [-3, 1], [-3, 0], [-3, -1], [-2, -2], [-1, -3]];
+  const cv = document.createElement('canvas'); const ctx = cv.getContext('2d', { willReadFrequently: true });
+  function gray(src, sx, sy, sw, sh, W, H) {
+    cv.width = W; cv.height = H; ctx.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
+    const d = ctx.getImageData(0, 0, W, H).data, g = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    return g;
+  }
+  function blur(g, W, H) { // 5-tap box twice ~ gaussian
+    const t = new Float32Array(W * H), o = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let k = -2; k <= 2; k++) { const xx = x + k; if (xx >= 0 && xx < W) { s += g[y * W + xx]; n++; } } t[y * W + x] = s / n; }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let k = -2; k <= 2; k++) { const yy = y + k; if (yy >= 0 && yy < H) { s += t[yy * W + x]; n++; } } o[y * W + x] = s / n; }
+    return o;
+  }
+  function fast(g, W, H, th, maxN) {
+    const pts = [];
+    for (let y = HALF + 1; y < H - HALF - 1; y++) for (let x = HALF + 1; x < W - HALF - 1; x++) {
+      const c = g[y * W + x]; let b = 0, dk = 0, best = 0, runB = 0, runD = 0, score = 0;
+      // quick reject with 4 compass points
+      const q = [g[(y - 3) * W + x], g[y * W + x + 3], g[(y + 3) * W + x], g[y * W + x - 3]];
+      let qb = 0, qd = 0; for (const v of q) { if (v > c + th) qb++; else if (v < c - th) qd++; }
+      if (qb < 2 && qd < 2) continue;
+      for (let i = 0; i < 25; i++) { const [dx, dy] = CIRC[i % 16]; const v = g[(y + dy) * W + x + dx];
+        if (v > c + th) { runB++; runD = 0; } else if (v < c - th) { runD++; runB = 0; } else { runB = 0; runD = 0; }
+        best = Math.max(best, runB, runD); }
+      if (best >= 9) { for (const [dx, dy] of CIRC) score += Math.abs(g[(y + dy) * W + x + dx] - c); pts.push([x, y, score]); }
+    }
+    // non-max suppression on 5x5 grid buckets, keep strongest overall with spatial spread
+    pts.sort((a, b) => b[2] - a[2]);
+    const taken = new Set(), out = [];
+    for (const p of pts) { const key = Math.floor(p[0] / 6) + ',' + Math.floor(p[1] / 6); if (taken.has(key)) continue; taken.add(key); out.push(p); if (out.length >= maxN) break; }
+    return out;
+  }
+  function brief(g, W, x, y) {
+    const d = new Uint32Array(8);
+    for (let i = 0; i < 256; i++) { const [a, b, c, e] = PAIRS[i]; if (g[(y + b) * W + x + a] < g[(y + e) * W + x + c]) d[i >> 5] |= (1 << (i & 31)); }
+    return d;
+  }
+  const pop = n => { n = n - ((n >>> 1) & 0x55555555); n = (n & 0x33333333) + ((n >>> 2) & 0x33333333); return (((n + (n >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; };
+  const ham = (a, b) => { let s = 0; for (let i = 0; i < 8; i++) s += pop(a[i] ^ b[i]); return s; };
+  // features of a region: returns list of {x,y (normalized to region width), lv, d}
+  window.feats = function (src, sx, sy, sw, sh, baseW = 240, maxN = 400) {
+    const out = []; const scales = [1, 0.75, 0.56];
+    for (let lv = 0; lv < scales.length; lv++) {
+      const W = Math.round(baseW * scales[lv]), H = Math.round(W * sh / sw);
+      const g = blur(gray(src, sx, sy, sw, sh, W, H), W, H);
+      const pts = fast(g, W, H, 12, Math.round(maxN * scales[lv]));
+      for (const [x, y] of pts) out.push({ x: x / W, y: y / W, d: brief(g, W, x, y) });
+    }
+    return out;
+  };
+  // match live features A against ref features B; returns inlier count of best scale+translation model
+  window.matchScore = function (A, B) {
+    const M = [];
+    for (const a of A) { let b1 = 999, b2 = 999, bi = -1; for (let j = 0; j < B.length; j++) { const h = ham(a.d, B[j].d); if (h < b1) { b2 = b1; b1 = h; bi = j; } else if (h < b2) b2 = h; }
+      if (b1 < 60 && b1 < 0.85 * b2) M.push([a, B[bi]]); }
+    if (M.length < 4) return { inl: 0, m: M.length };
+    let best = 0, bestModel = null;
+    for (let it = 0; it < 200; it++) {
+      const p = M[(Math.random() * M.length) | 0], q = M[(Math.random() * M.length) | 0]; if (p === q) continue;
+      const da = Math.hypot(p[0].x - q[0].x, p[0].y - q[0].y), db = Math.hypot(p[1].x - q[1].x, p[1].y - q[1].y);
+      if (da < 0.05) continue; const s = db / da; if (s < 0.4 || s > 2.5) continue;
+      const tx = p[1].x - s * p[0].x, ty = p[1].y - s * p[0].y; let n = 0;
+      for (const [a, b] of M) { const ex = s * a.x + tx - b.x, ey = s * a.y + ty - b.y; if (ex * ex + ey * ey < 0.03 * 0.03) n++; }
+      if (n > best) { best = n; bestModel = [s, tx, ty]; }
+    }
+    return { inl: best, m: M.length, model: bestModel };
+  };
+})();
+/* ───────── 다음 지점 자동 인식 (특징점 매칭) ─────────
+   카메라 화면과 거점 사진에서 모서리 같은 특징점을 뽑아 서로 맞춰 보고, 위치 관계까지 맞는 점이 충분히 많으면 같은 장소로 봅니다.
+   다음 3단계까지 함께 찾으므로, 이미 지나친 지점이 있어도 지금 위치의 단계로 바로 넘어갑니다.
+   2026-12-16 상온→냉장 시연 영상으로 시험: 26단계를 순서대로 모두 자동 인식(기준 24점, 두 번 연속). */
+const MATCH_TH=24, MATCH_TH_SKIP=34, LOOKAHEAD=3, CHECK_MS=500;
+const featCache={};
+function loadFeat(k){
+  if(!k) return Promise.resolve(null);
+  if(featCache[k]) return featCache[k];
+  return featCache[k]=new Promise(res=>{ const im=new Image();
+    im.onload=()=>{ try{ res(feats(im,0,0,im.naturalWidth,im.naturalHeight,240,400)); }catch(e){ res(null); } };
+    im.onerror=()=>res(null); im.src=imgURL(k); });
+}
+let cands=[], hitJ=-1, hitN=0, lastMatchT=0, camOn=false, busy=false;
+function prepareMatch(){
+  cands=[]; hitJ=-1; hitN=0;
+  // 층이 바뀌는 단계(계단·엘리베이터)는 건너뛰지 않습니다: 그 단계까지만 함께 찾습니다
+  for(let j=cur+1;j<=Math.min(route.steps.length-1,cur+LOOKAHEAD);j++){ const s=route.steps[j]; if(s.img) cands.push(j); if(s.k==="s"||s.k==="e") break; }
+  cands.forEach(j=>loadFeat(route.steps[j].img));
+  const nx=route.steps[cur+LOOKAHEAD+1]; if(nx&&nx.img) loadFeat(nx.img);   // 미리 준비
+}
+async function checkMatch(){
+  if(!cands.length||!camOn||simMode||busy) return;
+  const now=performance.now(); if(now-lastMatchT<CHECK_MS) return; lastMatchT=now;
+  const v=$("cam"); if(!v.videoWidth) return;
+  busy=true;
+  try{
+    const A=feats(v,0,0,v.videoWidth,v.videoHeight,240,300);
+    const myCur=cur; let best=0, J=-1;
+    for(const j of cands){ const B=await loadFeat(route.steps[j].img); if(!B||!B.length) continue;
+      const s=matchScore(A,B).inl; if(s>best) best=s;
+      if(s>=(j===cur+1?MATCH_TH:MATCH_TH_SKIP)) J=j; }      // 가장 앞쪽(멀리 간) 단계를 우선, 건너뛸 때는 더 엄격하게
+    if(cur!==myCur) return;
+    const pct=Math.min(100,Math.round(best/MATCH_TH*100));
+    $("meter").firstElementChild.style.width=pct+"%";
+    $("meter").classList.toggle("hit",J>0);
+    $("meterTxt").textContent=`다음 지점 인식 ${pct}%`+(autoOn?(J>0?" · 잠시 그대로 비춰 주세요":""):" · 자동 넘김 꺼짐");
+    if(!autoOn||now-enterT<2000){ hitJ=-1; hitN=0; return; }
+    if(J>0){ if(J===hitJ) hitN++; else { hitJ=J; hitN=1; } if(hitN>=2) jumpTo(J,true); }
+    else { hitJ=-1; hitN=0; }
+  } finally { busy=false; }
+}
+$("refBox").onclick=()=>{ const st=route.steps[cur]; if(!st.img) return; $("bigImg").src=imgURL(st.img); $("bigArrow").innerHTML=arrowSVG(st.go); $("bigArrow").style.display=st.k==="a"?"none":"block"; $("big").style.display="flex"; };
+$("big").onclick=()=>{ $("big").style.display="none"; };
+
+let toastT=null;
+function toast(msg,undo){
+  $("toastText").textContent=msg; $("undo").style.display=undo?"block":"none";
+  $("toast").style.display="flex"; clearTimeout(toastT); toastT=setTimeout(()=>$("toast").style.display="none",4500);
+}
+let undoTo=null;
+function jumpTo(j,byAuto){
+  if(j<=cur||j>route.steps.length-1) return;
+  const from=cur; cur=j; showStep();
+  if(byAuto){ undoTo=from; if(navigator.vibrate) navigator.vibrate(60);
+    toast(j-from>1 ? `✓ 지금 위치를 찾아 ${j-from}단계 앞으로 넘어갔어요` : "✓ 다음 지점에 도착했어요",true); }
+}
+function advance(byAuto){ jumpTo(cur+1,byAuto); }
+$("undo").onclick=()=>{ const to = undoTo!=null ? undoTo : cur-1; if(to>=0){cur=to; undoTo=null; showStep(); $("toast").style.display="none";} };
+
+function render(){
+  if($("hud").style.display!=="none") checkMatch();
+  const h = simMode ? +$("simrange").value : rawHeading;
+  const st=route.steps[cur];
+  if(h!=null){
+    if(smooth==null) smooth=h; else smooth=(smooth+norm180(h-smooth)*0.2+360)%360;
+    if(base==null) base=smooth;
+    if(st.k!=="a"){
+      const delta=norm180(base+st.go-smooth);          // 가야 할 방향이 지금 내 정면에서 얼마나 벗어났는지
+      // 화살표가 몸 쪽(아래)을 가리키지 않도록, 크게 돌아야 할 때는 도는 방향(옆)으로만 표시
+      const shown = Math.abs(delta)<=100 ? delta : (Math.abs(delta)>=170 ? (st.go<0?-100:100) : Math.sign(delta)*100);
+      $("arrow").style.transform=`rotate(${shown}deg)`;
+      const ok=Math.abs(delta)<20;
+      $("arrow").classList.toggle("ok",ok);
+      $("hint").textContent= ok ? "✓ 화살표 방향으로 이동하세요"
+                           : (Math.abs(delta)>=150 ? "↻ 뒤로 돌아주세요" : (delta>0 ? "오른쪽으로 돌아주세요 ▶" : "◀ 왼쪽으로 돌아주세요"));
+    }
+  }else{
+    $("arrow").style.transform=`rotate(${st.go}deg)`;
+    $("hint").textContent="방향 센서를 읽는 중…";
+  }
+  requestAnimationFrame(render);
+}
+
+$("reanchor").onclick=()=>{ if(smooth!=null){ base=smooth; if(navigator.vibrate) navigator.vibrate(20); toast("지금 보는 방향을 사진 속 정면으로 맞췄어요",false);} };
+$("nextBtn").onclick=()=>{ if(cur<route.steps.length-1){advance(false);} else {cur=0;showStep();} };
+$("prev").onclick=()=>{ if(cur>0){cur--;showStep();} };
+$("exit").onclick=()=>{ $("hud").style.display="none"; $("start").style.display="block"; };
+$("autoBtn").onclick=()=>{ autoOn=!autoOn; $("autoBtn").textContent=autoOn?"자동 넘김 켜짐":"자동 넘김 꺼짐"; toast(autoOn?"다음 지점이 화면에 잡히면 자동으로 넘어갑니다":"자동 넘김을 껐어요. '다음' 버튼으로 넘겨 주세요",false); };
+
+async function enter(i){
+  route=ROUTES[i]; cur=0;
+  const sim=$("nocam").checked;
+  try{
+    if(!started){
+      simMode=sim;
+      if(!sim){ await startSensors(); await startCamera(); camOn=true; }   // 센서 허용을 먼저(아이폰 규칙)
+      started=true;
+    }
+    $("sim").style.display=simMode?"block":"none";
+    $("start").style.display="none"; $("hud").style.display="flex";
+    showStep();
+    if(!loop){loop=true; render();}
+  }catch(err){
+    alert("시작할 수 없습니다.\n원인: "+(err&&(err.name+" / "+err.message))+"\n\n※ 카메라·센서는 HTTPS 주소에서만 동작하며, 권한 창에서 '허용'을 눌러야 합니다.");
+  }
+}
+</script>
 </body>
 </html>
