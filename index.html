@@ -33,40 +33,46 @@
   button.ghost.on{background:#fff;color:var(--purple)}
 
   /* 경로 선택 화면 */
-  #start{position:fixed;inset:0;z-index:50;background:#fff;color:#333;overflow:auto;padding:0 0 28px}
+  #start{position:fixed;inset:0;z-index:50;background:#fff;color:#333;overflow:auto;padding:0 0 34px}
   #head{background:var(--purple);color:#fff;padding:calc(env(safe-area-inset-top) + 26px) 20px 22px;border-radius:0 0 24px 24px}
   #head small{display:block;font-size:13px;font-weight:600;opacity:.75;letter-spacing:.04em;margin-bottom:4px}
   #start h1{margin:0 0 8px;font-size:25px;line-height:1.3}
   #start p{margin:0;opacity:.9;line-height:1.5;font-size:13px}
+  #qrBanner{display:none;margin:14px 18px 0;padding:10px 14px;background:#f2e6f7;border:1.5px solid #caa6dc;border-radius:12px;font-size:13px;color:var(--purple);font-weight:700;line-height:1.45}
   #body{padding:4px 18px 0}
-  #start h2{font-size:15px;color:var(--purple);margin:22px 0 10px;font-weight:800;display:flex;align-items:center;gap:8px}
+  #start h2{font-size:15px;color:var(--purple);margin:20px 0 10px;font-weight:800;display:flex;align-items:center;gap:8px}
   #start h2 span{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;font-size:13px;align-items:center;justify-content:center}
+  .sub-sec{font-size:12.5px;font-weight:800;color:#666;margin:12px 0 7px;display:flex;align-items:center;gap:6px}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  #toList{grid-template-columns:repeat(2,1fr)}
-  .ctr{padding:16px 6px;text-align:center;font-size:15px;line-height:1.25;background:#fff;color:var(--purple);border:1.5px solid #e2cfeb;border-radius:14px;box-shadow:0 2px 6px rgba(95,0,128,.06)}
-  .ctr b{display:block;font-size:24px;margin-bottom:2px}
+  .grid.two{grid-template-columns:repeat(2,1fr)}
+  #toList{grid-template-columns:repeat(3,1fr)}
+  .ctr{padding:15px 6px;text-align:center;font-size:14.5px;line-height:1.25;background:#fff;color:var(--purple);border:1.5px solid #e2cfeb;border-radius:14px;box-shadow:0 2px 6px rgba(95,0,128,.06)}
+  .ctr b{display:block;font-size:21px;margin-bottom:3px}
+  .ctr.commute b{font-size:14px;background:#f3eaf8;display:inline-block;padding:2px 8px;border-radius:999px;margin-bottom:5px}
   .ctr.on{background:var(--purple);color:#fff;border-color:var(--purple);box-shadow:0 4px 12px rgba(95,0,128,.3)}
-  #goBox{margin-top:22px;background:#f7f0fa;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .ctr.commute.on b{background:rgba(255,255,255,.22);color:#fff}
+  #goBox{margin-top:20px;background:#f7f0fa;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
   #goImg{width:100%;max-height:30vh;object-fit:cover;border-radius:12px}
+  #goNoImg{display:none;padding:18px 12px;text-align:center;background:#ede1f3;color:var(--purple);border-radius:12px;font-size:13px;font-weight:700}
   #goSub{font-size:14px;line-height:1.55;color:#444}
   #goSub b{color:var(--purple)}
   #goWarnNotice{display:none;background:#fff8e1;color:#7a4f00;border:1px solid #ffe082;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700}
   #goBtn{font-size:19px;padding:16px;background:var(--purple);color:#fff}
-  #nocamRow{margin:20px 18px 0;font-size:13px;color:#888;display:flex;align-items:center;gap:8px;accent-color:var(--purple)}
+  .opt-row{margin:14px 18px 0;font-size:13px;color:#666;display:flex;align-items:center;gap:8px;accent-color:var(--purple)}
 
   /* HUD */
   #hud{position:fixed;inset:0;display:none;z-index:10;flex-direction:column}
-  #top{flex:none;padding:calc(env(safe-area-inset-top) + 8px) 12px 12px 14px;background:linear-gradient(#000c,#0000);display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
-  #topL{flex:1;min-width:140px}
-  #routeName{font-size:13px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  #top{flex:none;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px 14px;background:linear-gradient(#000d,#0000);display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+  #topL{flex:1;min-width:130px}
+  #routeName{font-size:13px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
   #progress{height:5px;background:rgba(255,255,255,.25);border-radius:3px;margin-top:7px;overflow:hidden}
   #progress i{display:block;height:100%;width:0;background:#d29cf2;transition:width .3s}
-  #topBtns{display:flex;gap:5px;flex-wrap:wrap}
-  #top button{padding:7px 10px;font-size:12px;border-radius:10px;white-space:nowrap}
+  #topBtns{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  #top button{padding:7px 9px;font-size:12px;border-radius:10px;white-space:nowrap}
+  #lostBtn{background:rgba(255,193,7,.26);border:1px solid rgba(255,213,79,.65);color:#ffe57f}
 
-  /* 위험 구간 경고 배너 */
-  #warnBar{display:none;margin:0 12px 6px;background:rgba(255,179,0,.95);color:#1a1200;border:2px solid #fff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:800;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.45);animation:warnBlink 1.4s ease-in-out infinite}
-  @keyframes warnBlink{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+  /* 위험 구간 상단 경고 배너 */
+  #warnBar{display:none;margin:0 12px 6px;background:rgba(255,179,0,.95);color:#1a1200;border:2px solid #fff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:800;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 
   #stage{flex:1;position:relative;min-height:0}
   #scene{position:absolute;left:0;right:0;top:0;bottom:56px;perspective:520px;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -77,38 +83,88 @@
   #arrow.ok .p{fill:var(--green)}
   #arrow.ok{animation:bob 1s ease-in-out infinite}
   @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -22px}}
-  @media (prefers-reduced-motion:reduce){#arrow.ok,#nextBtn.pulse,#warnBar{animation:none}}
+  @media (prefers-reduced-motion:reduce){#arrow.ok,#nextBtn.pulse{animation:none}}
   #badge{position:absolute;left:0;right:0;top:6px;text-align:center}
   #badge span{display:inline-block;background:var(--purple);border:2px solid #fff;border-radius:999px;padding:6px 16px;font-weight:800;font-size:15px}
   #hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:21px;font-weight:800;text-shadow:0 2px 8px #000;padding:0 16px}
   #arrive{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;font-size:32px;font-weight:800;text-shadow:0 2px 10px #000;padding:0 20px}
   #arrive b{font-size:64px}
-  #toast{position:absolute;left:12px;right:12px;bottom:60px;background:#000e;border:1px solid #fff6;border-radius:12px;padding:9px 12px;display:none;align-items:center;gap:10px;font-size:14px}
+  #toast{position:absolute;left:12px;right:12px;bottom:60px;background:#000e;border:1px solid #fff6;border-radius:12px;padding:9px 12px;display:none;align-items:center;gap:10px;font-size:13.5px;z-index:25}
   #toast span{flex:1}
-  #toast button{padding:6px 12px;font-size:13px}
+  #toast button{padding:6px 12px;font-size:12.5px}
+
+  /* 현장 걸으며 각도 측정 패널 (운영자용) */
+  #calibPanel{display:none;margin:0 12px 8px;background:rgba(24,14,34,.94);border:1.5px solid #c996e8;border-radius:14px;padding:9px 12px;z-index:20}
+  #calibTop{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;margin-bottom:7px;color:#ebd6f7;font-weight:700}
+  #calibLive{font-size:15px;color:#7ef2a9;font-weight:800}
+  .calib-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .calib-btns button{padding:8px 8px;font-size:12.5px;border-radius:9px}
+  .calib-sub{display:flex;gap:6px;margin-top:6px}
+  .calib-sub button{flex:1;padding:6px 8px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.16);color:#fff}
 
   /* 하단 안내 카드 */
-  #card{flex:none;background:linear-gradient(#000d,#000f);border-radius:22px 22px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -6px 24px #0008}
+  #card{flex:none;background:linear-gradient(#000d,#000f);border-radius:22px 22px 0 0;padding:13px 16px calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -6px 24px #0008}
   #ref{display:flex;gap:12px;align-items:flex-start}
   #refBox{position:relative;width:var(--ref-w);height:var(--ref-h);flex:none;border-radius:12px;overflow:hidden;border:2px solid #fff;background:#333;cursor:pointer}
   #refBox img{width:100%;height:100%;object-fit:cover;display:block}
   #refBox .zoom-tip{position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,.62);font-size:10px;text-align:center;padding:3px 2px;font-weight:700}
+  #refNoImgTxt{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:11.5px;color:#e7d2f3;font-weight:700;line-height:1.35}
+  #refBox.noimg #refNoImgTxt{display:flex}
+  #refBox.noimg .zoom-tip{display:none}
   #refArrow,#bigArrow{position:absolute;left:25%;bottom:2%;width:50%;height:50%;pointer-events:none}
   #refBox.noimg{background:linear-gradient(160deg,#7a1fa8,#3d0054)}
   #refR{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;min-height:var(--ref-h)}
-  #refCap{font-weight:800;color:#e0b8f5;font-size:14px;margin-bottom:6px}
-  #title{font-size:21px;font-weight:800;line-height:1.35;word-break:keep-all}
-  #meterBox{margin-top:10px}
-  #meter{height:10px;background:rgba(255,255,255,.22);border-radius:6px;overflow:hidden}
+  #refCap{font-weight:800;color:#e0b8f5;font-size:13.5px;margin-bottom:5px}
+  #title{font-size:20px;font-weight:800;line-height:1.35;word-break:keep-all}
+
+  /* 긴 직진·계단 걸음 수 진행 피드백 */
+  #walkBox{display:none;margin-top:8px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 9px}
+  #walkTxt{font-size:12px;font-weight:700;color:#b9f6ca;line-height:1.35}
+  #walkBar{display:none;height:5px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:5px;overflow:hidden}
+  #walkBar i{display:block;height:100%;width:0;background:#69f0ae;transition:width .25s}
+
+  #meterBox{margin-top:8px}
+  #meter{height:9px;background:rgba(255,255,255,.22);border-radius:6px;overflow:hidden}
   #meter i{display:block;height:100%;width:0;background:#f5a623;transition:width .2s}
   #meter.hit i{background:var(--green)}
-  #meterTxt{opacity:.9;font-size:12px;margin-top:5px;font-weight:600}
-  #bottom{display:flex;gap:8px;margin-top:12px}
-  #bottom button{padding:14px 8px;font-size:15px}
+  #meterTxt{opacity:.9;font-size:12px;margin-top:4px;font-weight:600}
+  #bottom{display:flex;gap:8px;margin-top:11px}
+  #bottom button{padding:13px 8px;font-size:15px}
   #prev,#reanchor{flex:1}
   #nextBtn{flex:1.8;font-size:18px;background:var(--purple);color:#fff;border:2px solid #fff3}
   #nextBtn.pulse{animation:pulse 1.2s ease-in-out infinite;border-color:var(--green)}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2ecc71aa}50%{box-shadow:0 0 0 10px #2ecc7100}}
+
+  /* 도크 안전 대기 안내 화면 (음성 없이 화면 문구만으로 전방 주시 유도) */
+  #safeOverlay{position:fixed;inset:0;z-index:45;background:rgba(18,14,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px;border:5px solid var(--warn)}
+  #safeIcon{font-size:56px;margin-bottom:10px}
+  #safeBadge{background:var(--warn);color:#1a1100;font-weight:900;font-size:15px;padding:6px 16px;border-radius:999px;margin-bottom:14px}
+  #safeMain{font-size:26px;font-weight:900;color:#ffe082;line-height:1.38;word-break:keep-all;margin-bottom:12px}
+  #safeWarnDetail{font-size:15px;color:#fff;opacity:.92;line-height:1.5;max-width:340px;margin-bottom:16px;word-break:keep-all}
+  #safeStepInfo{font-size:14px;font-weight:800;color:#69f0ae;background:rgba(255,255,255,.1);padding:7px 14px;border-radius:999px;margin-bottom:18px;display:none}
+  #safeSub{font-size:13px;color:#ccc;line-height:1.45;margin-bottom:18px;max-width:300px;word-break:keep-all}
+  #safeDismissBtn{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:14px;padding:11px 20px}
+
+  /* '길을 잃었어요' (현재 위치 다시 찾기) 모달 */
+  #lostModal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.62);display:none;flex-direction:column;justify-content:flex-end;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px)}
+  #lostCard{background:#1a1423;border:2px solid #b580d6;border-radius:22px;padding:16px;box-shadow:0 10px 32px rgba(0,0,0,.7)}
+  .lost-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .lost-head h3{margin:0;font-size:18px;color:#f3e5f5}
+  .lost-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+  .lost-tabs button{padding:9px 8px;font-size:12.5px;border-radius:10px;background:rgba(255,255,255,.12);color:#ddd}
+  .lost-tabs button.on{background:var(--purple);color:#fff;border:1px solid #d7a9f0}
+  #lostCandBox{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:10px;margin:10px 0;min-height:110px}
+  #lostCandImg{width:64px;height:114px;border-radius:9px;object-fit:cover;background:#333;border:1.5px solid #fff;flex:none;display:none}
+  #lostCandInfo{flex:1;min-width:0}
+  #lostCandRoute{font-size:12px;color:#d29cf2;font-weight:700;margin-bottom:3px}
+  #lostCandTitle{font-size:14.5px;font-weight:800;line-height:1.35;word-break:keep-all}
+  #lostMeter{height:8px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:8px;overflow:hidden}
+  #lostMeter i{display:block;height:100%;width:0;background:#ffb300;transition:width .2s}
+  #lostMeter.hit i{background:var(--green)}
+  #lostStatusTxt{font-size:12px;color:#ccc;margin-top:5px}
+  .lost-actions{display:flex;gap:8px;margin-top:10px}
+  #lostJumpBtn{flex:2;padding:13px;font-size:15px;background:var(--green);color:#062812;display:none}
+  #lostCloseBtn{flex:1;padding:13px;font-size:14px}
 
   /* 사진 크게 보기 */
   #big{position:fixed;inset:0;z-index:60;background:#000e;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:20px}
@@ -139,24 +195,68 @@
     <h1 id="uiMainTitle"></h1>
     <p id="uiStartDesc"></p>
   </div>
+  <div id="qrBanner"></div>
   <div id="body">
     <h2><span>1</span><b id="uiStep1"></b></h2>
     <div class="grid" id="fromList"></div>
+    <div class="sub-sec" id="commuteSecLabel">🚌 <span id="uiStep1Commute"></span></div>
+    <div class="grid two" id="commuteFromList"></div>
+
     <div id="toBox" style="display:none">
       <h2><span>2</span><b id="uiStep2"></b></h2>
       <div class="grid" id="toList"></div>
     </div>
     <div id="goBox" style="display:none">
       <img id="goImg" alt="출발 장면">
-      <div id="goWarnNotice">⚠ 이 경로에는 차량·지게차가 다니는 도크 주의 구간이 포함되어 있습니다.</div>
+      <div id="goNoImg">출발 위치에서 화살표와 안내문을 따라 이동을 시작합니다</div>
+      <div id="goWarnNotice">⚠ 이 경로에는 차량·지게차가 다니는 주의 구간이 포함되어 있습니다.</div>
       <div id="goSub"></div>
       <button id="goBtn"></button>
     </div>
   </div>
-  <label id="nocamRow"><input type="checkbox" id="nocam"> <span id="uiSimLabel"></span></label>
+  <label class="opt-row"><input type="checkbox" id="nocam"> <span id="uiSimLabel"></span></label>
+  <label class="opt-row"><input type="checkbox" id="calibChk"> <span id="uiCalibLabel"></span></label>
 </div>
 
 <div id="big"><div id="bigBox"><img id="bigImg" alt=""><svg id="bigArrow" viewBox="0 0 100 178"></svg></div><div>화면을 누르면 닫힙니다</div></div>
+
+<!-- 도크 위험 구간 안전 대기 안내 화면 (음성 없음 · 화면 문구 전용) -->
+<div id="safeOverlay">
+  <div id="safeIcon">⚠️</div>
+  <div id="safeBadge"></div>
+  <div id="safeMain"></div>
+  <div id="safeWarnDetail"></div>
+  <div id="safeStepInfo"></div>
+  <div id="safeSub"></div>
+  <button id="safeDismissBtn" type="button">카메라 화면으로 돌아가기</button>
+</div>
+
+<!-- '길을 잃었어요' 위치 다시 찾기 오버레이 -->
+<div id="lostModal">
+  <div id="lostCard">
+    <div class="lost-head">
+      <h3>🧭 현재 위치 다시 찾기</h3>
+      <span style="font-size:12px;color:#bbb">주변 복도·문·표지판을 비춰 주세요</span>
+    </div>
+    <div class="lost-tabs">
+      <button type="button" id="lostScopeRoute" class="on">현재 경로에서 찾기</button>
+      <button type="button" id="lostScopeAll">전체 센터(55개 거점) 찾기</button>
+    </div>
+    <div id="lostCandBox">
+      <img id="lostCandImg" alt="">
+      <div id="lostCandInfo">
+        <div id="lostCandRoute">카메라로 주변을 천천히 비춰 주세요</div>
+        <div id="lostCandTitle">가장 비슷한 장면을 실시간으로 찾고 있습니다…</div>
+        <div id="lostMeter"><i></i></div>
+        <div id="lostStatusTxt">인식 대기 중…</div>
+      </div>
+    </div>
+    <div class="lost-actions">
+      <button type="button" id="lostJumpBtn">✓ 이 위치에서 안내 이어서 보기 ▶</button>
+      <button type="button" id="lostCloseBtn" class="ghost">닫기</button>
+    </div>
+  </div>
+</div>
 
 <div id="hud">
   <div id="top">
@@ -165,9 +265,11 @@
       <div id="progress"><i></i></div>
     </div>
     <div id="topBtns">
-      <button id="ghostBtn" class="ghost">겹쳐보기 끔</button>
-      <button id="autoBtn" class="ghost">자동 넘김 켬</button>
-      <button id="exit" class="ghost">경로 선택</button>
+      <button id="lostBtn" class="ghost" type="button">🧭 길 잃음</button>
+      <button id="ghostBtn" class="ghost" type="button">겹쳐보기 끔</button>
+      <button id="autoBtn" class="ghost" type="button">자동 넘김 켬</button>
+      <button id="calibToggleBtn" class="ghost" type="button" style="display:none">🛠 각도측정</button>
+      <button id="exit" class="ghost" type="button">경로 선택</button>
     </div>
   </div>
   <div id="warnBar"></div>
@@ -188,17 +290,38 @@
     <div id="sim"><input id="simrange" type="range" min="0" max="359" value="0"><div style="text-align:center;font-size:12px">시뮬레이션: 슬라이더로 폰 방향을 돌려 보세요</div></div>
   </div>
 
+  <!-- 모바일 현장 걸으며 각도 측정 패널 -->
+  <div id="calibPanel">
+    <div id="calibTop">
+      <span>🛠 현장 각도 측정 (저장된 go: <b id="calibSavedGo">0°</b>)</span>
+      <span id="calibLive">회전: 0°</span>
+    </div>
+    <div class="calib-btns">
+      <button type="button" id="calibAnchorBtn" class="ghost">1️⃣ 사진 정면 기준 잡기</button>
+      <button type="button" id="calibRecordBtn">2️⃣ 이 방향 각도 기록</button>
+    </div>
+    <div class="calib-sub">
+      <button type="button" id="calibEditTxtBtn">📝 안내문 수정</button>
+      <button type="button" id="calibExportBtn">📤 측정값 복사/저장 (<span id="calibCount">0</span>건)</button>
+    </div>
+  </div>
+
   <div id="card">
     <div id="ref">
       <div id="refBox">
         <img id="refImg" alt="지금 거점 사진">
         <div class="zoom-tip">눌러서 크게 보기</div>
+        <div id="refNoImgTxt">화살표 방향으로<br>이동해 주세요</div>
         <svg id="refArrow" viewBox="0 0 100 178"></svg>
       </div>
       <div id="refR">
         <div>
           <div id="refCap"></div>
           <div id="title"></div>
+          <div id="walkBox">
+            <div id="walkTxt"></div>
+            <div id="walkBar"><i></i></div>
+          </div>
         </div>
         <div id="meterBox">
           <div id="meter"><i></i></div>
@@ -217,593 +340,261 @@
 <script>
 /* === DATA_START === */
 /* ══════════════════════════════════════════════════════════
-   [PART 1] 사진 경로 · 인식률 · 화면 세부 설정 (숫자만 바꿔서 튜닝 가능)
+   [PART 1] 사진 경로 · 인식률 · 안전 화면 · 세부 설정 (숫자만 바꿔서 튜닝 가능)
    ══════════════════════════════════════════════════════════ */
 const CONFIG = {
-  "PHOTO_DIR": "",
-  "PHOTO_PREFIX": "c_",
-  "PHOTO_EXT": ".jpg",
-  "EXCLUDE_PHOTOS": [],
-  "MATCH_TH": 14,
-  "MATCH_TH_SKIP": 24,
-  "HIT_STREAK": 2,
-  "LOOKAHEAD": 3,
-  "CHECK_MS": 350,
-  "LIVE_FEAT_W": 320,
-  "LIVE_FEAT_MAX": 450,
-  "ENTER_DELAY_MS": 1400,
-  "OK_ANGLE_TOLERANCE": 22,
-  "GHOST_OPACITY": 0.28,
-  "REF_WIDTH": 108,
-  "REF_HEIGHT": 192,
-  "DEFAULT_AUTO": true,
-  "DEFAULT_GHOST": false
+  // 사진 폴더 경로: "" 이면 index.html과 같은 위치, "photos/" 이면 photos 폴더 안 (양쪽 자동 탐색 지원)
+  PHOTO_DIR: "",
+  PHOTO_PREFIX: "c_",
+  PHOTO_EXT: ".jpg",
+  EXCLUDE_PHOTOS: [],        // 보안상 화면·인식에서 제외할 사진 이름 목록 (예: ["n9_1"])
+  PUBLIC_BASE_URL: "https://seongminna-afk.github.io/kurly-ar-guide/", // 현장 QR코드 기본 배포 주소
+
+  // 특징점 매칭(화면 인식률) 및 위치 재탐색 설정
+  MATCH_TH: 14,              // 다음 단계 자동 인식 기준 점수 (낮출수록 잘 넘어감, 권장 12~20)
+  MATCH_TH_SKIP: 24,         // 앞 단계 건너뛰기 인식 기준 점수 (권장 20~30)
+  LOST_MATCH_TH: 13,         // '길을 잃었어요' 위치 재탐색 일치 기준 점수
+  HIT_STREAK: 2,             // 몇 번 연속 일치하면 넘어갈지 (1: 즉시, 2: 안정적)
+  LOOKAHEAD: 3,              // 몇 단계 앞까지 동시에 탐색할지
+  CHECK_MS: 350,             // 카메라 분석 주기(ms)
+  LIVE_FEAT_W: 320,          // 카메라 분석 해상도
+  LIVE_FEAT_MAX: 450,        // 카메라 특징점 최대 추출 개수
+  ENTER_DELAY_MS: 1400,      // 단계 전환 직후 오인식 방지 대기 시간(ms)
+
+  // 매칭 좌표 기반 자동 정면(base) 각도 보정
+  AUTO_BASE_CORRECT: true,   // 비스듬히 비추며 넘어갈 때 좌우 치우침만큼 정면 기준 각도 자동 보정
+  CAMERA_HFOV: 58,           // 스마트폰 후면 카메라 수평 화각(도, 좌우 편차 → 각도 환산용)
+  MAX_BASE_OFFSET: 28,       // 자동 정면 보정 최대 허용 각도(±도)
+
+  // 긴 직진·계단 구간 걸음 수 피드백
+  STEP_DETECT_ON: true,      // 모션 센서 걸음 수 감지 피드백 사용 여부
+  STEP_ACCEL_TH: 1.35,       // 걸음 감지 가속도 변화 임계값(m/s²)
+
+  // 도크 위험 구간 안전 대기 안내 화면 (음성 없이 화면 문구만 표시)
+  SAFE_SCREEN_ON: true,      // 위험 구간(warn)에서 폰을 아래로 내리면 전방 주시 안내 화면 자동 전환
+  SAFE_TILT_DOWN_DEG: 42,    // 스마트폰 기울기(beta)가 이 각도 이하로 숙여지면 안전 문구 화면 표시
+  SAFE_TILT_UP_DEG: 55,      // 스마트폰을 다시 세워 이 각도 이상이 되면 카메라 화면으로 자동 복귀
+
+  // 화살표 방향 판정 & 화면 표시 설정
+  OK_ANGLE_TOLERANCE: 22,    // 화살표가 초록색(정방향)으로 바뀌는 허용 각도(±도)
+  GHOST_OPACITY: 0.28,       // '겹쳐보기' 켰을 때 배경 반투명 사진 투명도 (0.1 ~ 0.6)
+  REF_WIDTH: 108,            // 왼쪽 하단 안내 사진 너비(px)
+  REF_HEIGHT: 192,           // 왼쪽 하단 안내 사진 높이(px)
+
+  // 기본 기능 ON/OFF
+  DEFAULT_AUTO: true,        // 자동 넘김 기본 켜짐
+  DEFAULT_GHOST: false       // 겹쳐보기 기본 꺼짐 (필요할 때만 상단 버튼으로 켜기)
 };
 
 /* ══════════════════════════════════════════════════════════
-   [PART 2] 화면 문구 설정 (초보자 안내 문구 수정 가능)
+   [PART 2] 화면 문구 설정 (초보자 안내 문구 및 도크 안전 화면 문구)
    ══════════════════════════════════════════════════════════ */
 const TEXTS = {
-  "subTitle": "김포센터 · 센터 간 이동",
-  "mainTitle": "AR 길안내",
-  "startDesc": "시작할 때 카메라·센서 권한 창이 뜨면 모두 '허용'을 눌러 주세요.",
-  "step1": "지금 계신 곳",
-  "step2": "가실 곳",
-  "goBtn": "안내 시작 ▶",
-  "simLabel": "카메라 없이 체험하기 (시뮬레이션)",
-  "reanchorBtn": "정면 맞추기",
-  "ghostOn": "겹쳐보기 켬",
-  "ghostOff": "겹쳐보기 끔",
-  "autoOn": "자동 넘김 켬",
-  "autoOff": "자동 넘김 끔",
-  "matchLow": "다음 지점을 찾는 중입니다…",
-  "matchMid": "거의 맞았어요! 안 넘어가면 '다음 ▶'을 누르세요",
-  "matchHit": "✓ 확인됨! 잠시 그대로 유지해 주세요",
-  "matchOff": "자동 넘김 꺼짐 ('다음 ▶' 버튼으로 이동)",
-  "matchNoCam": "카메라를 켜면 다음 지점을 자동으로 찾아요",
-  "matchManual": "도착하면 아래 '다음 ▶' 버튼을 눌러 주세요",
-  "dirOk": "✓ 화살표 방향으로 이동하세요",
-  "dirBack": "↻ 뒤로 돌아주세요",
-  "dirRight": "오른쪽으로 돌아주세요 ▶",
-  "dirLeft": "◀ 왼쪽으로 돌아주세요",
-  "dirLoading": "방향 센서를 읽는 중…"
+  subTitle: "김포센터 · 출근 및 센터 간 이동",
+  mainTitle: "AR 길안내",
+  startDesc: "시작할 때 카메라·센서 권한 창이 뜨면 모두 '허용'을 눌러 주세요.",
+  step1: "지금 계신 곳 (센터 간 이동)",
+  step1Commute: "출근 · 외부에서 출발",
+  step2: "가실 곳 (목적지 접수처)",
+  goBtn: "안내 시작 ▶",
+  simLabel: "카메라 없이 체험하기 (시뮬레이션)",
+  calibLabel: "🛠 운영자용: 현장 걸으며 각도 측정 모드로 시작",
+  reanchorBtn: "정면 맞추기",
+  lostBtn: "🧭 길 잃음",
+  ghostOn: "겹쳐보기 켬",
+  ghostOff: "겹쳐보기 끔",
+  autoOn: "자동 넘김 켬",
+  autoOff: "자동 넘김 끔",
+  // 인식률 상태 문구
+  matchLow: "다음 지점을 찾는 중입니다…",
+  matchMid: "거의 맞았어요! 안 넘어가면 '다음 ▶'을 누르세요",
+  matchHit: "✓ 확인됨! 잠시 그대로 유지해 주세요",
+  matchOff: "자동 넘김 꺼짐 ('다음 ▶' 버튼으로 이동)",
+  matchNoCam: "카메라를 켜면 다음 지점을 자동으로 찾아요",
+  matchManual: "안내 방향으로 이동 후 아래 '다음 ▶'을 눌러 주세요",
+  // 방향 안내 문구
+  dirOk: "✓ 화살표 방향으로 이동하세요",
+  dirBack: "↻ 뒤로 돌아주세요",
+  dirRight: "오른쪽으로 돌아주세요 ▶",
+  dirLeft: "◀ 왼쪽으로 돌아주세요",
+  dirLoading: "방향 센서를 읽는 중…",
+  // 도크 위험 구간 안전 대기 화면 문구 (음성 없이 화면 텍스트로만 안내)
+  safeScreenTitle: "차량 · 지게차 주의 구간",
+  safeScreenMain: "주변 차량을 확인하며 흰 선 안으로 이동하세요",
+  safeScreenSub: "앞쪽 경로를 다시 확인하려면 스마트폰을 세워 정면을 비춰 주세요."
 };
 
 /* ══════════════════════════════════════════════════════════
-   [PART 3] 센터 · 구간(SEGMENTS) · 경로(ROUTE_DEFS) 데이터
+   [PART 2-B] 사진별 인식 관심 영역(ROI) & 보안 모자이크 제외 영역(PHOTO_META)
+   - editor.html의 '🛡 모자이크 · ROI 영역' 도구에서 마우스로 지정하면 자동 저장됩니다.
+   - roi: [x, y, w, h] (0~1 비율, 유리문 반사 등을 피해 고정 표지판·기둥만 인식할 때 사용)
+   - masks: [[x, y, w, h], ...] (보안 모자이크 처리한 영역을 특징점 매칭에서 자동 제외)
+   ══════════════════════════════════════════════════════════ */
+const PHOTO_META = {};
+
+/* ══════════════════════════════════════════════════════════
+   [PART 3] 출발지/센터(CENTERS) · 구간(SEGMENTS) · 경로(ROUTE_DEFS) 데이터
+   - k(종류): w 걷기 / d 문·게이트 / e 엘리베이터 / s 계단 / a 도착
+   - img: 사진 이름 (실제 파일은 c_<이름>.jpg, 비워두면 사진 없이 화살표+수동 안내)
+   - go: 사진 정면 기준 진행 각도 (직진 0, 오른쪽 +, 왼쪽 -, 뒤로 180)
+   - t: 화면에 표시할 간결한 안내 문구
+   - warn: 위험 구간 주의 문구 (있으면 도크 안전 대기 화면 자동 연동)
+   - stepsGoal: 긴 직진·계단 구간의 예상 걸음 수 (0 또는 생략 시 일반 구간)
    ══════════════════════════════════════════════════════════ */
 const CENTERS = {
-  "S": [
-    "상온",
-    "3F"
-  ],
-  "C": [
-    "냉장",
-    "2F"
-  ],
-  "F": [
-    "냉동/허브",
-    "1F"
-  ]
+  S: ["상온", "3F", "center"],
+  C: ["냉장", "2F", "center"],
+  F: ["냉동/허브", "1F", "center"],
+  G: ["정문", "출근", "commute"],
+  B: ["셔틀 하차구역", "출근", "commute"]
 };
 
 const SEGMENTS = {
-  "SANGON_TO_FROZEN": {
-    "title": "상온 접수처 → 냉동/허브 접수처 홀",
-    "steps": [
-      {
-        "k": "d",
-        "img": "n5_0.5",
-        "go": 20,
-        "t": "앞쪽 문으로 나가세요 (사물함 오른쪽)",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "n5_17",
-        "go": -60,
-        "t": "벽 앞에서 왼쪽 → 유리문으로",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "n5_30",
-        "go": 45,
-        "t": "유리문 2개 통과 → 오른쪽 계단",
-        "warn": ""
-      },
-      {
-        "k": "s",
-        "img": "n5_58",
-        "go": 0,
-        "t": "계단 내려가서 흰 선 따라 직진 (약 1분 30초)",
-        "warn": "트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고 주변 차량을 주의하세요."
-      },
-      {
-        "k": "w",
-        "img": "20_50",
-        "go": 0,
-        "t": "흰 선 보행로 따라 계속 직진",
-        "warn": "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요."
-      },
-      {
-        "k": "s",
-        "img": "n6_9.5",
-        "go": 10,
-        "t": "보행로 끝 계단으로 올라가세요",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "n6_30.4",
-        "go": 0,
-        "t": "문 열고 복도로 직진",
-        "warn": ""
-      },
-      {
-        "k": "e",
-        "img": "n7_7.2",
-        "go": 20,
-        "t": "'3' 엘리베이터 타고 1층으로",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "n8_0",
-        "go": -150,
-        "t": "1층 내려서 왼쪽 뒤로 → 문 지나 게이트",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "n8_6.6",
-        "go": 0,
-        "t": "게이트 통과",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "n9_1",
-        "go": -55,
-        "t": "왼쪽 긴 복도로 들어가 직진",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "n9_20",
-        "go": 0,
-        "t": "열린 문 지나 계속 직진",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "n9_40",
-        "go": -85,
-        "t": "벽 앞에서 왼쪽 → 끝 문(냉동 IB)까지",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "n9_52",
-        "go": 80,
-        "t": "문 앞에서 오른쪽 복도로",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "n9_68",
-        "go": 0,
-        "t": "'휴게실' 표지까지 직진",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "n9_80",
-        "go": 0,
-        "t": "계속 직진하면 접수처 홀",
-        "warn": ""
-      }
+  COMMUTE_GATE_TO_FROZEN: {
+    title: "정문(출근) → 1F 냉동/허브 접수처 홀",
+    steps: [
+      { k: "w", img: "", go: 0, t: "정문 보행자 통로를 지나 센터 건물 보행로를 따라 직진하세요", warn: "차량이 드나드는 출입 구간입니다. 반드시 보행자 통로 안쪽으로 이동하세요.", stepsGoal: 90 },
+      { k: "d", img: "17_5", go: 70, t: "1층 냉동/허브 주 출입문으로 들어가세요", warn: "", stepsGoal: 0 },
+      { k: "w", img: "17_12", go: 0, t: "바닥 유도선을 따라 직진하면 냉동/허브 접수처 홀입니다", warn: "", stepsGoal: 25 }
     ]
   },
-  "COLD_TO_FROZEN": {
-    "title": "냉장 접수처 → 냉동/허브 접수처 홀",
-    "steps": [
-      {
-        "k": "d",
-        "img": "m13_0",
-        "go": 30,
-        "t": "오른쪽 앞 출입문으로 나가세요",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "m13_12",
-        "go": -80,
-        "t": "자판기 앞 왼쪽 → 복도 따라가기",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "m13_21",
-        "go": 70,
-        "t": "복도 끝 오른쪽 비상구(계단) 문",
-        "warn": ""
-      },
-      {
-        "k": "s",
-        "img": "m13_30.8",
-        "go": 0,
-        "t": "계단으로 1층까지 내려가세요 (약 45초)",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "m13_73.7",
-        "go": 0,
-        "t": "계단 끝 문 열고 나가세요",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "m13_82.1",
-        "go": -70,
-        "t": "보라색 게시판 앞 왼쪽 → 게이트",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "m13_88.4",
-        "go": 0,
-        "t": "게이트 통과",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "17_5",
-        "go": 70,
-        "t": "게이트 지나 오른쪽 큰 문으로",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "17_12",
-        "go": 0,
-        "t": "바닥선 따라 직진 → 접수처 홀",
-        "warn": ""
-      }
+  COMMUTE_SHUTTLE_TO_FROZEN: {
+    title: "셔틀 하차구역(출근) → 1F 냉동/허브 접수처 홀",
+    steps: [
+      { k: "w", img: "", go: 0, t: "셔틀 하차 후 보행자 유도선을 따라 1층 출입구까지 직진하세요", warn: "셔틀버스 및 차량 이동 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 75 },
+      { k: "d", img: "17_5", go: 70, t: "1층 냉동/허브 큰 출입문으로 들어가세요", warn: "", stepsGoal: 0 },
+      { k: "w", img: "17_12", go: 0, t: "바닥 유도선을 따라 직진하면 냉동/허브 접수처 홀입니다", warn: "", stepsGoal: 25 }
     ]
   },
-  "FROZEN_TO_SANGON": {
-    "title": "냉동/허브 접수처 홀 → 상온 접수처",
-    "steps": [
-      {
-        "k": "w",
-        "img": "m10_0",
-        "go": 0,
-        "t": "'휴게실' 표지 방향 복도로 직진",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "m10_24.5",
-        "go": 0,
-        "t": "바닥선 따라 좁은 복도 끝까지",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "m10_45.5",
-        "go": -95,
-        "t": "냉동 IB 문 앞 왼쪽 → 벽까지 직진",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "m10_56",
-        "go": 80,
-        "t": "벽 앞 오른쪽 → 긴 복도 직진",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "m10_78",
-        "go": 0,
-        "t": "긴 복도 계속 직진",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "m10_90",
-        "go": 95,
-        "t": "복도 끝 오른쪽 → 게이트",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "m10_96",
-        "go": 0,
-        "t": "게이트 통과",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "m10_104.5",
-        "go": 0,
-        "t": "왼쪽으로 돌아 문 통과",
-        "warn": ""
-      },
-      {
-        "k": "e",
-        "img": "m10_112",
-        "go": 70,
-        "t": "오른쪽 엘리베이터 타고 3층으로",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "m11_33.5",
-        "go": 0,
-        "t": "3층 내려서 왼쪽 → 회색 양문까지",
-        "warn": ""
-      },
-      {
-        "k": "s",
-        "img": "m11_41",
-        "go": 0,
-        "t": "양문 열고 계단 내려가 왼쪽 흰 선으로",
-        "warn": "트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고 주변 차량을 주의하세요."
-      },
-      {
-        "k": "w",
-        "img": "m11_57",
-        "go": 0,
-        "t": "흰·빨간 보행로 따라 직진 (약 1분 30초)",
-        "warn": "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요."
-      },
-      {
-        "k": "w",
-        "img": "m11_104",
-        "go": 0,
-        "t": "흰 선 보행로 계속 직진",
-        "warn": "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요."
-      },
-      {
-        "k": "s",
-        "img": "m11_140",
-        "go": 0,
-        "t": "정면 계단으로 올라가세요",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "m11_150",
-        "go": -30,
-        "t": "왼쪽 앞 유리문 들어가 복도 직진",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "m11_163.5",
-        "go": 75,
-        "t": "오른쪽으로 돌면 상온 접수처",
-        "warn": ""
-      }
+  SANGON_TO_FROZEN: {
+    title: "상온 접수처 → 냉동/허브 접수처 홀",
+    steps: [
+      { k: "d", img: "n5_0.5", go: 20, t: "앞쪽 문으로 나가세요 (사물함 오른쪽)", warn: "", stepsGoal: 0 },
+      { k: "w", img: "n5_17", go: -60, t: "벽 앞에서 왼쪽 → 유리문으로", warn: "", stepsGoal: 0 },
+      { k: "d", img: "n5_30", go: 45, t: "유리문 2개 통과 → 오른쪽 계단", warn: "", stepsGoal: 0 },
+      { k: "s", img: "n5_58", go: 0, t: "계단 내려가서 흰 선 따라 직진 (약 1분 30초)", warn: "트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고 주변 차량을 주의하세요.", stepsGoal: 110 },
+      { k: "w", img: "20_50", go: 0, t: "흰 선 보행로 따라 계속 직진", warn: "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 60 },
+      { k: "s", img: "n6_9.5", go: 10, t: "보행로 끝 계단으로 올라가세요", warn: "", stepsGoal: 20 },
+      { k: "d", img: "n6_30.4", go: 0, t: "문 열고 복도로 직진", warn: "", stepsGoal: 0 },
+      { k: "e", img: "n7_7.2", go: 20, t: "'3' 엘리베이터 타고 1층으로", warn: "", stepsGoal: 0 },
+      { k: "d", img: "n8_0", go: -150, t: "1층 내려서 왼쪽 뒤로 → 문 지나 게이트", warn: "", stepsGoal: 0 },
+      { k: "d", img: "n8_6.6", go: 0, t: "게이트 통과", warn: "", stepsGoal: 0 },
+      { k: "w", img: "n9_1", go: -55, t: "왼쪽 긴 복도로 들어가 직진", warn: "", stepsGoal: 30 },
+      { k: "d", img: "n9_20", go: 0, t: "열린 문 지나 계속 직진", warn: "", stepsGoal: 30 },
+      { k: "w", img: "n9_40", go: -85, t: "벽 앞에서 왼쪽 → 끝 문(냉동 IB)까지", warn: "", stepsGoal: 0 },
+      { k: "w", img: "n9_52", go: 80, t: "문 앞에서 오른쪽 복도로", warn: "", stepsGoal: 0 },
+      { k: "w", img: "n9_68", go: 0, t: "'휴게실' 표지까지 직진", warn: "", stepsGoal: 25 },
+      { k: "w", img: "n9_80", go: 0, t: "계속 직진하면 접수처 홀", warn: "", stepsGoal: 0 }
     ]
   },
-  "TRANS_HALL_TO_GATE": {
-    "title": "냉동/허브 홀 경유 (안전화 착용 후 이동)",
-    "steps": [
-      {
-        "k": "w",
-        "img": "m12_0",
-        "go": 0,
-        "t": "안전화 착용 후 바닥선 따라 직진",
-        "warn": ""
-      }
+  COLD_TO_FROZEN: {
+    title: "냉장 접수처 → 냉동/허브 접수처 홀",
+    steps: [
+      { k: "d", img: "m13_0", go: 30, t: "오른쪽 앞 출입문으로 나가세요", warn: "", stepsGoal: 0 },
+      { k: "w", img: "m13_12", go: -80, t: "자판기 앞 왼쪽 → 복도 따라가기", warn: "", stepsGoal: 0 },
+      { k: "d", img: "m13_21", go: 70, t: "복도 끝 오른쪽 비상구(계단) 문", warn: "", stepsGoal: 0 },
+      { k: "s", img: "m13_30.8", go: 0, t: "계단으로 1층까지 내려가세요 (약 45초)", warn: "", stepsGoal: 55 },
+      { k: "d", img: "m13_73.7", go: 0, t: "계단 끝 문 열고 나가세요", warn: "", stepsGoal: 0 },
+      { k: "w", img: "m13_82.1", go: -70, t: "보라색 게시판 앞 왼쪽 → 게이트", warn: "", stepsGoal: 0 },
+      { k: "d", img: "m13_88.4", go: 0, t: "게이트 통과", warn: "", stepsGoal: 0 },
+      { k: "d", img: "17_5", go: 70, t: "게이트 지나 오른쪽 큰 문으로", warn: "", stepsGoal: 0 },
+      { k: "w", img: "17_12", go: 0, t: "바닥선 따라 직진 → 접수처 홀", warn: "", stepsGoal: 0 }
     ]
   },
-  "HALL_TO_GATE_START": {
-    "title": "냉동/허브 접수처 홀 → 출입문",
-    "steps": [
-      {
-        "k": "w",
-        "img": "m12_0",
-        "go": 0,
-        "t": "바닥선 따라 직진 → 출입문 통과",
-        "warn": ""
-      }
+  FROZEN_TO_SANGON: {
+    title: "냉동/허브 접수처 홀 → 상온 접수처",
+    steps: [
+      { k: "w", img: "m10_0", go: 0, t: "'휴게실' 표지 방향 복도로 직진", warn: "", stepsGoal: 30 },
+      { k: "w", img: "m10_24.5", go: 0, t: "바닥선 따라 좁은 복도 끝까지", warn: "", stepsGoal: 30 },
+      { k: "w", img: "m10_45.5", go: -95, t: "냉동 IB 문 앞 왼쪽 → 벽까지 직진", warn: "", stepsGoal: 0 },
+      { k: "w", img: "m10_56", go: 80, t: "벽 앞 오른쪽 → 긴 복도 직진", warn: "", stepsGoal: 35 },
+      { k: "w", img: "m10_78", go: 0, t: "긴 복도 계속 직진", warn: "", stepsGoal: 25 },
+      { k: "w", img: "m10_90", go: 95, t: "복도 끝 오른쪽 → 게이트", warn: "", stepsGoal: 0 },
+      { k: "d", img: "m10_96", go: 0, t: "게이트 통과", warn: "", stepsGoal: 0 },
+      { k: "d", img: "m10_104.5", go: 0, t: "왼쪽으로 돌아 문 통과", warn: "", stepsGoal: 0 },
+      { k: "e", img: "m10_112", go: 70, t: "오른쪽 엘리베이터 타고 3층으로", warn: "", stepsGoal: 0 },
+      { k: "w", img: "m11_33.5", go: 0, t: "3층 내려서 왼쪽 → 회색 양문까지", warn: "", stepsGoal: 0 },
+      { k: "s", img: "m11_41", go: 0, t: "양문 열고 계단 내려가 왼쪽 흰 선으로", warn: "트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고 주변 차량을 주의하세요.", stepsGoal: 30 },
+      { k: "w", img: "m11_57", go: 0, t: "흰·빨간 보행로 따라 직진 (약 1분 30초)", warn: "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 110 },
+      { k: "w", img: "m11_104", go: 0, t: "흰 선 보행로 계속 직진", warn: "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 55 },
+      { k: "s", img: "m11_140", go: 0, t: "정면 계단으로 올라가세요", warn: "", stepsGoal: 20 },
+      { k: "d", img: "m11_150", go: -30, t: "왼쪽 앞 유리문 들어가 복도 직진", warn: "", stepsGoal: 0 },
+      { k: "w", img: "m11_163.5", go: 75, t: "오른쪽으로 돌면 상온 접수처", warn: "", stepsGoal: 0 }
     ]
   },
-  "TO_GATE_M12": {
-    "title": "출입문 밖 → 게이트",
-    "steps": [
-      {
-        "k": "d",
-        "img": "m12_7.2",
-        "go": -35,
-        "t": "왼쪽 앞 게이트로 가세요",
-        "warn": ""
-      }
+  TRANS_HALL_TO_GATE: {
+    title: "냉동/허브 홀 경유 (출입문 쪽 이동)",
+    steps: [
+      { k: "w", img: "m12_0", go: 0, t: "홀 바닥 유도선을 따라 직진해 출입문을 지나세요", warn: "", stepsGoal: 0 }
     ]
   },
-  "FROZEN_TO_COLD": {
-    "title": "냉동/허브 게이트 → 냉장 접수처",
-    "steps": [
-      {
-        "k": "d",
-        "img": "n0_0.5",
-        "go": 0,
-        "t": "게이트 통과",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "n0_7.5",
-        "go": -45,
-        "t": "보라색 게시판 왼쪽에 두고 직진",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "n0_14",
-        "go": 60,
-        "t": "오른쪽 비상구(계단) 문으로",
-        "warn": ""
-      },
-      {
-        "k": "s",
-        "img": "n0_19",
-        "go": 20,
-        "t": "계단으로 2층까지 올라가세요 (약 45초)",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "n0_66.7",
-        "go": 0,
-        "t": "'2' 표시 문으로 들어가세요",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "n0_71.3",
-        "go": -65,
-        "t": "문 안 왼쪽 → 복도 따라가기",
-        "warn": ""
-      },
-      {
-        "k": "d",
-        "img": "n0_76",
-        "go": 75,
-        "t": "오른쪽 접수처 홀로 들어가세요",
-        "warn": ""
-      },
-      {
-        "k": "w",
-        "img": "n1_9",
-        "go": -95,
-        "t": "홀 안 왼쪽 → 냉장 접수처",
-        "warn": ""
-      }
+  HALL_TO_GATE_START: {
+    title: "냉동/허브 접수처 홀 → 출입문",
+    steps: [
+      { k: "w", img: "m12_0", go: 0, t: "바닥선 따라 직진 → 출입문 통과", warn: "", stepsGoal: 0 }
     ]
   },
-  "ARR_FROZEN_DESK": {
-    "title": "도착: 냉동/허브 접수처 홀 (상온 출발)",
-    "steps": [
-      {
-        "k": "a",
-        "img": "n9_83",
-        "go": 0,
-        "t": "냉동/허브 홀 도착! 안전화를 착용해 주세요.",
-        "warn": ""
-      }
+  TO_GATE_M12: {
+    title: "출입문 밖 → 게이트",
+    steps: [
+      { k: "d", img: "m12_7.2", go: -35, t: "왼쪽 앞 게이트로 가세요", warn: "", stepsGoal: 0 }
     ]
   },
-  "ARR_FROZEN_HALL": {
-    "title": "도착: 냉동/허브 접수처 홀 (냉장 출발)",
-    "steps": [
-      {
-        "k": "a",
-        "img": "17_19",
-        "go": 0,
-        "t": "냉동/허브 홀 도착! 안전화를 착용해 주세요.",
-        "warn": ""
-      }
+  FROZEN_TO_COLD: {
+    title: "냉동/허브 게이트 → 냉장 접수처",
+    steps: [
+      { k: "d", img: "n0_0.5", go: 0, t: "게이트 통과", warn: "", stepsGoal: 0 },
+      { k: "w", img: "n0_7.5", go: -45, t: "보라색 게시판 왼쪽에 두고 직진", warn: "", stepsGoal: 0 },
+      { k: "d", img: "n0_14", go: 60, t: "오른쪽 비상구(계단) 문으로", warn: "", stepsGoal: 0 },
+      { k: "s", img: "n0_19", go: 20, t: "계단으로 2층까지 올라가세요 (약 45초)", warn: "", stepsGoal: 55 },
+      { k: "d", img: "n0_66.7", go: 0, t: "'2' 표시 문으로 들어가세요", warn: "", stepsGoal: 0 },
+      { k: "w", img: "n0_71.3", go: -65, t: "문 안 왼쪽 → 복도 따라가기", warn: "", stepsGoal: 0 },
+      { k: "d", img: "n0_76", go: 75, t: "오른쪽 접수처 홀로 들어가세요", warn: "", stepsGoal: 0 },
+      { k: "w", img: "n1_9", go: -95, t: "홀 안 왼쪽 → 냉장 접수처", warn: "", stepsGoal: 0 }
     ]
   },
-  "ARR_COLD": {
-    "title": "도착: 냉장 접수처",
-    "steps": [
-      {
-        "k": "a",
-        "img": "n1_14",
-        "go": 0,
-        "t": "냉장 접수처 도착! 고생하셨습니다 :)",
-        "warn": ""
-      }
+  ARR_FROZEN_DESK: {
+    title: "도착: 냉동/허브 접수처 홀 (상온 출발)",
+    steps: [
+      { k: "a", img: "n9_83", go: 0, t: "냉동/허브 홀 도착! 안전화를 착용해 주세요.", warn: "", stepsGoal: 0 }
     ]
   },
-  "ARR_SANGON": {
-    "title": "도착: 상온 접수처",
-    "steps": [
-      {
-        "k": "a",
-        "img": "m11_174.5",
-        "go": 0,
-        "t": "상온 접수처 도착! 고생하셨습니다 :)",
-        "warn": ""
-      }
+  ARR_FROZEN_HALL: {
+    title: "도착: 냉동/허브 접수처 홀",
+    steps: [
+      { k: "a", img: "17_19", go: 0, t: "냉동/허브 홀 도착! 안전화를 착용해 주세요.", warn: "", stepsGoal: 0 }
+    ]
+  },
+  ARR_COLD: {
+    title: "도착: 냉장 접수처",
+    steps: [
+      { k: "a", img: "n1_14", go: 0, t: "냉장 접수처 도착! 고생하셨습니다 :)", warn: "", stepsGoal: 0 }
+    ]
+  },
+  ARR_SANGON: {
+    title: "도착: 상온 접수처",
+    steps: [
+      { k: "a", img: "m11_174.5", go: 0, t: "상온 접수처 도착! 고생하셨습니다 :)", warn: "", stepsGoal: 0 }
     ]
   }
 };
 
 const ROUTE_DEFS = [
-  {
-    "from": "S",
-    "to": "F",
-    "name": "상온(3F) → 냉동/허브(1F)",
-    "sub": "엘리베이터 경유",
-    "segs": [
-      "SANGON_TO_FROZEN",
-      "ARR_FROZEN_DESK"
-    ]
-  },
-  {
-    "from": "S",
-    "to": "C",
-    "name": "상온(3F) → 냉장(2F)",
-    "sub": "1F 냉동/허브 거쳐 계단 이동",
-    "segs": [
-      "SANGON_TO_FROZEN",
-      "TRANS_HALL_TO_GATE",
-      "TO_GATE_M12",
-      "FROZEN_TO_COLD",
-      "ARR_COLD"
-    ]
-  },
-  {
-    "from": "C",
-    "to": "F",
-    "name": "냉장(2F) → 냉동/허브(1F)",
-    "sub": "계단 경유",
-    "segs": [
-      "COLD_TO_FROZEN",
-      "ARR_FROZEN_HALL"
-    ]
-  },
-  {
-    "from": "C",
-    "to": "S",
-    "name": "냉장(2F) → 상온(3F)",
-    "sub": "1F 냉동/허브 거쳐 엘리베이터 이동",
-    "segs": [
-      "COLD_TO_FROZEN",
-      "FROZEN_TO_SANGON",
-      "ARR_SANGON"
-    ]
-  },
-  {
-    "from": "F",
-    "to": "C",
-    "name": "냉동/허브(1F) → 냉장(2F)",
-    "sub": "게이트 → 계단",
-    "segs": [
-      "HALL_TO_GATE_START",
-      "TO_GATE_M12",
-      "FROZEN_TO_COLD",
-      "ARR_COLD"
-    ]
-  },
-  {
-    "from": "F",
-    "to": "S",
-    "name": "냉동/허브(1F) → 상온(3F)",
-    "sub": "냉동 IB 문 → 엘리베이터",
-    "segs": [
-      "FROZEN_TO_SANGON",
-      "ARR_SANGON"
-    ]
-  }
+  // 센터 간 이동 (6개)
+  { from: "S", to: "F", name: "상온(3F) → 냉동/허브(1F)", sub: "엘리베이터 경유", segs: ["SANGON_TO_FROZEN", "ARR_FROZEN_DESK"] },
+  { from: "S", to: "C", name: "상온(3F) → 냉장(2F)", sub: "1F 냉동/허브 거쳐 계단 이동", segs: ["SANGON_TO_FROZEN", "TRANS_HALL_TO_GATE", "TO_GATE_M12", "FROZEN_TO_COLD", "ARR_COLD"] },
+  { from: "C", to: "F", name: "냉장(2F) → 냉동/허브(1F)", sub: "계단 경유", segs: ["COLD_TO_FROZEN", "ARR_FROZEN_HALL"] },
+  { from: "C", to: "S", name: "냉장(2F) → 상온(3F)", sub: "1F 냉동/허브 거쳐 엘리베이터 이동", segs: ["COLD_TO_FROZEN", "FROZEN_TO_SANGON", "ARR_SANGON"] },
+  { from: "F", to: "C", name: "냉동/허브(1F) → 냉장(2F)", sub: "게이트 → 계단", segs: ["HALL_TO_GATE_START", "TO_GATE_M12", "FROZEN_TO_COLD", "ARR_COLD"] },
+  { from: "F", to: "S", name: "냉동/허브(1F) → 상온(3F)", sub: "냉동 IB 문 → 엘리베이터", segs: ["FROZEN_TO_SANGON", "ARR_SANGON"] },
+  // 출근 경로: 정문 출발 (3개)
+  { from: "G", to: "F", name: "정문 → 냉동/허브(1F)", sub: "출근 · 정문 보행로 → 1F 홀", segs: ["COMMUTE_GATE_TO_FROZEN", "ARR_FROZEN_HALL"] },
+  { from: "G", to: "C", name: "정문 → 냉장(2F)", sub: "출근 · 1F 홀 거쳐 계단으로 2F 이동", segs: ["COMMUTE_GATE_TO_FROZEN", "TRANS_HALL_TO_GATE", "TO_GATE_M12", "FROZEN_TO_COLD", "ARR_COLD"] },
+  { from: "G", to: "S", name: "정문 → 상온(3F)", sub: "출근 · 1F 홀 거쳐 엘리베이터로 3F 이동", segs: ["COMMUTE_GATE_TO_FROZEN", "FROZEN_TO_SANGON", "ARR_SANGON"] },
+  // 출근 경로: 셔틀 하차구역 출발 (3개)
+  { from: "B", to: "F", name: "셔틀 하차구역 → 냉동/허브(1F)", sub: "출근 · 하차장 → 1F 홀", segs: ["COMMUTE_SHUTTLE_TO_FROZEN", "ARR_FROZEN_HALL"] },
+  { from: "B", to: "C", name: "셔틀 하차구역 → 냉장(2F)", sub: "출근 · 1F 홀 거쳐 계단으로 2F 이동", segs: ["COMMUTE_SHUTTLE_TO_FROZEN", "TRANS_HALL_TO_GATE", "TO_GATE_M12", "FROZEN_TO_COLD", "ARR_COLD"] },
+  { from: "B", to: "S", name: "셔틀 하차구역 → 상온(3F)", sub: "출근 · 1F 홀 거쳐 엘리베이터로 3F 이동", segs: ["COMMUTE_SHUTTLE_TO_FROZEN", "FROZEN_TO_SANGON", "ARR_SANGON"] }
 ];
 /* === DATA_END === */
 
@@ -811,10 +602,12 @@ const ROUTE_DEFS = [
 const EXCLUDED_SET = new Set(CONFIG.EXCLUDE_PHOTOS || []);
 const ROUTES = ROUTE_DEFS.map(r => ({
   ...r,
-  steps: r.segs.flatMap(id => (SEGMENTS[id] ? SEGMENTS[id].steps : [])).map(s => ({
+  steps: r.segs.flatMap(segId => (SEGMENTS[segId] ? SEGMENTS[segId].steps.map((s, idx) => ({
     ...s,
+    _segId: segId,
+    _segStepIdx: idx,
     img: EXCLUDED_SET.has(s.img) ? "" : s.img
-  }))
+  })) : []))
 }));
 
 // CSS 변수 동기화
@@ -832,8 +625,8 @@ let detectedDir = CONFIG.PHOTO_DIR || "";
 const altDir = d => (d === "photos/" ? "" : "photos/");
 const buildImgPath = (k, d = detectedDir) => `${d}${CONFIG.PHOTO_PREFIX}${k}${CONFIG.PHOTO_EXT}`;
 
-function setImgWithFallback(el, k) {
-  if (!k) { el.removeAttribute("src"); return; }
+function setImgWithFallback(el, k, onFail) {
+  if (!k) { el.removeAttribute("src"); if (onFail) onFail(); return; }
   if (window.__PREVIEW_PHOTOS && window.__PREVIEW_PHOTOS[k]) { el.src = window.__PREVIEW_PHOTOS[k]; return; }
   const d1 = detectedDir, d2 = altDir(d1);
   el.dataset.fb = "";
@@ -841,7 +634,10 @@ function setImgWithFallback(el, k) {
     if (!el.dataset.fb) {
       el.dataset.fb = "1";
       el.onload = () => { detectedDir = d2; };
+      el.onerror = () => { if (onFail) onFail(); };
       el.src = buildImgPath(k, d2);
+    } else if (onFail) {
+      onFail();
     }
   };
   el.src = buildImgPath(k, d1);
@@ -864,49 +660,98 @@ $("uiSubTitle").textContent=TEXTS.subTitle;
 $("uiMainTitle").textContent=TEXTS.mainTitle;
 $("uiStartDesc").textContent=TEXTS.startDesc;
 $("uiStep1").textContent=TEXTS.step1;
+$("uiStep1Commute").textContent=TEXTS.step1Commute || "출근 · 외부에서 출발";
 $("uiStep2").textContent=TEXTS.step2;
 $("goBtn").textContent=TEXTS.goBtn;
 $("uiSimLabel").textContent=TEXTS.simLabel;
+$("uiCalibLabel").textContent=TEXTS.calibLabel || "🛠 운영자용: 현장 걸으며 각도 측정 모드";
 $("reanchor").textContent=TEXTS.reanchorBtn;
+$("lostBtn").textContent=TEXTS.lostBtn || "🧭 길 잃음";
+$("safeBadge").textContent=TEXTS.safeScreenTitle || "차량 · 지게차 주의 구간";
+$("safeMain").textContent=TEXTS.safeScreenMain || "주변 차량을 확인하며 흰 선 안으로 이동하세요";
+$("safeSub").textContent=TEXTS.safeScreenSub || "앞쪽 경로를 확인하려면 스마트폰을 다시 세워 정면을 비춰 주세요.";
 
-let route=null, routeIdx=0, cur=0, base=null, rawHeading=null, smooth=null, simMode=false, loop=false, started=false;
+let route=null, routeIdx=0, cur=0, base=null, rawHeading=null, rawBeta=80, smooth=null, simMode=false, loop=false, started=false;
 let autoOn=CONFIG.DEFAULT_AUTO, ghostOn=CONFIG.DEFAULT_GHOST, enterT=0;
+let calibMode=false, calibRecords={};
+
+// 걸음 수 및 도크 안전 화면 상태
+let stepCount=0, lastStepT=0, gravAvg=9.8;
+let safeScreenActive=false, safeDismissedUntil=0, tiltDownSince=0;
 
 function syncToggleBtns(){
   $("autoBtn").textContent = autoOn ? TEXTS.autoOn : TEXTS.autoOff;
   $("autoBtn").classList.toggle("on", autoOn);
   $("ghostBtn").textContent = ghostOn ? TEXTS.ghostOn : TEXTS.ghostOff;
   $("ghostBtn").classList.toggle("on", ghostOn);
+  $("calibToggleBtn").classList.toggle("on", calibMode);
+  $("calibPanel").style.display = calibMode ? "block" : "none";
 }
 syncToggleBtns();
 
-// 경로 선택 UI
+// 경로 선택 UI (센터 간 이동 + 출근 출발지 분리 렌더링)
 let pickFrom=null, pickRoute=null;
 function ctrBtn(key,list,onclick){
-  const b=document.createElement("button"); b.className="ctr"; b.dataset.k=key;
-  b.innerHTML=`<b>${CENTERS[key][1]}</b>${CENTERS[key][0]}`; b.onclick=onclick; $(list).appendChild(b); return b;
+  const info = CENTERS[key];
+  if (!info) return null;
+  const isCommute = info[2] === "commute";
+  const b=document.createElement("button");
+  b.className="ctr" + (isCommute ? " commute" : "");
+  b.dataset.k=key;
+  b.innerHTML=`<b>${info[1]}</b>${info[0]}`;
+  b.onclick=onclick;
+  $(list).appendChild(b);
+  return b;
 }
+const markAllFrom = key => {
+  [...$("fromList").children, ...$("commuteFromList").children].forEach(b => b.classList.toggle("on", b.dataset.k === key));
+};
 const mark=(list,key)=>[...$(list).children].forEach(b=>b.classList.toggle("on",b.dataset.k===key));
+
 function selectFromCenter(k) {
-  pickFrom=k; pickRoute=null; mark("fromList",k);
+  if (!CENTERS[k]) return;
+  pickFrom=k; pickRoute=null; markAllFrom(k);
   $("toList").innerHTML=""; $("goBox").style.display="none"; $("toBox").style.display="block";
   ROUTES.forEach((r,i)=>{ if(r.from===k) ctrBtn(r.to,"toList",()=>selectTargetRoute(i)); });
 }
 function selectTargetRoute(i) {
   const r = ROUTES[i];
+  if (!r) return;
   pickRoute=i; mark("toList",r.to);
-  setImgWithFallback($("goImg"), r.steps[0].img);
+  const firstImg = r.steps[0] && r.steps[0].img;
+  if (firstImg) {
+    $("goImg").style.display = "block";
+    $("goNoImg").style.display = "none";
+    setImgWithFallback($("goImg"), firstImg, () => {
+      $("goImg").style.display = "none";
+      $("goNoImg").style.display = "block";
+    });
+  } else {
+    $("goImg").style.display = "none";
+    $("goNoImg").style.display = "block";
+  }
   const hasWarn = r.steps.some(s => s.warn);
   $("goWarnNotice").style.display = hasWarn ? "block" : "none";
-  $("goSub").innerHTML=`<b>${r.sub}</b><br>위 사진과 같은 장면을 바라보고 선 다음 시작하세요.`;
+  $("goSub").innerHTML=`<b>${r.name} · ${r.sub}</b><br>${firstImg ? "위 사진과 같은 장면을 바라보고 선 다음 시작하세요." : "출발 위치에서 안내 방향을 확인하며 시작하세요."}`;
   $("goBox").style.display="flex"; $("goBox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-Object.keys(CENTERS).forEach(k=>ctrBtn(k,"fromList",()=>selectFromCenter(k)));
+
+let hasCommuteCenters = false;
+Object.keys(CENTERS).forEach(k => {
+  const isCommute = CENTERS[k][2] === "commute";
+  if (isCommute) hasCommuteCenters = true;
+  ctrBtn(k, isCommute ? "commuteFromList" : "fromList", () => selectFromCenter(k));
+});
+if (!hasCommuteCenters) {
+  $("commuteSecLabel").style.display = "none";
+  $("commuteFromList").style.display = "none";
+}
 $("goBtn").onclick=()=>{ if(pickRoute!=null) enter(pickRoute, 0); };
 
-// 센서 & 카메라
+// 방향 센서 & 걸음 수 모션 센서
 function onOrient(e){
   let h=null;
+  if (typeof e.beta === "number") rawBeta = e.beta;
   if(e.alpha!=null){
     const a=rad(e.alpha), b=rad(e.beta||0), g=rad(e.gamma||0);
     const rA=-Math.cos(a)*Math.sin(g)-Math.sin(a)*Math.sin(b)*Math.cos(g);
@@ -915,13 +760,36 @@ function onOrient(e){
   }else if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;
   if(h!=null) rawHeading=h;
 }
+
+function onMotion(e) {
+  if (!CONFIG.STEP_DETECT_ON) return;
+  const acc = e.accelerationIncludingGravity;
+  if (!acc || acc.x == null) return;
+  const mag = Math.hypot(acc.x, acc.y, acc.z);
+  gravAvg = gravAvg * 0.92 + mag * 0.08;
+  const diff = mag - gravAvg;
+  const now = performance.now();
+  if (diff > (CONFIG.STEP_ACCEL_TH || 1.35) && now - lastStepT > 330) {
+    lastStepT = now;
+    if ($("hud").style.display !== "none" && route && route.steps[cur] && route.steps[cur].k !== "a") {
+      stepCount++;
+      updateWalkUI();
+    }
+  }
+}
+
 async function startSensors(){
   if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
     const r=await DeviceOrientationEvent.requestPermission();
     if(r!=="granted") throw new Error("모션 센서 권한이 거부되었습니다");
   }
+  if(typeof DeviceMotionEvent!=="undefined" && typeof DeviceMotionEvent.requestPermission==="function"){
+    try { await DeviceMotionEvent.requestPermission(); } catch (_) {}
+  }
   window.addEventListener("deviceorientation",onOrient,true);
+  window.addEventListener("devicemotion",onMotion,true);
 }
+
 async function startCamera(){
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
   const v=$("cam"); v.srcObject=stream; await v.play();
@@ -949,7 +817,6 @@ function arrowSVG(go){
 }
 const dirWord=go=>{const a=Math.abs(go); if(a<20) return "직진"; if(a>=150) return "뒤로"; const s=go>0?"오른쪽":"왼쪽"; return a<60?s+" 앞":(a>110?s+" 뒤":s);};
 
-// 왼쪽 하단 안내 사진과 배경 반투명 사진이 항상 1:1로 일치하도록 현재 단계(st)만 표시
 function updateGhost(){
   const st=route && route.steps[cur];
   const show=ghostOn && (camOn || simMode) && st && st.img && st.k!=="a";
@@ -957,8 +824,110 @@ function updateGhost(){
   if(show) setImgWithFallback($("ghostImg"), st.img);
 }
 
-function showStep(){
+// 긴 직진·계단 걸음 수 피드백 UI 갱신
+function updateWalkUI() {
+  if (!route || !route.steps[cur] || !CONFIG.STEP_DETECT_ON) {
+    $("walkBox").style.display = "none";
+    return;
+  }
+  const st = route.steps[cur];
+  if (st.k === "a" || st.k === "e") {
+    $("walkBox").style.display = "none";
+    return;
+  }
+  const goal = +st.stepsGoal || 0;
+  const isLongText = /분|초|계속 직진/.test(st.t || "");
+  const icon = st.k === "s" ? "🪜" : "🚶";
+  const actionLabel = st.k === "s" ? "계단 이동 중" : "보행로 이동 중";
+
+  if (goal > 0) {
+    $("walkBox").style.display = "block";
+    $("walkBar").style.display = "block";
+    const pct = Math.min(100, Math.round((stepCount / goal) * 100));
+    $("walkBar").firstElementChild.style.width = pct + "%";
+    if (stepCount === 0) {
+      $("walkTxt").textContent = `${icon} 예상 이동 거리: 약 ${goal}걸음 · 방향을 맞춰 출발하세요`;
+    } else if (pct >= 85) {
+      $("walkTxt").textContent = `✓ 거의 다 왔어요! (${stepCount}걸음) · 앞쪽 다음 지점을 비춰 주세요`;
+    } else {
+      $("walkTxt").textContent = `${icon} ${actionLabel} (${stepCount} / 약 ${goal}걸음) · 계속 이동하세요`;
+    }
+  } else if ((isLongText && stepCount >= 2) || stepCount >= 6) {
+    $("walkBox").style.display = "block";
+    $("walkBar").style.display = "none";
+    $("walkTxt").textContent = `${icon} 이동 감지 중 (${stepCount}걸음) · 안내 방향으로 계속 이동하세요`;
+  } else {
+    $("walkBox").style.display = "none";
+  }
+
+  if (safeScreenActive) {
+    $("safeStepInfo").style.display = stepCount > 0 ? "inline-block" : "none";
+    $("safeStepInfo").textContent = `${icon} 현재 이동 감지: ${stepCount}걸음${goal ? " / 약 " + goal + "걸음" : ""}`;
+  }
+}
+
+// 도크 위험 구간 안전 대기 화면 제어 (음성 없이 화면 텍스트만 전환)
+function setSafeScreen(active) {
+  if (safeScreenActive === active) return;
+  safeScreenActive = active;
+  $("safeOverlay").style.display = active ? "flex" : "none";
+  if (active && route && route.steps[cur]) {
+    $("safeWarnDetail").textContent = route.steps[cur].warn || "";
+    updateWalkUI();
+  }
+}
+
+function checkSafeTilt() {
+  if (!CONFIG.SAFE_SCREEN_ON || simMode || !route || !route.steps[cur] || $("lostModal").style.display !== "none") {
+    if (safeScreenActive) setSafeScreen(false);
+    return;
+  }
+  const st = route.steps[cur];
+  if (!st.warn || st.k === "a") {
+    if (safeScreenActive) setSafeScreen(false);
+    tiltDownSince = 0;
+    return;
+  }
+  const now = performance.now();
+  if (now < safeDismissedUntil) return;
+
+  const downDeg = CONFIG.SAFE_TILT_DOWN_DEG ?? 42;
+  const upDeg = CONFIG.SAFE_TILT_UP_DEG ?? 55;
+  const isTiltedDown = (rawBeta < downDeg && rawBeta > -60) || rawBeta > 145;
+  const isHeldUp = rawBeta >= upDeg && rawBeta <= 130;
+
+  if (isTiltedDown) {
+    if (!tiltDownSince) tiltDownSince = now;
+    else if (!safeScreenActive && now - tiltDownSince > 650) setSafeScreen(true);
+  } else {
+    tiltDownSince = 0;
+    if (safeScreenActive && isHeldUp) setSafeScreen(false);
+  }
+}
+
+$("safeDismissBtn").onclick = () => {
+  safeDismissedUntil = performance.now() + 8000;
+  setSafeScreen(false);
+};
+
+// 매칭 모델 [s, tx, ty] 기반 정면(base) 각도 오프셋 계산
+function calcAutoBaseOffset(model) {
+  if (!CONFIG.AUTO_BASE_CORRECT || !model || model.length < 2) return 0;
+  const s = model[0], tx = model[1];
+  const refCenterX = s * 0.5 + tx; // 카메라 중앙(0.5)이 레퍼런스 사진에서 가리키는 x 위치(0~1)
+  if (!Number.isFinite(refCenterX)) return 0;
+  const hfov = CONFIG.CAMERA_HFOV || 58;
+  const maxOff = CONFIG.MAX_BASE_OFFSET || 28;
+  const rawDeg = (refCenterX - 0.5) * hfov;
+  return Math.max(-maxOff, Math.min(maxOff, rawDeg));
+}
+
+function showStep(autoBaseOffsetDeg = 0){
   const st=route.steps[cur], n=route.steps.length, k=st.k;
+  stepCount = 0;
+  tiltDownSince = 0;
+  setSafeScreen(false);
+
   $("routeName").textContent=`${route.name} · ${cur+1}/${n}`;
   $("title").textContent=st.t;
   $("progress").firstElementChild.style.width=((cur+1)/n*100)+"%";
@@ -966,7 +935,11 @@ function showStep(){
   $("nextBtn").textContent= cur===n-1 ? "처음으로" : "다음 ▶";
   $("nextBtn").classList.remove("pulse");
 
-  // 위험 구간 경고 표시
+  if (calibMode) {
+    $("calibSavedGo").textContent = (st.go > 0 ? "+" : "") + st.go + "°";
+  }
+
+  // 위험 구간 경고 표시 (음성 없음 · 화면 배너 + 앱 이벤트)
   if (st.warn) {
     $("warnBar").textContent = "⚠ " + st.warn;
     $("warnBar").style.display = "block";
@@ -987,10 +960,17 @@ function showStep(){
 
   $("refImg").style.visibility = st.img ? "visible":"hidden";
   $("refBox").classList.toggle("noimg",!st.img);
-  if(st.img) setImgWithFallback($("refImg"), st.img);
+  if(st.img) {
+    setImgWithFallback($("refImg"), st.img, () => {
+      $("refImg").style.visibility = "hidden";
+      $("refBox").classList.add("noimg");
+    });
+  }
   $("refArrow").style.display = isArrive ? "none":"block";
   $("refArrow").innerHTML=arrowSVG(st.go);
-  $("refCap").textContent = isArrive ? "도착 지점" : `이 장면에서 → ${dirWord(st.go)}`;
+  $("refCap").textContent = isArrive ? "도착 지점" : (st.img ? `이 장면에서 → ${dirWord(st.go)}` : `현재 위치에서 → ${dirWord(st.go)}`);
+
+  updateWalkUI();
 
   const nx=route.steps[cur+1];
   prepareMatch();
@@ -998,11 +978,13 @@ function showStep(){
   $("meter").firstElementChild.style.width="0%"; $("meter").classList.remove("hit");
   $("meter").style.display = cands.length ? "block":"none";
   $("meterTxt").textContent = !nx ? "" : (cands.length ? (simMode||!camOn ? TEXTS.matchNoCam : TEXTS.matchLow) : TEXTS.matchManual);
-  base = smooth;
+
+  // 정면 기준(base) 설정: 매칭 좌표 오프셋이 있으면 자동 보정 반영
+  base = smooth != null ? (smooth - autoBaseOffsetDeg + 360) % 360 : null;
   enterT=performance.now();
 }
 
-// 특징점 매칭 엔진
+// 특징점 매칭 엔진 (사진별 ROI 및 보안 모자이크 제외 마스크 지원 + RANSAC 변환 모델 반환)
 (function () {
   const PATCH = 31, HALF = 15;
   let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
@@ -1022,9 +1004,27 @@ function showStep(){
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let k = -2; k <= 2; k++) { const yy = y + k; if (yy >= 0 && yy < H) { s += t[yy * W + x]; n++; } } o[y * W + x] = s / n; }
     return o;
   }
-  function fast(g, W, H, th, maxN) {
+  function isPointAllowed(nx, ny, meta) {
+    if (!meta) return true;
+    if (Array.isArray(meta.roi) && meta.roi.length === 4) {
+      const [rx, ry, rw, rh] = meta.roi;
+      if (rw > 0.05 && rh > 0.05) {
+        if (nx < rx || nx > rx + rw || ny < ry || ny > ry + rh) return false;
+      }
+    }
+    if (Array.isArray(meta.masks)) {
+      const pad = 0.02;
+      for (const m of meta.masks) {
+        if (!m || m.length < 4) continue;
+        if (nx >= m[0] - pad && nx <= m[0] + m[2] + pad && ny >= m[1] - pad && ny <= m[1] + m[3] + pad) return false;
+      }
+    }
+    return true;
+  }
+  function fast(g, W, H, th, maxN, meta) {
     const pts = [];
     for (let y = HALF + 1; y < H - HALF - 1; y++) for (let x = HALF + 1; x < W - HALF - 1; x++) {
+      if (meta && !isPointAllowed(x / W, y / H, meta)) continue;
       const c = g[y * W + x]; let best = 0, runB = 0, runD = 0, score = 0;
       const q = [g[(y - 3) * W + x], g[y * W + x + 3], g[(y + 3) * W + x], g[y * W + x - 3]];
       let qb = 0, qd = 0; for (const v of q) { if (v > c + th) qb++; else if (v < c - th) qd++; }
@@ -1046,12 +1046,12 @@ function showStep(){
   }
   const pop = n => { n = n - ((n >>> 1) & 0x55555555); n = (n & 0x33333333) + ((n >>> 2) & 0x33333333); return (((n + (n >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; };
   const ham = (a, b) => { let s = 0; for (let i = 0; i < 8; i++) s += pop(a[i] ^ b[i]); return s; };
-  window.feats = function (src, sx, sy, sw, sh, baseW = 240, maxN = 400) {
+  window.feats = function (src, sx, sy, sw, sh, baseW = 240, maxN = 400, meta = null) {
     const out = []; const scales = [1, 0.75, 0.56];
     for (let lv = 0; lv < scales.length; lv++) {
       const W = Math.round(baseW * scales[lv]), H = Math.round(W * sh / sw);
       const g = blur(gray(src, sx, sy, sw, sh, W, H), W, H);
-      const pts = fast(g, W, H, 12, Math.round(maxN * scales[lv]));
+      const pts = fast(g, W, H, 12, Math.round(maxN * scales[lv]), meta);
       for (const [x, y] of pts) out.push({ x: x / W, y: y / W, d: brief(g, W, x, y) });
     }
     return out;
@@ -1060,30 +1060,38 @@ function showStep(){
     const M = [];
     for (const a of A) { let b1 = 999, b2 = 999, bi = -1; for (let j = 0; j < B.length; j++) { const h = ham(a.d, B[j].d); if (h < b1) { b2 = b1; b1 = h; bi = j; } else if (h < b2) b2 = h; }
       if (b1 < 64 && b1 < 0.88 * b2) M.push([a, B[bi]]); }
-    if (M.length < 4) return { inl: 0, m: M.length };
-    let best = 0;
+    if (M.length < 4) return { inl: 0, m: M.length, model: null };
+    let best = 0, bestModel = null;
     for (let it = 0; it < 200; it++) {
       const p = M[(Math.random() * M.length) | 0], q = M[(Math.random() * M.length) | 0]; if (p === q) continue;
       const da = Math.hypot(p[0].x - q[0].x, p[0].y - q[0].y), db = Math.hypot(p[1].x - q[1].x, p[1].y - q[1].y);
       if (da < 0.05) continue; const s = db / da; if (s < 0.4 || s > 2.5) continue;
       const tx = p[1].x - s * p[0].x, ty = p[1].y - s * p[0].y; let n = 0;
       for (const [a, b] of M) { const ex = s * a.x + tx - b.x, ey = s * a.y + ty - b.y; if (ex * ex + ey * ey < 0.035 * 0.035) n++; }
-      if (n > best) best = n;
+      if (n > best) { best = n; bestModel = [s, tx, ty]; }
     }
-    return { inl: best, m: M.length };
+    return { inl: best, m: M.length, model: bestModel };
   };
 })();
 
 const featCache={};
 function loadFeat(k){
-  if(!k) return Promise.resolve(null);
+  if(!k || EXCLUDED_SET.has(k)) return Promise.resolve(null);
   if(featCache[k]) return featCache[k];
+  const meta = (typeof PHOTO_META !== "undefined" && PHOTO_META && PHOTO_META[k]) ? PHOTO_META[k] : null;
   return featCache[k]=new Promise(res=>{
-    const d1 = detectedDir, d2 = altDir(d1);
     const extract = im => {
-      try { return feats(im,0,0,im.naturalWidth,im.naturalHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX); }
+      try { return feats(im,0,0,im.naturalWidth,im.naturalHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,meta); }
       catch(_) { return null; }
     };
+    if (window.__PREVIEW_PHOTOS && window.__PREVIEW_PHOTOS[k]) {
+      const imP = new Image();
+      imP.onload = () => res(extract(imP));
+      imP.onerror = () => res(null);
+      imP.src = window.__PREVIEW_PHOTOS[k];
+      return;
+    }
+    const d1 = detectedDir, d2 = altDir(d1);
     const im=new Image();
     im.onload=()=>res(extract(im));
     im.onerror=()=>{
@@ -1107,18 +1115,30 @@ function prepareMatch(){
   cands.forEach(j=>loadFeat(route.steps[j].img));
   const nx=route.steps[cur+CONFIG.LOOKAHEAD+1]; if(nx&&nx.img) loadFeat(nx.img);
 }
+
 async function checkMatch(){
-  if(!cands.length||!camOn||simMode||busy) return;
+  if($("lostModal").style.display !== "none") {
+    await checkLostMatch();
+    return;
+  }
+  if(!cands.length||!camOn||simMode||busy||safeScreenActive) return;
   const now=performance.now(); if(now-lastMatchT<CONFIG.CHECK_MS) return; lastMatchT=now;
   const v=$("cam"); if(!v.videoWidth) return;
   busy=true;
   try{
-    const A=feats(v,0,0,v.videoWidth,v.videoHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX);
-    const myCur=cur; let best=0, J=-1;
+    const A=feats(v,0,0,v.videoWidth,v.videoHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,null);
+    const myCur=cur; let best=0, J=-1, winModel=null;
     for(const j of cands){
-      const B=await loadFeat(route.steps[j].img); if(!B||!B.length) continue;
-      const s=matchScore(A,B).inl; if(s>best) best=s;
-      if(s>=(j===cur+1?CONFIG.MATCH_TH:CONFIG.MATCH_TH_SKIP)) J=j;
+      const imgKey = route.steps[j].img;
+      const B=await loadFeat(imgKey); if(!B||!B.length) continue;
+      // ROI가 매우 작게 지정된 사진은 기준 점수를 비례 완화해 인식률 저하 방지
+      const meta = PHOTO_META && PHOTO_META[imgKey];
+      const roiArea = (meta && meta.roi) ? Math.max(0.35, meta.roi[2] * meta.roi[3]) : 1;
+      const scaleFactor = roiArea < 0.7 ? Math.max(0.65, Math.sqrt(roiArea)) : 1;
+      const th = Math.max(9, Math.round((j===cur+1 ? CONFIG.MATCH_TH : CONFIG.MATCH_TH_SKIP) * scaleFactor));
+      const res=matchScore(A,B);
+      if(res.inl>best) best=res.inl;
+      if(res.inl>=th) { J=j; winModel=res.model; }
     }
     if(cur!==myCur) return;
     const pct=Math.min(100,Math.round(best/CONFIG.MATCH_TH*100));
@@ -1128,10 +1148,230 @@ async function checkMatch(){
     if(!autoOn){ $("meterTxt").textContent=TEXTS.matchOff; return; }
     $("meterTxt").textContent = J>0 ? TEXTS.matchHit : (pct>=55 ? TEXTS.matchMid : TEXTS.matchLow);
     if(now-enterT<CONFIG.ENTER_DELAY_MS){ hitJ=-1; hitN=0; return; }
-    if(J>0){ if(J===hitJ) hitN++; else { hitJ=J; hitN=1; } if(hitN>=CONFIG.HIT_STREAK) jumpTo(J,true); }
-    else { hitJ=-1; hitN=0; }
+    if(J>0){
+      if(J===hitJ) hitN++; else { hitJ=J; hitN=1; }
+      if(hitN>=CONFIG.HIT_STREAK) jumpTo(J, true, winModel);
+    } else { hitJ=-1; hitN=0; }
   } finally { busy=false; }
 }
+
+/* ───────── '길을 잃었어요' (현재 위치 다시 찾기) 로직 ───────── */
+let lostScope = "route"; // "route" | "all"
+let lostBestCand = null; // { rIdx, sIdx, score, model, img, t, routeName }
+let lostStreakKey = "", lostStreakN = 0;
+
+function getLostCandidatePool() {
+  const pool = [];
+  const seenImg = new Set();
+  if (lostScope === "route" && route) {
+    route.steps.forEach((s, idx) => {
+      if (s.img) pool.push({ rIdx: routeIdx, sIdx: idx, img: s.img, t: s.t, routeName: route.name });
+    });
+  } else {
+    // 현재 경로를 우선 등록한 뒤 나머지 경로의 고유 거점 추가
+    const order = [routeIdx, ...ROUTES.map((_, i) => i).filter(i => i !== routeIdx)];
+    order.forEach(ri => {
+      const r = ROUTES[ri];
+      if (!r) return;
+      r.steps.forEach((s, si) => {
+        if (!s.img) return;
+        const key = (ri === routeIdx ? "cur:" : "img:") + s.img;
+        if (ri !== routeIdx && seenImg.has(s.img)) return;
+        seenImg.add(s.img);
+        pool.push({ rIdx: ri, sIdx: si, img: s.img, t: s.t, routeName: r.name });
+      });
+    });
+  }
+  return pool;
+}
+
+function openLostModal() {
+  setSafeScreen(false);
+  lostBestCand = null;
+  lostStreakKey = ""; lostStreakN = 0;
+  $("lostModal").style.display = "flex";
+  $("lostCandImg").style.display = "none";
+  $("lostCandRoute").textContent = simMode || !camOn ? "카메라가 꺼져 있습니다 (시뮬레이션 모드)" : "주변 복도·문·표지판을 천천히 비춰 주세요";
+  $("lostCandTitle").textContent = simMode || !camOn ? "실제 현장에서 카메라를 켜면 전체 거점 사진을 비교해 현재 위치를 찾아 줍니다." : "가장 일치하는 거점을 찾는 중…";
+  $("lostMeter").firstElementChild.style.width = "0%";
+  $("lostMeter").classList.remove("hit");
+  $("lostStatusTxt").textContent = "스캔 준비 중…";
+  $("lostJumpBtn").style.display = "none";
+  getLostCandidatePool().forEach(c => loadFeat(c.img));
+}
+
+function closeLostModal() {
+  $("lostModal").style.display = "none";
+}
+
+$("lostBtn").onclick = openLostModal;
+$("lostCloseBtn").onclick = closeLostModal;
+$("lostScopeRoute").onclick = () => {
+  lostScope = "route";
+  $("lostScopeRoute").classList.add("on");
+  $("lostScopeAll").classList.remove("on");
+  openLostModal();
+};
+$("lostScopeAll").onclick = () => {
+  lostScope = "all";
+  $("lostScopeAll").classList.add("on");
+  $("lostScopeRoute").classList.remove("on");
+  openLostModal();
+};
+
+function applyLostRecovery(cand, byAuto) {
+  if (!cand) return;
+  closeLostModal();
+  const offsetDeg = calcAutoBaseOffset(cand.model);
+  const changedRoute = cand.rIdx !== routeIdx;
+  routeIdx = cand.rIdx;
+  route = ROUTES[routeIdx];
+  cur = cand.sIdx;
+  showStep(offsetDeg);
+  if (navigator.vibrate) navigator.vibrate([70, 40, 70]);
+  const msg = changedRoute
+    ? `✓ 위치 확인! '${route.name}' (${cur+1}단계)로 복구했어요`
+    : `✓ 현재 위치를 찾았어요! (${cur+1}/${route.steps.length}단계)`;
+  toast(msg, false);
+}
+
+$("lostJumpBtn").onclick = () => applyLostRecovery(lostBestCand, false);
+
+async function checkLostMatch() {
+  if (!camOn || simMode || busy) return;
+  const now = performance.now();
+  if (now - lastMatchT < 420) return;
+  lastMatchT = now;
+  const v = $("cam");
+  if (!v.videoWidth) return;
+  busy = true;
+  try {
+    const pool = getLostCandidatePool();
+    const A = feats(v, 0, 0, v.videoWidth, v.videoHeight, CONFIG.LIVE_FEAT_W, CONFIG.LIVE_FEAT_MAX, null);
+    let top = null;
+    for (const item of pool) {
+      const B = await loadFeat(item.img);
+      if (!B || !B.length) continue;
+      const res = matchScore(A, B);
+      if (!top || res.inl > top.score) {
+        top = { ...item, score: res.inl, model: res.model };
+      }
+    }
+    if (!top || $("lostModal").style.display === "none") return;
+    const th = CONFIG.LOST_MATCH_TH || 13;
+    const pct = Math.min(100, Math.round((top.score / th) * 100));
+    $("lostMeter").firstElementChild.style.width = pct + "%";
+    $("lostMeter").classList.toggle("hit", top.score >= th);
+
+    if (pct >= 45) {
+      lostBestCand = top;
+      $("lostCandImg").style.display = "block";
+      setImgWithFallback($("lostCandImg"), top.img);
+      $("lostCandRoute").textContent = `${top.routeName} · ${top.sIdx + 1}단계 (일치도 ${pct}%)`;
+      $("lostCandTitle").textContent = top.t;
+      $("lostJumpBtn").style.display = "block";
+      $("lostJumpBtn").textContent = top.score >= th ? "✓ 위치 확인됨! 여기서 안내 이어서 보기 ▶" : "이 사진 위치가 맞다면 눌러서 이동 ▶";
+    }
+
+    if (top.score >= th) {
+      const key = `${top.rIdx}:${top.sIdx}`;
+      if (key === lostStreakKey) lostStreakN++; else { lostStreakKey = key; lostStreakN = 1; }
+      $("lostStatusTxt").textContent = "✓ 일치하는 장면을 찾았어요! 잠시 그대로 비추면 자동 복구됩니다";
+      if (lostStreakN >= 2) applyLostRecovery(top, true);
+    } else {
+      lostStreakKey = ""; lostStreakN = 0;
+      $("lostStatusTxt").textContent = pct >= 45 ? "비슷한 후보를 찾았어요. 사진이 맞는지 확인하거나 조금 더 비춰 주세요." : "주변 벽면 표지판·출입문·복도 정면을 천천히 비춰 주세요…";
+    }
+  } finally {
+    busy = false;
+  }
+}
+
+/* ───────── 모바일 현장 걸으며 각도 측정 모드 ───────── */
+$("calibToggleBtn").onclick = () => {
+  calibMode = !calibMode;
+  syncToggleBtns();
+  if (calibMode && route) showStep(0);
+};
+
+$("calibAnchorBtn").onclick = () => {
+  const h = simMode ? +$("simrange").value : smooth;
+  if (h == null) return toast("방향 센서 값을 아직 읽지 못했습니다", false);
+  base = h;
+  if (navigator.vibrate) navigator.vibrate(25);
+  toast("1️⃣ 사진 정면 기준(0°)을 현재 방향으로 잡았어요. 이제 가야 할 통로를 바라보고 2️⃣번을 누르세요.", false);
+};
+
+$("calibRecordBtn").onclick = () => {
+  if (!route || !route.steps[cur]) return;
+  const h = simMode ? +$("simrange").value : smooth;
+  if (h == null || base == null) return toast("먼저 '1️⃣ 사진 정면 기준 잡기'를 눌러 주세요", false);
+  const measured = Math.round(norm180(h - base));
+  const st = route.steps[cur];
+  st.go = measured;
+  // 동일 구간(SEGMENTS) 내 원본 단계도 함께 업데이트
+  if (st._segId && SEGMENTS[st._segId] && SEGMENTS[st._segId].steps[st._segStepIdx]) {
+    SEGMENTS[st._segId].steps[st._segStepIdx].go = measured;
+  }
+  const recKey = `${st._segId || route.name}#${st._segStepIdx ?? cur}`;
+  calibRecords[recKey] = {
+    segId: st._segId || "",
+    stepIdx: st._segStepIdx ?? cur,
+    img: st.img || "",
+    go: measured,
+    t: st.t,
+    route: route.name,
+    updatedAt: new Date().toISOString()
+  };
+  $("calibCount").textContent = Object.keys(calibRecords).length;
+  $("calibSavedGo").textContent = (measured > 0 ? "+" : "") + measured + "°";
+  $("refArrow").innerHTML = arrowSVG(measured);
+  $("refCap").textContent = st.img ? `이 장면에서 → ${dirWord(measured)}` : `현재 위치에서 → ${dirWord(measured)}`;
+  if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+  toast(`2️⃣ 각도 기록 완료: ${measured > 0 ? "+" : ""}${measured}° (${dirWord(measured)})`, false);
+};
+
+$("calibEditTxtBtn").onclick = () => {
+  if (!route || !route.steps[cur]) return;
+  const st = route.steps[cur];
+  const nextTxt = prompt("이 단계의 안내 문구를 수정하세요:", st.t);
+  if (nextTxt === null) return;
+  st.t = nextTxt.trim() || st.t;
+  if (st._segId && SEGMENTS[st._segId] && SEGMENTS[st._segId].steps[st._segStepIdx]) {
+    SEGMENTS[st._segId].steps[st._segStepIdx].t = st.t;
+  }
+  const recKey = `${st._segId || route.name}#${st._segStepIdx ?? cur}`;
+  calibRecords[recKey] = {
+    segId: st._segId || "",
+    stepIdx: st._segStepIdx ?? cur,
+    img: st.img || "",
+    go: st.go,
+    t: st.t,
+    route: route.name,
+    updatedAt: new Date().toISOString()
+  };
+  $("calibCount").textContent = Object.keys(calibRecords).length;
+  $("title").textContent = st.t;
+  toast("안내 문구가 기록되었습니다", false);
+};
+
+$("calibExportBtn").onclick = async () => {
+  const list = Object.values(calibRecords);
+  if (!list.length) return toast("아직 기록된 각도나 문구가 없습니다", false);
+  const payload = JSON.stringify({ type: "kurly_ar_calibration", exportedAt: new Date().toISOString(), records: list }, null, 2);
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(payload);
+    copied = true;
+  } catch (_) {}
+  const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kurly_ar_calib.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast(copied ? `✓ ${list.length}건 클립보드 복사 & 파일 저장 완료! PC 동선 편집기 '📥 현장 측정값 반영'에 붙여넣으세요.` : `✓ ${list.length}건 파일(kurly_ar_calib.json) 저장 완료!`, false);
+};
 
 $("refBox").onclick=()=>{
   const st=route.steps[cur]; if(!st.img) return;
@@ -1147,21 +1387,35 @@ function toast(msg,undo){
   $("toastText").textContent=msg; $("undo").style.display=undo?"block":"none";
   $("toast").style.display="flex"; clearTimeout(toastT); toastT=setTimeout(()=>$("toast").style.display="none",4500);
 }
-function jumpTo(j,byAuto){
+
+function jumpTo(j, byAuto, matchModel = null){
   if(j<=cur||j>route.steps.length-1) return;
-  const from=cur; cur=j; showStep();
-  if(byAuto){ undoTo=from; if(navigator.vibrate) navigator.vibrate(60);
-    toast(j-from>1 ? `✓ 지금 위치를 찾아 ${j-from}단계 앞으로 이동했어요` : "✓ 다음 지점 확인! 이동합니다",true); }
+  const from=cur; cur=j;
+  const offsetDeg = byAuto ? calcAutoBaseOffset(matchModel) : 0;
+  showStep(offsetDeg);
+  if(byAuto){
+    undoTo=from;
+    if(navigator.vibrate) navigator.vibrate(60);
+    const corrNote = Math.abs(offsetDeg) >= 6 ? ` (정면 각도 ${offsetDeg > 0 ? "+" : ""}${Math.round(offsetDeg)}° 자동 보정)` : "";
+    toast((j-from>1 ? `✓ 지금 위치를 찾아 ${j-from}단계 앞으로 이동했어요` : "✓ 다음 지점 확인! 이동합니다") + corrNote, true);
+  }
 }
-$("undo").onclick=()=>{ const to = undoTo!=null ? undoTo : cur-1; if(to>=0){cur=to; undoTo=null; showStep(); $("toast").style.display="none";} };
+$("undo").onclick=()=>{ const to = undoTo!=null ? undoTo : cur-1; if(to>=0){cur=to; undoTo=null; showStep(0); $("toast").style.display="none";} };
 
 function render(){
-  if($("hud").style.display!=="none") checkMatch();
+  if($("hud").style.display!=="none") {
+    checkSafeTilt();
+    checkMatch();
+  }
   const h = simMode ? +$("simrange").value : rawHeading;
   const st=route.steps[cur];
   if(h!=null){
     if(smooth==null) smooth=h; else smooth=(smooth+norm180(h-smooth)*0.2+360)%360;
     if(base==null) base=smooth;
+    if (calibMode) {
+      const turn = Math.round(norm180(smooth - base));
+      $("calibLive").textContent = `회전: ${turn > 0 ? "+" : ""}${turn}°`;
+    }
     if(st.k!=="a"){
       const delta=norm180(base+st.go-smooth);
       const shown = Math.abs(delta)<=100 ? delta : (Math.abs(delta)>=170 ? (st.go<0?-100:100) : Math.sign(delta)*100);
@@ -1177,10 +1431,15 @@ function render(){
   requestAnimationFrame(render);
 }
 
-$("reanchor").onclick=()=>{ if(smooth!=null){ base=smooth; if(navigator.vibrate) navigator.vibrate(20); toast("지금 바라보는 방향을 사진 정면으로 맞췄어요",false);} };
-$("nextBtn").onclick=()=>{ if(cur<route.steps.length-1){jumpTo(cur+1,false);} else {cur=0;showStep();} };
-$("prev").onclick=()=>{ if(cur>0){cur--;showStep();} };
+$("reanchor").onclick=()=>{
+  const h = simMode ? +$("simrange").value : smooth;
+  if(h!=null){ base=h; if(navigator.vibrate) navigator.vibrate(20); toast("지금 바라보는 방향을 사진 정면으로 맞췄어요",false);}
+};
+$("nextBtn").onclick=()=>{ if(cur<route.steps.length-1){jumpTo(cur+1,false);} else {cur=0;showStep(0);} };
+$("prev").onclick=()=>{ if(cur>0){cur--;showStep(0);} };
 $("exit").onclick=()=>{
+  setSafeScreen(false);
+  closeLostModal();
   postAppEvent({ type: "exit", route: route ? (route.from + ">" + route.to) : "" });
   $("hud").style.display="none"; $("ghostWrap").style.display="none"; $("start").style.display="block";
 };
@@ -1193,6 +1452,9 @@ $("ghostBtn").onclick=()=>{
 async function enter(i, startStep = 0){
   routeIdx=i; route=ROUTES[i]; cur=Math.max(0, Math.min(route.steps.length-1, startStep));
   const sim=$("nocam").checked;
+  calibMode = $("calibChk").checked || calibMode;
+  $("calibToggleBtn").style.display = calibMode ? "inline-block" : "none";
+  syncToggleBtns();
   try{
     if(!started){
       simMode=sim;
@@ -1202,27 +1464,46 @@ async function enter(i, startStep = 0){
     postAppEvent({ type: "start", route: route.from + ">" + route.to });
     $("sim").style.display=simMode?"block":"none";
     $("start").style.display="none"; $("hud").style.display="flex";
-    showStep();
+    showStep(0);
     if(!loop){loop=true; render();}
   }catch(err){
     alert("시작할 수 없습니다.\n원인: "+(err&&(err.name+" / "+err.message))+"\n\n※ 카메라·센서는 HTTPS 주소에서만 동작하며, 권한 창에서 '허용'을 눌러야 합니다.");
   }
 }
 
-// URL 파라미터 연동 (?from=S&to=F&sim=1 또는 동선 편집기 미리보기 ?route=0&step=1&sim=1)
+// 현장 QR 파라미터 연동 (?from=S 단독 출발지 지정, ?from=G&to=S 경로 지정, ?calib=1 현장 측정 모드)
 (function initFromQuery(){
   const q = new URLSearchParams(location.search);
   if (q.get("sim") === "1") $("nocam").checked = true;
+  if (q.get("calib") === "1") {
+    $("calibChk").checked = true;
+    calibMode = true;
+    $("calibToggleBtn").style.display = "inline-block";
+  }
   const rParam = q.get("route");
   const from = q.get("from"), to = q.get("to");
   const step = parseInt(q.get("step") || "0", 10) || 0;
+
   let idx = -1;
   if (rParam !== null && ROUTES[+rParam]) idx = +rParam;
   else if (from && to) idx = ROUTES.findIndex(r => r.from === from && r.to === to);
+
   if (idx >= 0) {
     selectFromCenter(ROUTES[idx].from);
     selectTargetRoute(idx);
+    const cInfo = CENTERS[ROUTES[idx].from];
+    if (cInfo) {
+      $("qrBanner").style.display = "block";
+      $("qrBanner").innerHTML = `📍 현장 QR 경로가 선택되었습니다: <b>${ROUTES[idx].name}</b><br>아래 <b>'안내 시작 ▶'</b> 버튼을 눌러 바로 출발하세요.`;
+    }
     if (q.get("sim") === "1") enter(idx, step);
+  } else if (from && CENTERS[from]) {
+    // 출발지만 지정된 현장 QR (?from=S, ?from=G, ?from=B 등)
+    selectFromCenter(from);
+    const cInfo = CENTERS[from];
+    $("qrBanner").style.display = "block";
+    $("qrBanner").innerHTML = `📍 현재 출발지 자동 선택됨: <b>${cInfo[1]} ${cInfo[0]}</b><br>아래 <b>'2. 가실 곳'</b>만 누르면 바로 안내를 시작할 수 있습니다.`;
+    setTimeout(() => $("toBox").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
   }
 })();
 </script>
