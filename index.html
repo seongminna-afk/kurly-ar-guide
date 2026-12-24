@@ -360,6 +360,9 @@ const CONFIG = {
   LIVE_FEAT_W: 320,          // 카메라 분석 해상도
   LIVE_FEAT_MAX: 450,        // 카메라 특징점 최대 추출 개수
   ENTER_DELAY_MS: 1400,      // 단계 전환 직후 오인식 방지 대기 시간(ms)
+  AUTO_BRIGHT: true,         // 어두운 카메라 화면을 밝게 보정한 뒤 비교 (화면 표시는 그대로, 인식에만 적용)
+  BRIGHT_TARGET: 125,        // 보정 목표 평균 밝기 (0~255, 이보다 어두울 때만 보정)
+  BRIGHT_MAX_GAIN: 5,        // 최대 몇 배까지 밝게 할지
 
   // 매칭 좌표 기반 자동 정면(base) 각도 보정
   AUTO_BASE_CORRECT: true,   // 비스듬히 비추며 넘어갈 때 좌우 치우침만큼 정면 기준 각도 자동 보정
@@ -992,10 +995,15 @@ function showStep(autoBaseOffsetDeg = 0){
   const PAIRS = []; for (let i = 0; i < 256; i++) { const p = []; for (let j = 0; j < 4; j++) { let g = Math.round(gauss() * PATCH / 5); g = Math.max(-HALF + 2, Math.min(HALF - 2, g)); p.push(g); } PAIRS.push(p); }
   const CIRC = [[0, -3], [1, -3], [2, -2], [3, -1], [3, 0], [3, 1], [2, 2], [1, 3], [0, 3], [-1, 3], [-2, 2], [-3, 1], [-3, 0], [-3, -1], [-2, -2], [-1, -3]];
   const cv = document.createElement('canvas'); const ctx = cv.getContext('2d', { willReadFrequently: true });
-  function gray(src, sx, sy, sw, sh, W, H) {
+  function gray(src, sx, sy, sw, sh, W, H, bright) {
     cv.width = W; cv.height = H; ctx.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
     const d = ctx.getImageData(0, 0, W, H).data, g = new Float32Array(W * H);
     for (let i = 0; i < W * H; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    if (bright) { // 평균 밝기가 목표보다 낮으면 그 비율만큼 밝게
+      let m = 0; for (let i = 0; i < g.length; i++) m += g[i];
+      const k = Math.min(CONFIG.BRIGHT_MAX_GAIN ?? 5, (CONFIG.BRIGHT_TARGET ?? 125) / Math.max(1, m / g.length));
+      if (k > 1) for (let i = 0; i < g.length; i++) g[i] = Math.min(255, g[i] * k);
+    }
     return g;
   }
   function blur(g, W, H) {
@@ -1046,11 +1054,11 @@ function showStep(autoBaseOffsetDeg = 0){
   }
   const pop = n => { n = n - ((n >>> 1) & 0x55555555); n = (n & 0x33333333) + ((n >>> 2) & 0x33333333); return (((n + (n >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; };
   const ham = (a, b) => { let s = 0; for (let i = 0; i < 8; i++) s += pop(a[i] ^ b[i]); return s; };
-  window.feats = function (src, sx, sy, sw, sh, baseW = 240, maxN = 400, meta = null) {
+  window.feats = function (src, sx, sy, sw, sh, baseW = 240, maxN = 400, meta = null, bright = false) {
     const out = []; const scales = [1, 0.75, 0.56];
     for (let lv = 0; lv < scales.length; lv++) {
       const W = Math.round(baseW * scales[lv]), H = Math.round(W * sh / sw);
-      const g = blur(gray(src, sx, sy, sw, sh, W, H), W, H);
+      const g = blur(gray(src, sx, sy, sw, sh, W, H, bright), W, H);
       const pts = fast(g, W, H, 12, Math.round(maxN * scales[lv]), meta);
       for (const [x, y] of pts) out.push({ x: x / W, y: y / W, d: brief(g, W, x, y) });
     }
@@ -1126,7 +1134,7 @@ async function checkMatch(){
   const v=$("cam"); if(!v.videoWidth) return;
   busy=true;
   try{
-    const A=feats(v,0,0,v.videoWidth,v.videoHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,null);
+    const A=feats(v,0,0,v.videoWidth,v.videoHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,null,CONFIG.AUTO_BRIGHT!==false);
     const myCur=cur; let best=0, J=-1, winModel=null;
     for(const j of cands){
       const imgKey = route.steps[j].img;
@@ -1247,7 +1255,7 @@ async function checkLostMatch() {
   busy = true;
   try {
     const pool = getLostCandidatePool();
-    const A = feats(v, 0, 0, v.videoWidth, v.videoHeight, CONFIG.LIVE_FEAT_W, CONFIG.LIVE_FEAT_MAX, null);
+    const A = feats(v, 0, 0, v.videoWidth, v.videoHeight, CONFIG.LIVE_FEAT_W, CONFIG.LIVE_FEAT_MAX, null, CONFIG.AUTO_BRIGHT !== false);
     let top = null;
     for (const item of pool) {
       const B = await loadFeat(item.img);
