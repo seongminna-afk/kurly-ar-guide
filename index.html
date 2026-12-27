@@ -845,7 +845,8 @@ const SEGMENTS = {
         "go": -80,
         "t": "왼쪽 긴 복도로 들어가 직진",
         "warn": "",
-        "stepsGoal": 30
+        "stepsGoal": 30,
+        "hidden": true
       },
       {
         "k": "d",
@@ -1359,7 +1360,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b4_79",
         "go": 0,
-        "t": "보라색 배너 앞 계단으로 올라가 문으로 들어가세요",
+        "t": "계단에 주의하며 문으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -1496,32 +1497,47 @@ const ROUTE_DEFS = [
     "sub": "출근 · 4구역 하차 → A동 1F 게이트 → 냉동/허브 홀",
     "segs": [
       "COMMUTE_SHUTTLE4_TO_GATE",
-      "COLD_TO_FROZEN",
-      "ARR_FROZEN_HALL"
+      "SANGON_TO_FROZEN",
+      "ARR_FROZEN_DESK"
     ],
     "hiddenSteps": [
-      "COLD_TO_FROZEN#0",
-      "COLD_TO_FROZEN#1",
-      "COLD_TO_FROZEN#2",
-      "COLD_TO_FROZEN#3",
-      "COLD_TO_FROZEN#4",
-      "COLD_TO_FROZEN#5",
-      "COLD_TO_FROZEN#7"
+      "COMMUTE_SHUTTLE4_TO_GATE#11",
+      "SANGON_TO_FROZEN#0",
+      "SANGON_TO_FROZEN#1",
+      "SANGON_TO_FROZEN#2",
+      "SANGON_TO_FROZEN#3",
+      "SANGON_TO_FROZEN#4",
+      "SANGON_TO_FROZEN#5",
+      "SANGON_TO_FROZEN#6",
+      "SANGON_TO_FROZEN#7",
+      "SANGON_TO_FROZEN#8"
     ]
   },
   {
     "from": "B4",
     "to": "C",
     "name": "셔틀 하차구역(4구역) → 냉장(2F)",
-    "sub": "출근 · 4구역 하차 → A동 1F → 계단 2F 냉장",
+    "sub": "출근 · 4구역 하차 → A동 1F 게이트 → 1F 냉동/허브 거쳐 계단 2F 냉장",
     "segs": [
       "COMMUTE_SHUTTLE4_TO_GATE",
+      "SANGON_TO_FROZEN",
+      "TRANS_HALL_TO_GATE",
+      "TO_GATE_M12",
       "FROZEN_TO_COLD",
       "ARR_COLD"
     ],
     "hiddenSteps": [
       "COMMUTE_SHUTTLE4_TO_GATE#11",
-      "FROZEN_TO_COLD#0",
+      "SANGON_TO_FROZEN#0",
+      "SANGON_TO_FROZEN#1",
+      "SANGON_TO_FROZEN#2",
+      "SANGON_TO_FROZEN#3",
+      "SANGON_TO_FROZEN#4",
+      "SANGON_TO_FROZEN#5",
+      "SANGON_TO_FROZEN#6",
+      "SANGON_TO_FROZEN#7",
+      "SANGON_TO_FROZEN#8",
+      "TO_GATE_M12#0",
       "FROZEN_TO_COLD#1",
       "FROZEN_TO_COLD#5"
     ]
