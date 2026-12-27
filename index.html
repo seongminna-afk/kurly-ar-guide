@@ -39,6 +39,40 @@
   #start h1{margin:0 0 8px;font-size:25px;line-height:1.3}
   #start p{margin:0;opacity:.9;line-height:1.5;font-size:13px}
   #qrBanner{display:none;margin:14px 18px 0;padding:10px 14px;background:#f2e6f7;border:1.5px solid #caa6dc;border-radius:12px;font-size:13px;color:var(--purple);font-weight:700;line-height:1.45}
+  /* 출발지 모름 → 목적지만 선택 빠른 시작 카드 */
+  #destQuickBox{margin-top:16px;padding:13px 12px 12px;background:#f4ebfa;border:1.5px solid #c9a1df;border-radius:16px}
+  #destQuickBox h3{margin:0 0 4px;font-size:14.5px;color:var(--purple);font-weight:800;display:flex;align-items:center;gap:6px}
+  #destQuickBox p{margin:0 0 10px;font-size:12px;color:#555;line-height:1.4}
+  #destQuickList{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .dq-btn{padding:12px 6px;border-radius:12px;border:1.5px solid var(--purple);background:#fff;color:var(--purple);font-size:13.5px;font-weight:800;line-height:1.25;text-align:center;box-shadow:0 2px 6px rgba(95,0,128,.08)}
+  .dq-btn b{display:block;font-size:16px;margin-bottom:2px}
+  .dq-btn.on,.dq-btn:active{background:var(--purple);color:#fff}
+
+  /* 옵션 1: 중간 지점 자동 감지 1탭 확인 카드 */
+  #midConfirmCard{display:none;position:absolute;left:10px;right:10px;bottom:10px;z-index:32;background:rgba(24,16,36,.96);border:2px solid #b580d6;border-radius:18px;padding:12px;box-shadow:0 8px 26px rgba(0,0,0,.68)}
+  .mc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .mc-head b{font-size:13.5px;color:#f3e5f5}
+  .mc-head span{font-size:11px;color:#ffe082;font-weight:700}
+  .mc-cands{display:flex;flex-direction:column;gap:7px}
+  .mc-row{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px;cursor:pointer}
+  .mc-row.best{border-color:#2ecc71;background:rgba(46,204,113,.14)}
+  .mc-row img{width:46px;height:82px;border-radius:7px;object-fit:cover;background:#333;border:1.5px solid #fff;flex:none}
+  .mc-info{flex:1;min-width:0}
+  .mc-meta{font-size:11.5px;color:#d29cf2;font-weight:700;margin-bottom:2px}
+  .mc-txt{font-size:13.5px;font-weight:800;line-height:1.3;word-break:keep-all;color:#fff}
+  .mc-pick{font-size:11px;color:#69f0ae;font-weight:800;margin-top:3px}
+  .mc-btns{display:flex;gap:7px;margin-top:9px}
+  .mc-btns button{padding:10px 8px;font-size:13.5px;border-radius:11px}
+  #midConfirmGoBtn{flex:1.8;background:var(--green);color:#052812}
+  #midConfirmDismissBtn{flex:1;background:rgba(255,255,255,.18);color:#fff}
+
+  #calibSavedBanner{display:none;margin:12px 18px 0;padding:12px 14px;background:#fff8e1;border:1.5px solid #f0c14b;border-radius:14px;font-size:13px;color:#4a3200;line-height:1.45}
+  #calibSavedBanner b{color:#7a4f00}
+  #calibSavedBanner .cb-meta{font-size:11.5px;color:#735616;margin-top:3px}
+  .calib-banner-btns{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .calib-banner-btns button{flex:1;min-width:82px;padding:8px 8px;font-size:12.5px;border-radius:9px;border:1px solid #d7b250;background:#fff;color:#5f3f00;font-weight:800}
+  .calib-banner-btns button.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+  .calib-banner-btns button.danger{background:#fff3f2;color:#c62828;border-color:#ef9a9a}
   #body{padding:4px 18px 0}
   #start h2{font-size:15px;color:var(--purple);margin:20px 0 10px;font-weight:800;display:flex;align-items:center;gap:8px}
   #start h2 span{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;font-size:13px;align-items:center;justify-content:center}
@@ -99,8 +133,12 @@
   #calibLive{font-size:15px;color:#7ef2a9;font-weight:800}
   .calib-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .calib-btns button{padding:8px 8px;font-size:12.5px;border-radius:9px}
-  .calib-sub{display:flex;gap:6px;margin-top:6px}
-  .calib-sub button{flex:1;padding:6px 8px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.16);color:#fff}
+  #calibSaveStatus{font-size:11px;color:#a5f3c4;margin-bottom:7px;font-weight:600;line-height:1.3}
+  #calibSaveStatus.warn{color:#ffe082}
+  .calib-sub{display:flex;gap:5px;margin-top:6px}
+  .calib-sub button{flex:1;padding:6px 6px;font-size:11.5px;border-radius:8px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+  #calibExportBtn{flex:1.45}
+  #calibClearBtn{flex:0.78;background:rgba(255,77,79,.28);border:1px solid rgba(255,138,138,.45)}
 
   /* 하단 안내 카드 */
   #card{flex:none;background:linear-gradient(#000d,#000f);border-radius:22px 22px 0 0;padding:13px 16px calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -6px 24px #0008}
@@ -150,10 +188,18 @@
   #lostCard{background:#1a1423;border:2px solid #b580d6;border-radius:22px;padding:16px;box-shadow:0 10px 32px rgba(0,0,0,.7)}
   .lost-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .lost-head h3{margin:0;font-size:18px;color:#f3e5f5}
-  .lost-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
-  .lost-tabs button{padding:9px 8px;font-size:12.5px;border-radius:10px;background:rgba(255,255,255,.12);color:#ddd}
+  .lost-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0}
+  .lost-tabs button{padding:8px 5px;font-size:11.5px;border-radius:9px;background:rgba(255,255,255,.12);color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lost-tabs button.on{background:var(--purple);color:#fff;border:1px solid #d7a9f0}
-  #lostCandBox{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:10px;margin:10px 0;min-height:110px}
+  #lostScanProgress{font-size:11.5px;color:#d8b4f2;font-weight:700;margin:2px 0 6px}
+  #lostCandBox{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:10px;margin:6px 0;min-height:106px}
+  #lostAltBox{display:none;margin-top:6px;background:rgba(255,193,7,.11);border:1.5px solid rgba(255,213,79,.55);border-radius:12px;padding:8px;align-items:center;gap:10px;cursor:pointer}
+  #lostAltBox img{width:46px;height:82px;border-radius:7px;object-fit:cover;background:#333;border:1px solid #ffe082;flex:none}
+  #lostAltInfo{flex:1;min-width:0}
+  #lostAltRoute{font-size:11px;color:#ffe082;font-weight:700;margin-bottom:2px}
+  #lostAltTitle{font-size:13px;font-weight:800;line-height:1.3;word-break:keep-all;color:#fff}
+  #lostAltTip{font-size:11px;color:#a5f3c4;font-weight:700;margin-top:2px}
+  #lostFootNote{font-size:11px;color:#b8b0c4;line-height:1.38;margin-top:7px}
   #lostCandImg{width:64px;height:114px;border-radius:9px;object-fit:cover;background:#333;border:1.5px solid #fff;flex:none;display:none}
   #lostCandInfo{flex:1;min-width:0}
   #lostCandRoute{font-size:12px;color:#d29cf2;font-weight:700;margin-bottom:3px}
@@ -196,7 +242,22 @@
     <p id="uiStartDesc"></p>
   </div>
   <div id="qrBanner"></div>
+  <div id="calibSavedBanner">
+    <div id="calibSavedMsg"></div>
+    <div class="cb-meta" id="calibSavedMeta"></div>
+    <div class="calib-banner-btns">
+      <button type="button" id="calibResumeBtn" class="primary">이어서 측정</button>
+      <button type="button" id="calibBannerExportBtn">📤 복사/저장</button>
+      <button type="button" id="calibBannerClearBtn" class="danger">🗑 초기화</button>
+    </div>
+  </div>
   <div id="body">
+    <div id="destQuickBox">
+      <h3>📍 <span id="uiDestQuickTitle">출발지를 모를 때 (중간 지점 바로 시작)</span></h3>
+      <p id="uiDestQuickSub">가실 곳만 선택하고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.</p>
+      <div id="destQuickList"></div>
+    </div>
+
     <h2><span>1</span><b id="uiStep1"></b></h2>
     <div class="grid" id="fromList"></div>
     <div class="sub-sec" id="commuteSecLabel">🚌 <span id="uiStep1Commute"></span></div>
@@ -232,28 +293,40 @@
 </div>
 
 <!-- '길을 잃었어요' 위치 다시 찾기 오버레이 -->
-<div id="lostModal" style="display:none">
+<div id="lostModal">
   <div id="lostCard">
     <div class="lost-head">
-      <h3>🧭 현재 위치 다시 찾기</h3>
-      <span style="font-size:12px;color:#bbb">주변 복도·문·표지판을 비춰 주세요</span>
+      <h3 id="lostModalTitle">🧭 현재 위치 자동 찾기</h3>
+      <span style="font-size:11.5px;color:#bbb">주변 복도·문·표지판 비추기</span>
     </div>
     <div class="lost-tabs">
-      <button type="button" id="lostScopeRoute" class="on">현재 경로에서 찾기</button>
-      <button type="button" id="lostScopeAll">전체 센터(55개 거점) 찾기</button>
+      <button type="button" id="lostScopeRoute" class="on">현재 경로</button>
+      <button type="button" id="lostScopeDest">목적지 경로</button>
+      <button type="button" id="lostScopeAll">전체 거점</button>
     </div>
+    <div id="lostScanProgress">스캔 준비 중…</div>
     <div id="lostCandBox">
       <img id="lostCandImg" alt="">
       <div id="lostCandInfo">
         <div id="lostCandRoute">카메라로 주변을 천천히 비춰 주세요</div>
-        <div id="lostCandTitle">가장 비슷한 장면을 실시간으로 찾고 있습니다…</div>
+        <div id="lostCandTitle">가장 비슷한 장면을 고속으로 찾고 있습니다…</div>
         <div id="lostMeter"><i></i></div>
         <div id="lostStatusTxt">인식 대기 중…</div>
       </div>
     </div>
+    <div id="lostAltBox">
+      <img id="lostAltImg" alt="">
+      <div id="lostAltInfo">
+        <div id="lostAltRoute"></div>
+        <div id="lostAltTitle"></div>
+        <div id="lostAltTip">눌러서 이 위치로 시작 ▶</div>
+      </div>
+    </div>
+    <div id="lostFootNote">※ 사진이 없는 정문·셔틀 시작 지점은 '경로 선택'에서 직접 골라 주세요.</div>
     <div class="lost-actions">
-      <button type="button" id="lostJumpBtn">✓ 이 위치에서 안내 이어서 보기 ▶</button>
-      <button type="button" id="lostCloseBtn" class="ghost">닫기</button>
+      <button type="button" id="lostJumpBtn">✓ 이 위치에서 시작 ▶</button>
+      <button type="button" id="lostGoStartBtn" class="ghost" style="flex:1;padding:12px 6px;font-size:12.5px">경로 선택</button>
+      <button type="button" id="lostCloseBtn" class="ghost" style="flex:0.8;padding:12px 6px;font-size:13px">닫기</button>
     </div>
   </div>
 </div>
@@ -287,6 +360,17 @@
     <div id="hint"></div>
     <div id="arrive"></div>
     <div id="toast"><span id="toastText"></span><button id="undo" class="ghost">되돌리기</button></div>
+    <div id="midConfirmCard">
+      <div class="mc-head">
+        <b id="midConfirmTitle">📍 중간 지점 감지됨</b>
+        <span id="midConfirmSub">맞으면 한 번 눌러 시작하세요</span>
+      </div>
+      <div class="mc-cands" id="midConfirmList"></div>
+      <div class="mc-btns">
+        <button type="button" id="midConfirmGoBtn">✓ 여기서 시작 ▶</button>
+        <button type="button" id="midConfirmDismissBtn">출발점 그대로</button>
+      </div>
+    </div>
     <div id="sim"><input id="simrange" type="range" min="0" max="359" value="0"><div style="text-align:center;font-size:12px">시뮬레이션: 슬라이더로 폰 방향을 돌려 보세요</div></div>
   </div>
 
@@ -296,13 +380,15 @@
       <span>🛠 현장 각도 측정 (저장된 go: <b id="calibSavedGo">0°</b>)</span>
       <span id="calibLive">회전: 0°</span>
     </div>
+    <div id="calibSaveStatus">💾 자동 임시 저장 켜짐 (새로고침해도 유지)</div>
     <div class="calib-btns">
       <button type="button" id="calibAnchorBtn" class="ghost">1️⃣ 사진 정면 기준 잡기</button>
       <button type="button" id="calibRecordBtn">2️⃣ 이 방향 각도 기록</button>
     </div>
     <div class="calib-sub">
-      <button type="button" id="calibEditTxtBtn">📝 안내문 수정</button>
-      <button type="button" id="calibExportBtn">📤 측정값 복사/저장 (<span id="calibCount">0</span>건)</button>
+      <button type="button" id="calibEditTxtBtn">📝 문구</button>
+      <button type="button" id="calibExportBtn">📤 복사/저장 (<span id="calibCount">0</span>건)</button>
+      <button type="button" id="calibClearBtn">🗑 비우기</button>
     </div>
   </div>
 
@@ -353,16 +439,19 @@ const CONFIG = {
   // 특징점 매칭(화면 인식률) 및 위치 재탐색 설정
   MATCH_TH: 14,              // 다음 단계 자동 인식 기준 점수 (낮출수록 잘 넘어감, 권장 12~20)
   MATCH_TH_SKIP: 24,         // 앞 단계 건너뛰기 인식 기준 점수 (권장 20~30)
-  LOST_MATCH_TH: 13,         // '길을 잃었어요' 위치 재탐색 일치 기준 점수
+  LOST_MATCH_TH: 13,         // 위치 재탐색·중간 시작 일치 기준 점수
+  LOST_MATCH_MARGIN: 4,      // 1등·2등 후보 점수 차이가 이 값 이상일 때만 단독 유력 후보로 확정 (미만이면 둘 다 선택지로 표시)
+  AUTO_START_SCAN_ON: true,  // 출발·도착 선택 후 시작 시 출발점이 안 맞으면 선택 경로 전체를 자동 스캔해 중간 지점 제안
+  AUTO_START_SCAN_DELAY_MS: 3500, // 시작 후 몇 ms 동안 출발점이 안 맞으면 자동 탐색을 시작할지
+  AUTO_START_SCAN_RETRY_MS: 2200, // 자동 탐색에서 후보를 못 찾았을 때 재시도 간격(ms)
+  AUTO_START_SCAN_MAX_RETRIES: 6, // 자동 탐색 최대 재시도 횟수
+  SCAN_COARSE_TOP_K: 6,      // 2단계 고속 탐색: 1차 필터링에서 골라 정밀 비교(RANSAC)할 상위 후보 수
   HIT_STREAK: 2,             // 몇 번 연속 일치하면 넘어갈지 (1: 즉시, 2: 안정적)
   LOOKAHEAD: 3,              // 몇 단계 앞까지 동시에 탐색할지
   CHECK_MS: 350,             // 카메라 분석 주기(ms)
   LIVE_FEAT_W: 320,          // 카메라 분석 해상도
   LIVE_FEAT_MAX: 450,        // 카메라 특징점 최대 추출 개수
   ENTER_DELAY_MS: 1400,      // 단계 전환 직후 오인식 방지 대기 시간(ms)
-  AUTO_BRIGHT: true,         // 어두운 카메라 화면을 밝게 보정한 뒤 비교 (화면 표시는 그대로, 인식에만 적용)
-  BRIGHT_TARGET: 125,        // 보정 목표 평균 밝기 (0~255, 이보다 어두울 때만 보정)
-  BRIGHT_MAX_GAIN: 5,        // 최대 몇 배까지 밝게 할지
 
   // 매칭 좌표 기반 자동 정면(base) 각도 보정
   AUTO_BASE_CORRECT: true,   // 비스듬히 비추며 넘어갈 때 좌우 치우침만큼 정면 기준 각도 자동 보정
@@ -404,6 +493,8 @@ const TEXTS = {
   calibLabel: "🛠 운영자용: 현장 걸으며 각도 측정 모드로 시작",
   reanchorBtn: "정면 맞추기",
   lostBtn: "🧭 길 잃음",
+  destQuickTitle: "출발지를 모를 때 (중간 지점 바로 시작)",
+  destQuickSub: "가실 곳만 선택하고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.",
   ghostOn: "겹쳐보기 켬",
   ghostOff: "겹쳐보기 끔",
   autoOn: "자동 넘김 켬",
@@ -602,6 +693,8 @@ const ROUTE_DEFS = [
 /* === DATA_END === */
 
 /* ───────── 아래는 동작 엔진 (일반적으로 수정 불필요) ───────── */
+const ORIG_SEGMENTS = JSON.parse(JSON.stringify(SEGMENTS));
+const CALIB_STORAGE_KEY = "kurly_ar_calib_v1";
 const EXCLUDED_SET = new Set(CONFIG.EXCLUDE_PHOTOS || []);
 const ROUTES = ROUTE_DEFS.map(r => ({
   ...r,
@@ -670,6 +763,8 @@ $("uiSimLabel").textContent=TEXTS.simLabel;
 $("uiCalibLabel").textContent=TEXTS.calibLabel || "🛠 운영자용: 현장 걸으며 각도 측정 모드";
 $("reanchor").textContent=TEXTS.reanchorBtn;
 $("lostBtn").textContent=TEXTS.lostBtn || "🧭 길 잃음";
+$("uiDestQuickTitle").textContent=TEXTS.destQuickTitle || "출발지를 모를 때 (중간 지점 바로 시작)";
+$("uiDestQuickSub").textContent=TEXTS.destQuickSub || "가실 곳만 선택하고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.";
 $("safeBadge").textContent=TEXTS.safeScreenTitle || "차량 · 지게차 주의 구간";
 $("safeMain").textContent=TEXTS.safeScreenMain || "주변 차량을 확인하며 흰 선 안으로 이동하세요";
 $("safeSub").textContent=TEXTS.safeScreenSub || "앞쪽 경로를 확인하려면 스마트폰을 다시 세워 정면을 비춰 주세요.";
@@ -677,6 +772,12 @@ $("safeSub").textContent=TEXTS.safeScreenSub || "앞쪽 경로를 확인하려�
 let route=null, routeIdx=0, cur=0, base=null, rawHeading=null, rawBeta=80, smooth=null, simMode=false, loop=false, started=false;
 let autoOn=CONFIG.DEFAULT_AUTO, ghostOn=CONFIG.DEFAULT_GHOST, enterT=0;
 let calibMode=false, calibRecords={};
+let calibStorageOk=true, calibWarnedStorage=false;
+let calibLastUpdatedAt="", calibLastExportedAt="", calibLastRouteIdx=-1, calibLastStepIdx=0;
+let pendingStartStep=0, pendingExplicitStep=false;
+let autoStartScanPending=false, autoStartStep0Matched=false, autoStartEnteredAt=0, autoStartNextTryAt=0, autoStartRetries=0;
+let midConfirmCand=null;
+let scanCancelToken=0;
 
 // 걸음 수 및 도크 안전 화면 상태
 let stepCount=0, lastStepT=0, gravAvg=9.8;
@@ -720,6 +821,8 @@ function selectFromCenter(k) {
 function selectTargetRoute(i) {
   const r = ROUTES[i];
   if (!r) return;
+  pendingStartStep=0;
+  pendingExplicitStep=false;
   pickRoute=i; mark("toList",r.to);
   const firstImg = r.steps[0] && r.steps[0].img;
   if (firstImg) {
@@ -749,7 +852,21 @@ if (!hasCommuteCenters) {
   $("commuteSecLabel").style.display = "none";
   $("commuteFromList").style.display = "none";
 }
-$("goBtn").onclick=()=>{ if(pickRoute!=null) enter(pickRoute, 0); };
+// 출발지 모름 → 목적지만 선택 버튼 렌더링 (Option 2)
+Object.keys(CENTERS).forEach(k => {
+  if (CENTERS[k][2] === "commute") return;
+  const info = CENTERS[k];
+  const hasRoutes = ROUTES.some(r => r.to === k);
+  if (!hasRoutes) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "dq-btn";
+  b.dataset.k = k;
+  b.innerHTML = `<b>${info[1]}</b>${info[0]} 가기`;
+  b.onclick = () => startByDestination(k);
+  $("destQuickList").appendChild(b);
+});
+$("goBtn").onclick=()=>{ if(pickRoute!=null){ const s=pendingStartStep, exp=pendingExplicitStep; pendingStartStep=0; pendingExplicitStep=false; enter(pickRoute, s, { explicitStep: exp }); } };
 
 // 방향 센서 & 걸음 수 모션 센서
 function onOrient(e){
@@ -940,6 +1057,9 @@ function showStep(autoBaseOffsetDeg = 0){
 
   if (calibMode) {
     $("calibSavedGo").textContent = (st.go > 0 ? "+" : "") + st.go + "°";
+    calibLastRouteIdx = routeIdx;
+    calibLastStepIdx = cur;
+    if (Object.keys(calibRecords).length > 0) saveCalibToStorage({ touchTime: false });
   }
 
   // 위험 구간 경고 표시 (음성 없음 · 화면 배너 + 앱 이벤트)
@@ -995,15 +1115,10 @@ function showStep(autoBaseOffsetDeg = 0){
   const PAIRS = []; for (let i = 0; i < 256; i++) { const p = []; for (let j = 0; j < 4; j++) { let g = Math.round(gauss() * PATCH / 5); g = Math.max(-HALF + 2, Math.min(HALF - 2, g)); p.push(g); } PAIRS.push(p); }
   const CIRC = [[0, -3], [1, -3], [2, -2], [3, -1], [3, 0], [3, 1], [2, 2], [1, 3], [0, 3], [-1, 3], [-2, 2], [-3, 1], [-3, 0], [-3, -1], [-2, -2], [-1, -3]];
   const cv = document.createElement('canvas'); const ctx = cv.getContext('2d', { willReadFrequently: true });
-  function gray(src, sx, sy, sw, sh, W, H, bright) {
+  function gray(src, sx, sy, sw, sh, W, H) {
     cv.width = W; cv.height = H; ctx.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
     const d = ctx.getImageData(0, 0, W, H).data, g = new Float32Array(W * H);
     for (let i = 0; i < W * H; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
-    if (bright) { // 평균 밝기가 목표보다 낮으면 그 비율만큼 밝게
-      let m = 0; for (let i = 0; i < g.length; i++) m += g[i];
-      const k = Math.min(CONFIG.BRIGHT_MAX_GAIN ?? 5, (CONFIG.BRIGHT_TARGET ?? 125) / Math.max(1, m / g.length));
-      if (k > 1) for (let i = 0; i < g.length; i++) g[i] = Math.min(255, g[i] * k);
-    }
     return g;
   }
   function blur(g, W, H) {
@@ -1054,11 +1169,11 @@ function showStep(autoBaseOffsetDeg = 0){
   }
   const pop = n => { n = n - ((n >>> 1) & 0x55555555); n = (n & 0x33333333) + ((n >>> 2) & 0x33333333); return (((n + (n >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; };
   const ham = (a, b) => { let s = 0; for (let i = 0; i < 8; i++) s += pop(a[i] ^ b[i]); return s; };
-  window.feats = function (src, sx, sy, sw, sh, baseW = 240, maxN = 400, meta = null, bright = false) {
+  window.feats = function (src, sx, sy, sw, sh, baseW = 240, maxN = 400, meta = null) {
     const out = []; const scales = [1, 0.75, 0.56];
     for (let lv = 0; lv < scales.length; lv++) {
       const W = Math.round(baseW * scales[lv]), H = Math.round(W * sh / sw);
-      const g = blur(gray(src, sx, sy, sw, sh, W, H, bright), W, H);
+      const g = blur(gray(src, sx, sy, sw, sh, W, H), W, H);
       const pts = fast(g, W, H, 12, Math.round(maxN * scales[lv]), meta);
       for (const [x, y] of pts) out.push({ x: x / W, y: y / W, d: brief(g, W, x, y) });
     }
@@ -1080,17 +1195,50 @@ function showStep(autoBaseOffsetDeg = 0){
     }
     return { inl: best, m: M.length, model: bestModel };
   };
+  // 1차 고속 필터링용 균일 샘플링 (3단계 피라미드 분포 유지)
+  window.makeCoarse = function (F, maxN = 100) {
+    if (!F || !F.length) return [];
+    if (F.length <= maxN) return F;
+    const out = [];
+    const step = F.length / maxN;
+    for (let i = 0; i < maxN; i++) out.push(F[Math.floor(i * step)]);
+    return out;
+  };
+  // RANSAC 없는 고속 해밍 거리 + 비율 테스트 점수 (1차 후보 압축용)
+  window.coarseScore = function (Ac, Bc) {
+    if (!Ac || !Bc || !Ac.length || !Bc.length) return 0;
+    let good = 0;
+    for (const a of Ac) {
+      let b1 = 999, b2 = 999;
+      for (let j = 0; j < Bc.length; j++) {
+        const h = ham(a.d, Bc[j].d);
+        if (h < b1) { b2 = b1; b1 = h; }
+        else if (h < b2) b2 = h;
+      }
+      if (b1 < 68 && b1 < 0.90 * b2) good++;
+    }
+    return good;
+  };
 })();
 
-const featCache={};
+const featCache={}, coarseCache={};
+const yieldUI = () => new Promise(r => setTimeout(r, 0));
+function getRoiScaleFactor(imgKey) {
+  const meta = (typeof PHOTO_META !== "undefined" && PHOTO_META) ? PHOTO_META[imgKey] : null;
+  const roiArea = (meta && meta.roi) ? Math.max(0.35, meta.roi[2] * meta.roi[3]) : 1;
+  return roiArea < 0.7 ? Math.max(0.65, Math.sqrt(roiArea)) : 1;
+}
 function loadFeat(k){
   if(!k || EXCLUDED_SET.has(k)) return Promise.resolve(null);
   if(featCache[k]) return featCache[k];
   const meta = (typeof PHOTO_META !== "undefined" && PHOTO_META && PHOTO_META[k]) ? PHOTO_META[k] : null;
   return featCache[k]=new Promise(res=>{
     const extract = im => {
-      try { return feats(im,0,0,im.naturalWidth,im.naturalHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,meta); }
-      catch(_) { return null; }
+      try {
+        const f = feats(im,0,0,im.naturalWidth,im.naturalHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,meta);
+        coarseCache[k] = makeCoarse(f, 96);
+        return f;
+      } catch(_) { return null; }
     };
     if (window.__PREVIEW_PHOTOS && window.__PREVIEW_PHOTOS[k]) {
       const imP = new Image();
@@ -1129,106 +1277,216 @@ async function checkMatch(){
     await checkLostMatch();
     return;
   }
-  if(!cands.length||!camOn||simMode||busy||safeScreenActive) return;
+  if(!camOn||simMode||busy||safeScreenActive) return;
+  if($("midConfirmCard").style.display !== "none") return;
+  if(!cands.length && !autoStartScanPending) return;
   const now=performance.now(); if(now-lastMatchT<CONFIG.CHECK_MS) return; lastMatchT=now;
   const v=$("cam"); if(!v.videoWidth) return;
   busy=true;
+  let shouldRunAutoMid = false;
+  let liveA = null;
   try{
-    const A=feats(v,0,0,v.videoWidth,v.videoHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,null,CONFIG.AUTO_BRIGHT!==false);
+    const A=feats(v,0,0,v.videoWidth,v.videoHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,null);
+    liveA = A;
     const myCur=cur; let best=0, J=-1, winModel=null;
+
+    // 옵션 1: 출발 지점(0단계)에서 시작 직후 실제로 출발 지점 사진을 보고 있는지 빠르게 확인
+    if (autoStartScanPending && cur === 0 && !autoStartStep0Matched && route.steps[0] && route.steps[0].img) {
+      const B0 = await loadFeat(route.steps[0].img);
+      if (B0 && B0.length) {
+        const s0 = matchScore(A, B0).inl;
+        const th0 = Math.max(9, Math.round(CONFIG.MATCH_TH * 0.8 * getRoiScaleFactor(route.steps[0].img)));
+        if (s0 >= th0) {
+          autoStartStep0Matched = true;
+          autoStartScanPending = false;
+        }
+      }
+    }
+
     for(const j of cands){
       const imgKey = route.steps[j].img;
       const B=await loadFeat(imgKey); if(!B||!B.length) continue;
-      // ROI가 매우 작게 지정된 사진은 기준 점수를 비례 완화해 인식률 저하 방지
-      const meta = PHOTO_META && PHOTO_META[imgKey];
-      const roiArea = (meta && meta.roi) ? Math.max(0.35, meta.roi[2] * meta.roi[3]) : 1;
-      const scaleFactor = roiArea < 0.7 ? Math.max(0.65, Math.sqrt(roiArea)) : 1;
-      const th = Math.max(9, Math.round((j===cur+1 ? CONFIG.MATCH_TH : CONFIG.MATCH_TH_SKIP) * scaleFactor));
+      const th = Math.max(9, Math.round((j===cur+1 ? CONFIG.MATCH_TH : CONFIG.MATCH_TH_SKIP) * getRoiScaleFactor(imgKey)));
       const res=matchScore(A,B);
       if(res.inl>best) best=res.inl;
       if(res.inl>=th) { J=j; winModel=res.model; }
     }
     if(cur!==myCur) return;
-    const pct=Math.min(100,Math.round(best/CONFIG.MATCH_TH*100));
-    $("meter").firstElementChild.style.width=pct+"%";
-    $("meter").classList.toggle("hit",J>0);
-    $("nextBtn").classList.toggle("pulse", pct>=55 && cur<route.steps.length-1);
-    if(!autoOn){ $("meterTxt").textContent=TEXTS.matchOff; return; }
-    $("meterTxt").textContent = J>0 ? TEXTS.matchHit : (pct>=55 ? TEXTS.matchMid : TEXTS.matchLow);
-    if(now-enterT<CONFIG.ENTER_DELAY_MS){ hitJ=-1; hitN=0; return; }
-    if(J>0){
+    if (cands.length) {
+      const pct=Math.min(100,Math.round(best/CONFIG.MATCH_TH*100));
+      $("meter").firstElementChild.style.width=pct+"%";
+      $("meter").classList.toggle("hit",J>0);
+      $("nextBtn").classList.toggle("pulse", pct>=55 && cur<route.steps.length-1);
+      if(!autoOn){ $("meterTxt").textContent=TEXTS.matchOff; return; }
+      $("meterTxt").textContent = J>0 ? TEXTS.matchHit : (pct>=55 ? TEXTS.matchMid : TEXTS.matchLow);
+    }
+    if(J>0 && now-enterT>=CONFIG.ENTER_DELAY_MS){
       if(J===hitJ) hitN++; else { hitJ=J; hitN=1; }
-      if(hitN>=CONFIG.HIT_STREAK) jumpTo(J, true, winModel);
-    } else { hitJ=-1; hitN=0; }
+      if(hitN>=CONFIG.HIT_STREAK) {
+        autoStartScanPending = false;
+        jumpTo(J, true, winModel);
+        return;
+      }
+    } else if (now-enterT>=CONFIG.ENTER_DELAY_MS) {
+      hitJ=-1; hitN=0;
+    }
+
+    // 출발점이 몇 초간 맞지 않으면 선택 경로 전체 자동 스캔 예약 (옵션 1)
+    if (
+      CONFIG.AUTO_START_SCAN_ON !== false &&
+      autoStartScanPending &&
+      !autoStartStep0Matched &&
+      autoOn &&
+      !calibMode &&
+      cur === 0 &&
+      J < 0 &&
+      now >= autoStartNextTryAt
+    ) {
+      shouldRunAutoMid = true;
+    }
   } finally { busy=false; }
+
+  if (shouldRunAutoMid && liveA) {
+    await runAutoMidScan(liveA);
+  }
 }
 
-/* ───────── '길을 잃었어요' (현재 위치 다시 찾기) 로직 ───────── */
-let lostScope = "route"; // "route" | "all"
-let lostBestCand = null; // { rIdx, sIdx, score, model, img, t, routeName }
-let lostStreakKey = "", lostStreakN = 0;
+/* ───────── 통합 2단계 고속 위치 탐색 · 중간 지점 자동 시작(옵션 1 & 2) ───────── */
+let lostScope = "route"; // "route" | "dest" | "all"
+let lostTargetTo = "";   // "S" | "C" | "F" (옵션 2 목적지 고정 탐색용)
+let lostBestCand = null, lostAltCand = null;
 
-function getLostCandidatePool() {
+function cancelAutoStartScan() {
+  autoStartScanPending = false;
+  autoStartRetries = 0;
+  scanCancelToken++;
+  hideMidConfirmCard();
+}
+
+function hideMidConfirmCard() {
+  midConfirmCand = null;
+  const el = $("midConfirmCard");
+  if (el) el.style.display = "none";
+}
+
+function getCandidatePoolFor(scope, opts = {}) {
   const pool = [];
   const seenImg = new Set();
-  if (lostScope === "route" && route) {
+  const excludeStep0 = !!opts.excludeStep0;
+
+  if (scope === "route" && route) {
     route.steps.forEach((s, idx) => {
-      if (s.img) pool.push({ rIdx: routeIdx, sIdx: idx, img: s.img, t: s.t, routeName: route.name });
+      if (excludeStep0 && idx === 0) return;
+      if (!s.img || EXCLUDED_SET.has(s.img) || seenImg.has(s.img)) return;
+      seenImg.add(s.img);
+      pool.push({ rIdx: routeIdx, sIdx: idx, img: s.img, t: s.t, routeName: route.name, totalSteps: route.steps.length });
     });
-  } else {
-    // 현재 경로를 우선 등록한 뒤 나머지 경로의 고유 거점 추가
-    const order = [routeIdx, ...ROUTES.map((_, i) => i).filter(i => i !== routeIdx)];
-    order.forEach(ri => {
-      const r = ROUTES[ri];
-      if (!r) return;
-      r.steps.forEach((s, si) => {
-        if (!s.img) return;
-        const key = (ri === routeIdx ? "cur:" : "img:") + s.img;
-        if (ri !== routeIdx && seenImg.has(s.img)) return;
-        seenImg.add(s.img);
-        pool.push({ rIdx: ri, sIdx: si, img: s.img, t: s.t, routeName: r.name });
-      });
-    });
+    return pool;
   }
+
+  let routeOrder = [];
+  if (scope === "dest") {
+    const targetTo = opts.targetTo || lostTargetTo || (route ? route.to : "");
+    // 센터 간(S/C/F) 최단 경로 우선, 출근 경로(G/B)는 뒤로 → 공유 사진은 가장 짧고 직관적인 경로로 연결
+    routeOrder = ROUTES.map((r, i) => ({ r, i }))
+      .filter(({ r }) => r.to === targetTo)
+      .sort((a, b) => {
+        const ca = (CENTERS[a.r.from] && CENTERS[a.r.from][2] === "commute") ? 1 : 0;
+        const cb = (CENTERS[b.r.from] && CENTERS[b.r.from][2] === "commute") ? 1 : 0;
+        if (ca !== cb) return ca - cb;
+        return a.r.steps.length - b.r.steps.length;
+      })
+      .map(x => x.i);
+  } else {
+    routeOrder = ROUTES.map((r, i) => ({ r, i }))
+      .sort((a, b) => {
+        if (a.i === routeIdx) return -1;
+        if (b.i === routeIdx) return 1;
+        const ca = (CENTERS[a.r.from] && CENTERS[a.r.from][2] === "commute") ? 1 : 0;
+        const cb = (CENTERS[b.r.from] && CENTERS[b.r.from][2] === "commute") ? 1 : 0;
+        if (ca !== cb) return ca - cb;
+        return a.r.steps.length - b.r.steps.length;
+      })
+      .map(x => x.i);
+  }
+
+  routeOrder.forEach(ri => {
+    const r = ROUTES[ri];
+    if (!r) return;
+    r.steps.forEach((s, si) => {
+      if (!s.img || EXCLUDED_SET.has(s.img) || seenImg.has(s.img)) return;
+      seenImg.add(s.img);
+      pool.push({ rIdx: ri, sIdx: si, img: s.img, t: s.t, routeName: r.name, totalSteps: r.steps.length });
+    });
+  });
   return pool;
 }
 
-function openLostModal() {
-  setSafeScreen(false);
-  lostBestCand = null;
-  lostStreakKey = ""; lostStreakN = 0;
-  $("lostModal").style.display = "flex";
-  $("lostCandImg").style.display = "none";
-  $("lostCandRoute").textContent = simMode || !camOn ? "카메라가 꺼져 있습니다 (시뮬레이션 모드)" : "주변 복도·문·표지판을 천천히 비춰 주세요";
-  $("lostCandTitle").textContent = simMode || !camOn ? "실제 현장에서 카메라를 켜면 전체 거점 사진을 비교해 현재 위치를 찾아 줍니다." : "가장 일치하는 거점을 찾는 중…";
-  $("lostMeter").firstElementChild.style.width = "0%";
-  $("lostMeter").classList.remove("hit");
-  $("lostStatusTxt").textContent = "스캔 준비 중…";
-  $("lostJumpBtn").style.display = "none";
-  getLostCandidatePool().forEach(c => loadFeat(c.img));
+// 2단계 고속 비동기 스캔 (1차 고속 해밍 필터링 → 상위 K개만 RANSAC 정밀 검증 + 마진 체크)
+async function scanCandidatePool(A, pool, opts = {}) {
+  const token = ++scanCancelToken;
+  const isCancelled = () => token !== scanCancelToken || (opts.isCancelled && opts.isCancelled());
+  const baseTh = opts.threshold ?? (CONFIG.LOST_MATCH_TH || 13);
+  const marginTh = CONFIG.LOST_MATCH_MARGIN ?? 4;
+  const topK = Math.max(2, CONFIG.SCAN_COARSE_TOP_K || 6);
+  const Ac = makeCoarse(A, 110);
+  const total = pool.length;
+  if (!total) return null;
+
+  // 1단계: 고속 필터링 (캐시 미생성 사진은 프레임 양보하며 순차 로딩하여 모바일 버벅임 방지)
+  const roughList = [];
+  for (let i = 0; i < total; i++) {
+    if (isCancelled()) return null;
+    const item = pool[i];
+    const wasCached = !!featCache[item.img];
+    const B = await loadFeat(item.img);
+    if (!wasCached) await yieldUI();
+    else if (i > 0 && i % 6 === 0) await yieldUI();
+    if (isCancelled()) return null;
+    if (opts.onProgress) opts.onProgress(i + 1, total, "coarse");
+    if (!B || !B.length) continue;
+    const Bc = coarseCache[item.img] || makeCoarse(B, 96);
+    const rough = coarseScore(Ac, Bc);
+    // 작은 ROI 사진이 밀려나지 않도록 특징점 수가 적으면 미세 가중치 보정
+    const roughAdj = Bc.length < 70 ? rough * 1.25 : rough;
+    roughList.push({ item, B, rough, roughAdj });
+  }
+  if (!roughList.length) return null;
+
+  roughList.sort((a, b) => b.roughAdj - a.roughAdj);
+  const finalists = roughList.slice(0, Math.min(topK, roughList.length));
+
+  // 2단계: 상위 후보만 RANSAC 정밀 검증
+  const verified = [];
+  for (const f of finalists) {
+    if (isCancelled()) return null;
+    const res = matchScore(A, f.B);
+    const th = Math.max(9, Math.round(baseTh * getRoiScaleFactor(f.item.img)));
+    verified.push({
+      ...f.item,
+      score: res.inl,
+      th,
+      pct: Math.min(100, Math.round((res.inl / th) * 100)),
+      model: res.model
+    });
+    await yieldUI();
+  }
+  if (isCancelled() || !verified.length) return null;
+
+  verified.sort((a, b) => (b.score - a.score) || (b.pct - a.pct));
+  const top1 = verified[0];
+  const top2 = verified.length > 1 ? verified[1] : null;
+  const margin = top2 ? (top1.score - top2.score) : top1.score;
+  const aboveTh = top1.score >= top1.th;
+  const confident = aboveTh && (!top2 || margin >= marginTh);
+  const ambiguous = aboveTh && !!top2 && margin < marginTh && top2.score >= Math.max(8, top2.th - 3);
+
+  return { top1, top2, margin, confident, ambiguous, total };
 }
 
-function closeLostModal() {
-  $("lostModal").style.display = "none";
-}
-
-$("lostBtn").onclick = openLostModal;
-$("lostCloseBtn").onclick = closeLostModal;
-$("lostScopeRoute").onclick = () => {
-  lostScope = "route";
-  $("lostScopeRoute").classList.add("on");
-  $("lostScopeAll").classList.remove("on");
-  openLostModal();
-};
-$("lostScopeAll").onclick = () => {
-  lostScope = "all";
-  $("lostScopeAll").classList.add("on");
-  $("lostScopeRoute").classList.remove("on");
-  openLostModal();
-};
-
-function applyLostRecovery(cand, byAuto) {
+function applyRecoveryChoice(cand, labelPrefix = "✓ 위치 확인!") {
   if (!cand) return;
+  cancelAutoStartScan();
   closeLostModal();
   const offsetDeg = calcAutoBaseOffset(cand.model);
   const changedRoute = cand.rIdx !== routeIdx;
@@ -1236,68 +1494,453 @@ function applyLostRecovery(cand, byAuto) {
   route = ROUTES[routeIdx];
   cur = cand.sIdx;
   showStep(offsetDeg);
-  if (navigator.vibrate) navigator.vibrate([70, 40, 70]);
+  if (navigator.vibrate) navigator.vibrate([65, 35, 65]);
+  const corrNote = Math.abs(offsetDeg) >= 6 ? ` · 정면 ${offsetDeg > 0 ? "+" : ""}${Math.round(offsetDeg)}° 보정` : "";
   const msg = changedRoute
-    ? `✓ 위치 확인! '${route.name}' (${cur+1}단계)로 복구했어요`
-    : `✓ 현재 위치를 찾았어요! (${cur+1}/${route.steps.length}단계)`;
+    ? `${labelPrefix} '${route.name}' (${cur + 1}/${route.steps.length}단계)${corrNote}`
+    : `${labelPrefix} ${cur + 1}/${route.steps.length}단계에서 시작합니다${corrNote}`;
   toast(msg, false);
 }
 
-$("lostJumpBtn").onclick = () => applyLostRecovery(lostBestCand, false);
+// 옵션 1: 출발점 미인식 시 선택 경로 전체를 조용히 스캔하고 1탭 확인 카드 표시
+function showMidConfirmCard(result) {
+  const { top1, top2, ambiguous } = result;
+  if (!top1) return;
+  midConfirmCand = top1;
+  $("midConfirmTitle").textContent = ambiguous ? "📍 비슷한 위치가 2곳 있어요" : "📍 중간 지점이 감지되었습니다";
+  $("midConfirmSub").textContent = ambiguous ? "맞는 사진의 단계를 눌러 주세요" : "맞으면 '여기서 시작'을 눌러 주세요";
 
-async function checkLostMatch() {
-  if (!camOn || simMode || busy) return;
-  const now = performance.now();
-  if (now - lastMatchT < 420) return;
-  lastMatchT = now;
-  const v = $("cam");
-  if (!v.videoWidth) return;
+  const list = $("midConfirmList");
+  list.innerHTML = "";
+  const choices = ambiguous && top2 ? [top1, top2] : [top1];
+  choices.forEach((c, i) => {
+    const row = document.createElement("div");
+    row.className = "mc-row" + (i === 0 ? " best" : "");
+    row.innerHTML = `
+      <img alt="">
+      <div class="mc-info">
+        <div class="mc-meta">${choices.length > 1 ? `${i + 1}순위 · ` : ""}${c.sIdx + 1}/${c.totalSteps}단계 · 일치도 ${c.pct}%</div>
+        <div class="mc-txt">${c.t}</div>
+        ${choices.length > 1 ? `<div class="mc-pick">눌러서 ${c.sIdx + 1}단계부터 시작 ▶</div>` : ""}
+      </div>`;
+    setImgWithFallback(row.querySelector("img"), c.img);
+    row.onclick = () => applyRecoveryChoice(c, "✓ 중간 지점 시작!");
+    list.appendChild(row);
+  });
+
+  $("midConfirmGoBtn").style.display = ambiguous ? "none" : "inline-block";
+  $("midConfirmGoBtn").textContent = `✓ ${top1.sIdx + 1}단계에서 시작 ▶`;
+  $("midConfirmCard").style.display = "block";
+  if (navigator.vibrate) navigator.vibrate([40, 25, 40]);
+}
+
+$("midConfirmGoBtn").onclick = () => {
+  if (midConfirmCand) applyRecoveryChoice(midConfirmCand, "✓ 중간 지점 시작!");
+};
+$("midConfirmDismissBtn").onclick = () => {
+  cancelAutoStartScan();
+  if ($("meterTxt")) $("meterTxt").textContent = TEXTS.matchLow;
+  toast("출발점 기준으로 안내를 계속합니다. (필요시 상단 '길 잃음' 버튼 사용)", false);
+};
+
+async function runAutoMidScan(liveA) {
+  if (!autoStartScanPending || busy || safeScreenActive || $("lostModal").style.display !== "none") return;
+  const pool = getCandidatePoolFor("route", { excludeStep0: true });
+  if (!pool.length) { autoStartScanPending = false; return; }
   busy = true;
+  autoStartRetries++;
   try {
-    const pool = getLostCandidatePool();
-    const A = feats(v, 0, 0, v.videoWidth, v.videoHeight, CONFIG.LIVE_FEAT_W, CONFIG.LIVE_FEAT_MAX, null, CONFIG.AUTO_BRIGHT !== false);
-    let top = null;
-    for (const item of pool) {
-      const B = await loadFeat(item.img);
-      if (!B || !B.length) continue;
-      const res = matchScore(A, B);
-      if (!top || res.inl > top.score) {
-        top = { ...item, score: res.inl, model: res.model };
+    const startCur = cur;
+    const res = await scanCandidatePool(liveA, pool, {
+      threshold: CONFIG.LOST_MATCH_TH || 13,
+      isCancelled: () => !autoStartScanPending || cur !== startCur || $("lostModal").style.display !== "none" || safeScreenActive,
+      onProgress: (done, total) => {
+        if (autoStartScanPending && cur === startCur) {
+          $("meterTxt").textContent = `출발점 미인식 · 경로 내 위치 탐색 중 (${done}/${total})`;
+        }
       }
+    });
+    if (!res || !autoStartScanPending || cur !== startCur) return;
+    if (res.top1.score >= res.top1.th) {
+      autoStartScanPending = false;
+      showMidConfirmCard(res);
+      $("meterTxt").textContent = "중간 지점 후보를 찾았습니다. 위 카드를 확인해 주세요.";
+      return;
     }
-    if (!top || $("lostModal").style.display === "none") return;
-    const th = CONFIG.LOST_MATCH_TH || 13;
-    const pct = Math.min(100, Math.round((top.score / th) * 100));
-    $("lostMeter").firstElementChild.style.width = pct + "%";
-    $("lostMeter").classList.toggle("hit", top.score >= th);
-
-    if (pct >= 45) {
-      lostBestCand = top;
-      $("lostCandImg").style.display = "block";
-      setImgWithFallback($("lostCandImg"), top.img);
-      $("lostCandRoute").textContent = `${top.routeName} · ${top.sIdx + 1}단계 (일치도 ${pct}%)`;
-      $("lostCandTitle").textContent = top.t;
-      $("lostJumpBtn").style.display = "block";
-      $("lostJumpBtn").textContent = top.score >= th ? "✓ 위치 확인됨! 여기서 안내 이어서 보기 ▶" : "이 사진 위치가 맞다면 눌러서 이동 ▶";
-    }
-
-    if (top.score >= th) {
-      const key = `${top.rIdx}:${top.sIdx}`;
-      if (key === lostStreakKey) lostStreakN++; else { lostStreakKey = key; lostStreakN = 1; }
-      $("lostStatusTxt").textContent = "✓ 일치하는 장면을 찾았어요! 잠시 그대로 비추면 자동 복구됩니다";
-      if (lostStreakN >= 2) applyLostRecovery(top, true);
+    const maxR = CONFIG.AUTO_START_SCAN_MAX_RETRIES || 6;
+    if (autoStartRetries >= maxR) {
+      autoStartScanPending = false;
+      $("meterTxt").textContent = "출발점을 비추거나 상단 '🧭 길 잃음'으로 다시 찾아 보세요";
     } else {
-      lostStreakKey = ""; lostStreakN = 0;
-      $("lostStatusTxt").textContent = pct >= 45 ? "비슷한 후보를 찾았어요. 사진이 맞는지 확인하거나 조금 더 비춰 주세요." : "주변 벽면 표지판·출입문·복도 정면을 천천히 비춰 주세요…";
+      autoStartNextTryAt = performance.now() + (CONFIG.AUTO_START_SCAN_RETRY_MS || 2200);
+      $("meterTxt").textContent = `중간 지점 탐색 대기 중 (${autoStartRetries}/${maxR}) · 주변을 비춰 주세요`;
     }
   } finally {
     busy = false;
   }
 }
 
-/* ───────── 모바일 현장 걸으며 각도 측정 모드 ───────── */
+// 옵션 2: 출발지 모름 → 목적지(to)만 골라 카메라 위치 자동 찾기 시작
+async function startByDestination(toKey) {
+  if (!CENTERS[toKey]) return;
+  const fallbackIdx = ROUTES.findIndex(r => r.to === toKey && CENTERS[r.from][2] !== "commute");
+  const idx = fallbackIdx >= 0 ? fallbackIdx : ROUTES.findIndex(r => r.to === toKey);
+  if (idx < 0) return;
+  lostTargetTo = toKey;
+  lostScope = "dest";
+  await enter(idx, 0, { openDestScan: true, targetTo: toKey });
+}
+
+function syncLostScopeTabs() {
+  $("lostScopeRoute").classList.toggle("on", lostScope === "route");
+  $("lostScopeDest").classList.toggle("on", lostScope === "dest");
+  $("lostScopeAll").classList.toggle("on", lostScope === "all");
+  const destKey = lostTargetTo || (route ? route.to : "");
+  const destLabel = (destKey && CENTERS[destKey]) ? `목적지(${CENTERS[destKey][0]})` : "목적지 경로";
+  $("lostScopeDest").textContent = destLabel;
+  $("lostScopeDest").style.display = destKey ? "block" : "none";
+}
+
+function openLostModal(customScope = null, customTargetTo = "") {
+  setSafeScreen(false);
+  hideMidConfirmCard();
+  autoStartScanPending = false;
+  scanCancelToken++;
+  if (customScope) lostScope = customScope;
+  if (customTargetTo) lostTargetTo = customTargetTo;
+  else if (!lostTargetTo && route) lostTargetTo = route.to;
+  syncLostScopeTabs();
+
+  lostBestCand = null;
+  lostAltCand = null;
+  $("lostModal").style.display = "flex";
+  $("lostCandImg").style.display = "none";
+  $("lostAltBox").style.display = "none";
+  $("lostJumpBtn").style.display = "none";
+  $("lostMeter").firstElementChild.style.width = "0%";
+  $("lostMeter").classList.remove("hit");
+
+  const destKey = lostTargetTo || (route ? route.to : "");
+  const destName = (destKey && CENTERS[destKey]) ? `${CENTERS[destKey][1]} ${CENTERS[destKey][0]}` : "";
+  $("lostModalTitle").textContent = lostScope === "dest" && destName
+    ? `🧭 '${destName}' 가는 위치 찾기`
+    : "🧭 현재 위치 다시 찾기";
+
+  const pool = getCandidatePoolFor(lostScope, { targetTo: destKey });
+  $("lostScanProgress").textContent = simMode || !camOn
+    ? "시뮬레이션 모드 — 실제 카메라가 켜져야 자동 인식됩니다"
+    : `탐색 대상: 고유 거점 ${pool.length}장 (2단계 고속 스캔 대기)`;
+  $("lostCandRoute").textContent = simMode || !camOn
+    ? "카메라가 꺼져 있습니다"
+    : (lostScope === "dest" && destName ? `주변을 비추면 '${destName}'까지 남은 경로를 찾아요` : "주변 복도·문·표지판을 천천히 비춰 주세요");
+  $("lostCandTitle").textContent = simMode || !camOn
+    ? "하단 '경로 선택'에서 출발지를 직접 고르거나 실제 현장에서 카메라로 스캔해 주세요."
+    : "가장 일치하는 장면을 찾는 중…";
+  $("lostStatusTxt").textContent = simMode || !camOn ? "카메라 꺼짐" : "스캔 준비 중…";
+}
+
+function closeLostModal() {
+  scanCancelToken++;
+  $("lostModal").style.display = "none";
+}
+
+$("lostBtn").onclick = () => openLostModal("route");
+$("lostCloseBtn").onclick = closeLostModal;
+$("lostGoStartBtn").onclick = () => {
+  closeLostModal();
+  cancelAutoStartScan();
+  $("hud").style.display = "none";
+  $("ghostWrap").style.display = "none";
+  $("start").style.display = "block";
+  refreshCalibUI();
+};
+$("lostScopeRoute").onclick = () => openLostModal("route");
+$("lostScopeDest").onclick = () => openLostModal("dest", lostTargetTo || (route ? route.to : ""));
+$("lostScopeAll").onclick = () => openLostModal("all");
+
+$("lostJumpBtn").onclick = () => applyRecoveryChoice(lostBestCand, "✓ 위치 확인!");
+$("lostAltBox").onclick = () => applyRecoveryChoice(lostAltCand, "✓ 선택 위치 확인!");
+
+async function checkLostMatch() {
+  if (!camOn || simMode || busy) return;
+  const now = performance.now();
+  if (now - lastMatchT < 750) return;
+  lastMatchT = now;
+  const v = $("cam");
+  if (!v.videoWidth) return;
+  busy = true;
+  try {
+    const destKey = lostTargetTo || (route ? route.to : "");
+    const pool = getCandidatePoolFor(lostScope, { targetTo: destKey });
+    if (!pool.length) {
+      $("lostScanProgress").textContent = "비교할 사진 거점이 없습니다.";
+      return;
+    }
+    const A = feats(v, 0, 0, v.videoWidth, v.videoHeight, CONFIG.LIVE_FEAT_W, CONFIG.LIVE_FEAT_MAX, null);
+    const res = await scanCandidatePool(A, pool, {
+      threshold: CONFIG.LOST_MATCH_TH || 13,
+      isCancelled: () => $("lostModal").style.display === "none",
+      onProgress: (done, total) => {
+        $("lostScanProgress").textContent = `현재 위치 고속 탐색 중… (${done}/${total})`;
+      }
+    });
+    if (!res || $("lostModal").style.display === "none") return;
+
+    const { top1, top2, confident, ambiguous, total } = res;
+    $("lostScanProgress").textContent = `스캔 완료 (${total}곳 비교) · 다시 비추면 자동 갱신`;
+    $("lostMeter").firstElementChild.style.width = top1.pct + "%";
+    $("lostMeter").classList.toggle("hit", top1.score >= top1.th);
+
+    if (top1.pct >= 45) {
+      lostBestCand = top1;
+      $("lostCandImg").style.display = "block";
+      setImgWithFallback($("lostCandImg"), top1.img);
+      $("lostCandRoute").textContent = `${top1.routeName} · ${top1.sIdx + 1}/${top1.totalSteps}단계 (일치도 ${top1.pct}%)`;
+      $("lostCandTitle").textContent = top1.t;
+      $("lostJumpBtn").style.display = "block";
+      $("lostJumpBtn").textContent = confident
+        ? `✓ ${top1.sIdx + 1}단계에서 시작 ▶`
+        : (ambiguous ? `1순위(${top1.sIdx + 1}단계)로 시작 ▶` : "이 사진이 맞다면 시작 ▶");
+    }
+
+    if (ambiguous && top2) {
+      lostAltCand = top2;
+      $("lostAltBox").style.display = "flex";
+      setImgWithFallback($("lostAltImg"), top2.img);
+      $("lostAltRoute").textContent = `2순위 · ${top2.routeName} · ${top2.sIdx + 1}/${top2.totalSteps}단계 (일치도 ${top2.pct}%)`;
+      $("lostAltTitle").textContent = top2.t;
+      $("lostStatusTxt").textContent = "⚠ 비슷한 위치가 2곳 있어요. 실제 눈앞과 같은 사진을 눌러 시작하세요.";
+    } else {
+      lostAltCand = null;
+      $("lostAltBox").style.display = "none";
+      if (confident) {
+        $("lostStatusTxt").textContent = "✓ 유력한 위치를 찾았어요! 사진이 맞는지 확인 후 위 초록 버튼을 눌러 주세요.";
+      } else {
+        $("lostStatusTxt").textContent = top1.pct >= 45
+          ? "비슷한 후보를 찾았어요. 맞으면 누르시거나 표지판·문을 정면으로 더 비춰 주세요."
+          : "주변 벽면 표지판·출입문·복도 정면을 천천히 비춰 주세요…";
+      }
+    }
+  } finally {
+    busy = false;
+  }
+}
+
+/* ───────── 모바일 현장 걸으며 각도 측정 모드 + localStorage 자동 임시 저장 ───────── */
+function formatSavedTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = n => String(n).padStart(2, "0");
+  const now = new Date();
+  const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  return sameDay
+    ? `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+    : `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function setCalibSaveStatus(text, isWarn = false) {
+  const el = $("calibSaveStatus");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle("warn", isWarn);
+}
+
+function refreshCalibUI() {
+  const count = Object.keys(calibRecords).length;
+  $("calibCount").textContent = count;
+
+  const banner = $("calibSavedBanner");
+  if (count > 0) {
+    banner.style.display = "block";
+    $("calibSavedMsg").innerHTML = `💾 임시 저장된 현장 측정값 <b>${count}건</b>이 있습니다.`;
+    const parts = [];
+    const tStr = formatSavedTime(calibLastUpdatedAt);
+    if (tStr) parts.push(`마지막 저장: ${tStr}`);
+    if (calibLastRouteIdx >= 0 && ROUTES[calibLastRouteIdx]) {
+      parts.push(`최근 위치: ${ROUTES[calibLastRouteIdx].name} · ${calibLastStepIdx + 1}단계`);
+    }
+    const exStr = formatSavedTime(calibLastExportedAt);
+    parts.push(exStr ? `마지막 복사/저장: ${exStr}` : "아직 복사/저장 전 (GitHub 반영 필요)");
+    $("calibSavedMeta").textContent = parts.join(" · ");
+    $("calibResumeBtn").style.display = (calibLastRouteIdx >= 0 && ROUTES[calibLastRouteIdx]) ? "inline-block" : "none";
+  } else {
+    banner.style.display = "none";
+  }
+
+  if (!calibStorageOk) {
+    setCalibSaveStatus("⚠ 자동 임시 저장 차단됨 (시크릿 모드 등) — 기록 후 즉시 복사/저장하세요", true);
+  }
+}
+
+function saveCalibToStorage(opts = {}) {
+  const touchTime = opts.touchTime !== false;
+  if (touchTime) calibLastUpdatedAt = new Date().toISOString();
+  if (route && routeIdx >= 0) {
+    calibLastRouteIdx = routeIdx;
+    calibLastStepIdx = cur;
+  }
+  const payload = {
+    type: "kurly_ar_calibration",
+    version: 1,
+    updatedAt: calibLastUpdatedAt || new Date().toISOString(),
+    exportedAt: calibLastExportedAt || "",
+    lastRouteIdx: calibLastRouteIdx,
+    lastRouteName: (calibLastRouteIdx >= 0 && ROUTES[calibLastRouteIdx]) ? ROUTES[calibLastRouteIdx].name : "",
+    lastStepIdx: calibLastStepIdx,
+    records: calibRecords
+  };
+  try {
+    localStorage.setItem(CALIB_STORAGE_KEY, JSON.stringify(payload));
+    calibStorageOk = true;
+    if (touchTime) {
+      setCalibSaveStatus(`✓ 자동 임시 저장됨 (${formatSavedTime(payload.updatedAt)}) · 새로고침해도 유지`);
+    }
+  } catch (_) {
+    calibStorageOk = false;
+    setCalibSaveStatus("⚠ 자동 저장 실패 (시크릿 모드/용량 초과) — 바로 복사/저장해 주세요", true);
+    if (!calibWarnedStorage && $("hud").style.display !== "none") {
+      calibWarnedStorage = true;
+      toast("⚠ 브라우저 설정 때문에 자동 임시 저장이 막혀 있어요. 작업 후 '복사/저장'을 바로 눌러 주세요.", false);
+    }
+  }
+  refreshCalibUI();
+}
+
+function applyCalibRecordsToData() {
+  Object.values(calibRecords).forEach(rec => {
+    if (!rec) return;
+    if (rec.segId && SEGMENTS[rec.segId] && SEGMENTS[rec.segId].steps[rec.stepIdx]) {
+      const segStep = SEGMENTS[rec.segId].steps[rec.stepIdx];
+      if (typeof rec.go === "number") segStep.go = Math.round(rec.go);
+      if (typeof rec.t === "string" && rec.t) segStep.t = rec.t;
+      ROUTES.forEach(r => r.steps.forEach(rs => {
+        if (rs._segId === rec.segId && rs._segStepIdx === rec.stepIdx) {
+          if (typeof rec.go === "number") rs.go = Math.round(rec.go);
+          if (typeof rec.t === "string" && rec.t) rs.t = rec.t;
+        }
+      }));
+    } else if (rec.img) {
+      ROUTES.forEach(r => r.steps.forEach(rs => {
+        if (rs.img === rec.img) {
+          if (typeof rec.go === "number") rs.go = Math.round(rec.go);
+          if (typeof rec.t === "string" && rec.t) rs.t = rec.t;
+        }
+      }));
+    }
+  });
+}
+
+function loadCalibFromStorage() {
+  try {
+    const testKey = CALIB_STORAGE_KEY + "_t";
+    localStorage.setItem(testKey, "1");
+    localStorage.removeItem(testKey);
+    calibStorageOk = true;
+  } catch (_) {
+    calibStorageOk = false;
+    refreshCalibUI();
+    return;
+  }
+  try {
+    const raw = localStorage.getItem(CALIB_STORAGE_KEY);
+    if (!raw) { refreshCalibUI(); return; }
+    const data = JSON.parse(raw);
+    if (data && data.records && typeof data.records === "object") {
+      calibRecords = data.records;
+      calibLastUpdatedAt = data.updatedAt || "";
+      calibLastExportedAt = data.exportedAt || "";
+      calibLastRouteIdx = typeof data.lastRouteIdx === "number" ? data.lastRouteIdx : -1;
+      calibLastStepIdx = typeof data.lastStepIdx === "number" ? Math.max(0, data.lastStepIdx) : 0;
+      const cnt = Object.keys(calibRecords).length;
+      if (cnt > 0) {
+        applyCalibRecordsToData();
+        const tStr = formatSavedTime(calibLastUpdatedAt);
+        setCalibSaveStatus(`↺ 임시 저장 ${cnt}건 복구됨${tStr ? " (" + tStr + ")" : ""}`);
+      }
+    }
+  } catch (_) {
+    calibRecords = {};
+  }
+  refreshCalibUI();
+}
+
+function restoreOrigSegmentData() {
+  Object.keys(ORIG_SEGMENTS).forEach(segId => {
+    if (!SEGMENTS[segId]) return;
+    ORIG_SEGMENTS[segId].steps.forEach((origSt, sIdx) => {
+      if (SEGMENTS[segId].steps[sIdx]) {
+        SEGMENTS[segId].steps[sIdx].go = origSt.go;
+        SEGMENTS[segId].steps[sIdx].t = origSt.t;
+      }
+    });
+  });
+  ROUTES.forEach(r => r.steps.forEach(rs => {
+    const origSeg = rs._segId && ORIG_SEGMENTS[rs._segId];
+    const origSt = origSeg && origSeg.steps[rs._segStepIdx];
+    if (origSt) {
+      rs.go = origSt.go;
+      rs.t = origSt.t;
+    }
+  }));
+}
+
+function clearCalibRecords() {
+  const count = Object.keys(calibRecords).length;
+  if (!count) {
+    if ($("hud").style.display !== "none") toast("비울 임시 측정 기록이 없습니다", false);
+    return;
+  }
+  if (!confirm(`임시 저장된 현장 측정값 ${count}건을 모두 지우고 기본값으로 되돌릴까요?\n(GitHub에 반영하기 전이라면 먼저 '복사/저장'을 눌러 주세요.)`)) return;
+  calibRecords = {};
+  calibLastUpdatedAt = "";
+  calibLastExportedAt = "";
+  calibLastRouteIdx = -1;
+  calibLastStepIdx = 0;
+  pendingStartStep = 0;
+  try { localStorage.removeItem(CALIB_STORAGE_KEY); } catch (_) {}
+  restoreOrigSegmentData();
+  setCalibSaveStatus("💾 자동 임시 저장 켜짐 (초기화 완료)");
+  refreshCalibUI();
+  if ($("hud").style.display !== "none" && route && route.steps[cur]) {
+    showStep(0);
+    toast("임시 저장 기록을 비우고 기본 각도·문구로 복원했어요", false);
+  }
+}
+
+async function exportCalibRecords() {
+  const list = Object.values(calibRecords);
+  if (!list.length) {
+    const msg = "아직 기록된 각도나 문구가 없습니다";
+    if ($("hud").style.display !== "none") toast(msg, false); else alert(msg);
+    return;
+  }
+  const exportedAt = new Date().toISOString();
+  const payload = JSON.stringify({ type: "kurly_ar_calibration", exportedAt, records: list }, null, 2);
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(payload);
+    copied = true;
+  } catch (_) {}
+  const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kurly_ar_calib.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+
+  calibLastExportedAt = exportedAt;
+  saveCalibToStorage({ touchTime: false });
+  setCalibSaveStatus(`✓ ${list.length}건 복사/저장 완료 · 임시 기록 유지됨 (GitHub 반영 후 '비우기')`);
+  const doneMsg = copied
+    ? `✓ ${list.length}건 클립보드 복사 & 파일 저장 완료! (임시 기록은 안전하게 유지됩니다)`
+    : `✓ ${list.length}건 파일(kurly_ar_calib.json) 저장 완료! (임시 기록은 유지됩니다)`;
+  if ($("hud").style.display !== "none") toast(doneMsg, false); else alert(doneMsg);
+}
+
 $("calibToggleBtn").onclick = () => {
   calibMode = !calibMode;
+  if (calibMode) cancelAutoStartScan();
   syncToggleBtns();
   if (calibMode && route) showStep(0);
 };
@@ -1317,9 +1960,11 @@ $("calibRecordBtn").onclick = () => {
   const measured = Math.round(norm180(h - base));
   const st = route.steps[cur];
   st.go = measured;
-  // 동일 구간(SEGMENTS) 내 원본 단계도 함께 업데이트
   if (st._segId && SEGMENTS[st._segId] && SEGMENTS[st._segId].steps[st._segStepIdx]) {
     SEGMENTS[st._segId].steps[st._segStepIdx].go = measured;
+    ROUTES.forEach(r => r.steps.forEach(rs => {
+      if (rs._segId === st._segId && rs._segStepIdx === st._segStepIdx) rs.go = measured;
+    }));
   }
   const recKey = `${st._segId || route.name}#${st._segStepIdx ?? cur}`;
   calibRecords[recKey] = {
@@ -1331,12 +1976,12 @@ $("calibRecordBtn").onclick = () => {
     route: route.name,
     updatedAt: new Date().toISOString()
   };
-  $("calibCount").textContent = Object.keys(calibRecords).length;
+  saveCalibToStorage({ touchTime: true });
   $("calibSavedGo").textContent = (measured > 0 ? "+" : "") + measured + "°";
   $("refArrow").innerHTML = arrowSVG(measured);
   $("refCap").textContent = st.img ? `이 장면에서 → ${dirWord(measured)}` : `현재 위치에서 → ${dirWord(measured)}`;
   if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
-  toast(`2️⃣ 각도 기록 완료: ${measured > 0 ? "+" : ""}${measured}° (${dirWord(measured)})`, false);
+  toast(`2️⃣ 각도 기록·자동저장 완료: ${measured > 0 ? "+" : ""}${measured}° (${dirWord(measured)})`, false);
 };
 
 $("calibEditTxtBtn").onclick = () => {
@@ -1347,6 +1992,9 @@ $("calibEditTxtBtn").onclick = () => {
   st.t = nextTxt.trim() || st.t;
   if (st._segId && SEGMENTS[st._segId] && SEGMENTS[st._segId].steps[st._segStepIdx]) {
     SEGMENTS[st._segId].steps[st._segStepIdx].t = st.t;
+    ROUTES.forEach(r => r.steps.forEach(rs => {
+      if (rs._segId === st._segId && rs._segStepIdx === st._segStepIdx) rs.t = st.t;
+    }));
   }
   const recKey = `${st._segId || route.name}#${st._segStepIdx ?? cur}`;
   calibRecords[recKey] = {
@@ -1358,28 +2006,38 @@ $("calibEditTxtBtn").onclick = () => {
     route: route.name,
     updatedAt: new Date().toISOString()
   };
-  $("calibCount").textContent = Object.keys(calibRecords).length;
+  saveCalibToStorage({ touchTime: true });
   $("title").textContent = st.t;
-  toast("안내 문구가 기록되었습니다", false);
+  toast("안내 문구가 수정·자동저장되었습니다", false);
 };
 
-$("calibExportBtn").onclick = async () => {
-  const list = Object.values(calibRecords);
-  if (!list.length) return toast("아직 기록된 각도나 문구가 없습니다", false);
-  const payload = JSON.stringify({ type: "kurly_ar_calibration", exportedAt: new Date().toISOString(), records: list }, null, 2);
-  let copied = false;
-  try {
-    await navigator.clipboard.writeText(payload);
-    copied = true;
-  } catch (_) {}
-  const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "kurly_ar_calib.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-  toast(copied ? `✓ ${list.length}건 클립보드 복사 & 파일 저장 완료! PC 동선 편집기 '📥 현장 측정값 반영'에 붙여넣으세요.` : `✓ ${list.length}건 파일(kurly_ar_calib.json) 저장 완료!`, false);
+$("calibExportBtn").onclick = exportCalibRecords;
+$("calibClearBtn").onclick = clearCalibRecords;
+$("calibBannerExportBtn").onclick = exportCalibRecords;
+$("calibBannerClearBtn").onclick = clearCalibRecords;
+$("calibResumeBtn").onclick = () => {
+  if (calibLastRouteIdx < 0 || !ROUTES[calibLastRouteIdx]) return;
+  $("calibChk").checked = true;
+  calibMode = true;
+  $("calibToggleBtn").style.display = "inline-block";
+  selectFromCenter(ROUTES[calibLastRouteIdx].from);
+  selectTargetRoute(calibLastRouteIdx);
+  pendingStartStep = Math.max(0, Math.min(ROUTES[calibLastRouteIdx].steps.length - 1, calibLastStepIdx));
+  const r = ROUTES[calibLastRouteIdx];
+  $("goSub").innerHTML = `<b>${r.name} · ${pendingStartStep + 1}/${r.steps.length}단계에서 이어서 측정</b><br>아래 <b>'안내 시작 ▶'</b> 버튼을 누르면 직전 위치로 바로 열립니다.`;
+  $("goBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
 };
+
+// iOS Safari 등에서 앱 전환·화면 잠금·탭 종료 직전 임시 저장 플러시
+function flushCalibBeforeUnload() {
+  if (Object.keys(calibRecords).length > 0 && calibStorageOk) {
+    saveCalibToStorage({ touchTime: false });
+  }
+}
+window.addEventListener("pagehide", flushCalibBeforeUnload);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") flushCalibBeforeUnload();
+});
 
 $("refBox").onclick=()=>{
   const st=route.steps[cur]; if(!st.img) return;
@@ -1398,6 +2056,7 @@ function toast(msg,undo){
 
 function jumpTo(j, byAuto, matchModel = null){
   if(j<=cur||j>route.steps.length-1) return;
+  cancelAutoStartScan();
   const from=cur; cur=j;
   const offsetDeg = byAuto ? calcAutoBaseOffset(matchModel) : 0;
   showStep(offsetDeg);
@@ -1443,25 +2102,27 @@ $("reanchor").onclick=()=>{
   const h = simMode ? +$("simrange").value : smooth;
   if(h!=null){ base=h; if(navigator.vibrate) navigator.vibrate(20); toast("지금 바라보는 방향을 사진 정면으로 맞췄어요",false);}
 };
-$("nextBtn").onclick=()=>{ if(cur<route.steps.length-1){jumpTo(cur+1,false);} else {cur=0;showStep(0);} };
-$("prev").onclick=()=>{ if(cur>0){cur--;showStep(0);} };
+$("nextBtn").onclick=()=>{ cancelAutoStartScan(); if(cur<route.steps.length-1){jumpTo(cur+1,false);} else {cur=0;showStep(0);} };
+$("prev").onclick=()=>{ cancelAutoStartScan(); if(cur>0){cur--;showStep(0);} };
 $("exit").onclick=()=>{
+  cancelAutoStartScan();
   setSafeScreen(false);
   closeLostModal();
   postAppEvent({ type: "exit", route: route ? (route.from + ">" + route.to) : "" });
-  $("hud").style.display="none"; $("ghostWrap").style.display="none"; $("start").style.display="block";
+  $("hud").style.display="none"; $("ghostWrap").style.display="none"; $("start").style.display="block"; refreshCalibUI();
 };
-$("autoBtn").onclick=()=>{ autoOn=!autoOn; syncToggleBtns(); toast(autoOn?"다음 지점이 화면에 잡히면 자동으로 넘어갑니다":"자동 넘김을 껐어요. '다음 ▶' 버튼으로 이동하세요",false); };
+$("autoBtn").onclick=()=>{ autoOn=!autoOn; if(!autoOn) cancelAutoStartScan(); syncToggleBtns(); toast(autoOn?"다음 지점이 화면에 잡히면 자동으로 넘어갑니다":"자동 넘김을 껐어요. '다음 ▶' 버튼으로 이동하세요",false); };
 $("ghostBtn").onclick=()=>{
   ghostOn=!ghostOn; syncToggleBtns(); updateGhost();
   if(ghostOn) toast("왼쪽 아래 현재 위치 사진이 배경에 겹쳐 보입니다",false);
 };
 
-async function enter(i, startStep = 0){
+async function enter(i, startStep = 0, opts = {}){
   routeIdx=i; route=ROUTES[i]; cur=Math.max(0, Math.min(route.steps.length-1, startStep));
   const sim=$("nocam").checked;
   calibMode = $("calibChk").checked || calibMode;
   $("calibToggleBtn").style.display = calibMode ? "inline-block" : "none";
+  cancelAutoStartScan();
   syncToggleBtns();
   try{
     if(!started){
@@ -1473,6 +2134,24 @@ async function enter(i, startStep = 0){
     $("sim").style.display=simMode?"block":"none";
     $("start").style.display="none"; $("hud").style.display="flex";
     showStep(0);
+
+    if (opts.openDestScan) {
+      openLostModal("dest", opts.targetTo || route.to);
+    } else if (
+      CONFIG.AUTO_START_SCAN_ON !== false &&
+      !simMode &&
+      !calibMode &&
+      autoOn &&
+      cur === 0 &&
+      !opts.explicitStep
+    ) {
+      // 옵션 1: 출발점(0단계)에서 시작했으나 몇 초간 출발점이 안 맞으면 선택 경로 전체 자동 스캔 시작
+      autoStartScanPending = true;
+      autoStartStep0Matched = false;
+      autoStartRetries = 0;
+      autoStartEnteredAt = performance.now();
+      autoStartNextTryAt = autoStartEnteredAt + (CONFIG.AUTO_START_SCAN_DELAY_MS || 3500);
+    }
     if(!loop){loop=true; render();}
   }catch(err){
     alert("시작할 수 없습니다.\n원인: "+(err&&(err.name+" / "+err.message))+"\n\n※ 카메라·센서는 HTTPS 주소에서만 동작하며, 권한 창에서 '허용'을 눌러야 합니다.");
@@ -1480,6 +2159,8 @@ async function enter(i, startStep = 0){
 }
 
 // 현장 QR 파라미터 연동 (?from=S 단독 출발지 지정, ?from=G&to=S 경로 지정, ?calib=1 현장 측정 모드)
+loadCalibFromStorage();
+
 (function initFromQuery(){
   const q = new URLSearchParams(location.search);
   if (q.get("sim") === "1") $("nocam").checked = true;
@@ -1497,14 +2178,21 @@ async function enter(i, startStep = 0){
   else if (from && to) idx = ROUTES.findIndex(r => r.from === from && r.to === to);
 
   if (idx >= 0) {
+    const safeStep = Math.max(0, Math.min(ROUTES[idx].steps.length - 1, step));
     selectFromCenter(ROUTES[idx].from);
     selectTargetRoute(idx);
+    if (safeStep > 0) {
+      pendingStartStep = safeStep;
+      pendingExplicitStep = true;
+      $("goSub").innerHTML = `<b>${ROUTES[idx].name} · ${safeStep + 1}/${ROUTES[idx].steps.length}단계에서 시작</b><br>중간 거점 QR이 인식되었습니다. 아래 <b>'안내 시작 ▶'</b>을 눌러 출발하세요.`;
+    }
     const cInfo = CENTERS[ROUTES[idx].from];
     if (cInfo) {
       $("qrBanner").style.display = "block";
-      $("qrBanner").innerHTML = `📍 현장 QR 경로가 선택되었습니다: <b>${ROUTES[idx].name}</b><br>아래 <b>'안내 시작 ▶'</b> 버튼을 눌러 바로 출발하세요.`;
+      const stepNote = safeStep > 0 ? ` (${safeStep + 1}단계부터 시작)` : "";
+      $("qrBanner").innerHTML = `📍 현장 QR 경로가 선택되었습니다: <b>${ROUTES[idx].name}${stepNote}</b><br>아래 <b>'안내 시작 ▶'</b> 버튼을 눌러 바로 출발하세요.`;
     }
-    if (q.get("sim") === "1") enter(idx, step);
+    if (q.get("sim") === "1") enter(idx, safeStep, { explicitStep: safeStep > 0 });
   } else if (from && CENTERS[from]) {
     // 출발지만 지정된 현장 QR (?from=S, ?from=G, ?from=B 등)
     selectFromCenter(from);
@@ -1512,6 +2200,13 @@ async function enter(i, startStep = 0){
     $("qrBanner").style.display = "block";
     $("qrBanner").innerHTML = `📍 현재 출발지 자동 선택됨: <b>${cInfo[1]} ${cInfo[0]}</b><br>아래 <b>'2. 가실 곳'</b>만 누르면 바로 안내를 시작할 수 있습니다.`;
     setTimeout(() => $("toBox").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+  } else if (to && CENTERS[to] && CENTERS[to][2] !== "commute") {
+    // 목적지만 지정된 현장 QR (?to=S, ?to=C, ?to=F — 출발지 모를 때 위치 자동 찾기)
+    const cInfo = CENTERS[to];
+    [...$("destQuickList").children].forEach(b => b.classList.toggle("on", b.dataset.k === to));
+    $("qrBanner").style.display = "block";
+    $("qrBanner").innerHTML = `📍 목적지 QR 선택됨: <b>${cInfo[1]} ${cInfo[0]}</b><br>아래 강조된 <b>'${cInfo[1]} ${cInfo[0]} 가기'</b> 버튼을 누르고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.`;
+    setTimeout(() => $("destQuickBox").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
   }
 })();
 </script>
