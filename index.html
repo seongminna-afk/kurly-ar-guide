@@ -129,7 +129,7 @@
 
   /* 현장 걸으며 각도 측정 패널 (운영자용) */
   #calibPanel{display:none;margin:0 12px 8px;background:rgba(24,14,34,.94);border:1.5px solid #c996e8;border-radius:14px;padding:9px 12px;z-index:20}
-  #calibTop{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;margin-bottom:7px;color:#ebd6f7;font-weight:700}
+  #calibTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:12px;margin-bottom:7px;color:#ebd6f7;font-weight:700}
   #calibLive{font-size:15px;color:#7ef2a9;font-weight:800}
   .calib-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .calib-btns button{padding:8px 8px;font-size:12.5px;border-radius:9px}
@@ -377,8 +377,8 @@
   <!-- 모바일 현장 걸으며 각도 측정 패널 -->
   <div id="calibPanel">
     <div id="calibTop">
-      <span>🛠 현장 각도 측정 (저장된 go: <b id="calibSavedGo">0°</b>)</span>
-      <span id="calibLive">회전: 0°</span>
+      <span>🛠 현장 측정 (각도 <b id="calibSavedGo">0°</b> · 목표 <b id="calibSavedSteps">0</b>걸음)</span>
+      <span id="calibLive">회전: 0° · 0걸음</span>
     </div>
     <div id="calibSaveStatus">💾 자동 임시 저장 켜짐 (새로고침해도 유지)</div>
     <div class="calib-btns">
@@ -387,6 +387,9 @@
     </div>
     <div class="calib-sub">
       <button type="button" id="calibEditTxtBtn">📝 문구</button>
+      <button type="button" id="calibEditStepsBtn">👣 실제 걸음 수 기록</button>
+    </div>
+    <div class="calib-sub">
       <button type="button" id="calibExportBtn">📤 복사/저장 (<span id="calibCount">0</span>건)</button>
       <button type="button" id="calibClearBtn">🗑 비우기</button>
     </div>
@@ -770,7 +773,7 @@ const SEGMENTS = {
       {
         "k": "w",
         "img": "n5_17",
-        "go": -80,
+        "go": -81,
         "t": "벽 앞에서 왼쪽 → 유리문으로",
         "warn": "",
         "stepsGoal": 0
@@ -778,7 +781,7 @@ const SEGMENTS = {
       {
         "k": "d",
         "img": "n5_30",
-        "go": 6,
+        "go": 69,
         "t": "유리문 2개 통과 → 오른쪽 계단",
         "warn": "",
         "stepsGoal": 0
@@ -1305,7 +1308,7 @@ const SEGMENTS = {
       {
         "k": "w",
         "img": "b4_34",
-        "go": 0,
+        "go": -90,
         "t": "왼쪽 횡단보도를 건너 '옥외소화전'까지 직진하세요",
         "warn": "차량 통행 도로입니다. 주변 차량을 확인하며 건너세요.",
         "stepsGoal": 10
@@ -1329,7 +1332,7 @@ const SEGMENTS = {
       {
         "k": "w",
         "img": "b4_58",
-        "go": -80,
+        "go": -117,
         "t": "건물 모서리 끝에서 왼쪽으로 돌아주세요.",
         "warn": "차량 진출입 구간입니다. 주변 차량을 확인하며 진입하세요.",
         "stepsGoal": 0
@@ -1346,7 +1349,7 @@ const SEGMENTS = {
       {
         "k": "s",
         "img": "b4_67.7",
-        "go": 0,
+        "go": -60,
         "t": "왼쪽 'A동' 계단으로 올라가 출입문으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
@@ -1931,6 +1934,8 @@ function showStep(autoBaseOffsetDeg = 0){
 
   if (calibMode) {
     $("calibSavedGo").textContent = (st.go > 0 ? "+" : "") + st.go + "°";
+    $("calibSavedSteps").textContent = +st.stepsGoal || 0;
+    if (smooth == null) $("calibLive").textContent = `회전: 대기 · ${stepCount}걸음`;
     calibLastRouteIdx = routeIdx;
     calibLastStepIdx = cur;
     if (Object.keys(calibRecords).length > 0) saveCalibToStorage({ touchTime: false });
@@ -1989,6 +1994,7 @@ function showStep(autoBaseOffsetDeg = 0){
   const PAIRS = []; for (let i = 0; i < 256; i++) { const p = []; for (let j = 0; j < 4; j++) { let g = Math.round(gauss() * PATCH / 5); g = Math.max(-HALF + 2, Math.min(HALF - 2, g)); p.push(g); } PAIRS.push(p); }
   const CIRC = [[0, -3], [1, -3], [2, -2], [3, -1], [3, 0], [3, 1], [2, 2], [1, 3], [0, 3], [-1, 3], [-2, 2], [-3, 1], [-3, 0], [-3, -1], [-2, -2], [-1, -3]];
   const cv = document.createElement('canvas'); const ctx = cv.getContext('2d', { willReadFrequently: true });
+  let lastGrayMean = 0;
   function gray(src, sx, sy, sw, sh, W, H, trackDiag = false) {
     cv.width = W; cv.height = H; ctx.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
     const d = ctx.getImageData(0, 0, W, H).data, n = W * H, g = new Float32Array(n);
@@ -2013,6 +2019,7 @@ function showStep(autoBaseOffsetDeg = 0){
         }
       }
     }
+    lastGrayMean = mean * gain;
     if (trackDiag) window.__lastBrightInfo = { mean: Math.round(mean), gain: +gain.toFixed(2) };
     return g;
   }
@@ -2069,7 +2076,12 @@ function showStep(autoBaseOffsetDeg = 0){
     for (let lv = 0; lv < scales.length; lv++) {
       const W = Math.round(baseW * scales[lv]), H = Math.round(W * sh / sw);
       const g = blur(gray(src, sx, sy, sw, sh, W, H, lv === 0 && !meta), W, H);
-      const pts = fast(g, W, H, 12, Math.round(maxN * scales[lv]), meta);
+      const targetN = Math.round(maxN * scales[lv]);
+      let pts = fast(g, W, H, 12, targetN, meta);
+      if (lastGrayMean >= 15 && pts.length < Math.round(targetN * 0.45)) {
+        const ptsLow = fast(g, W, H, 8, targetN, meta);
+        if (ptsLow.length > pts.length) pts = ptsLow;
+      }
       for (const [x, y] of pts) out.push({ x: x / W, y: y / W, d: brief(g, W, x, y) });
     }
     return out;
@@ -2083,7 +2095,7 @@ function showStep(autoBaseOffsetDeg = 0){
         if (h < b1) { b2 = b1; b1 = h; bi = j; }
         else if (h < b2) b2 = h;
       }
-      if (bi >= 0 && b1 < 52 && b1 < 0.80 * b2) {
+      if (bi >= 0 && b1 < 64 && b1 < 0.88 * b2) {
         const prev = bestByB.get(bi);
         if (!prev || b1 < prev[2]) bestByB.set(bi, [a, B[bi], b1]);
       }
@@ -2112,10 +2124,10 @@ function showStep(autoBaseOffsetDeg = 0){
           if (b.y < minBy) minBy = b.y; if (b.y > maxBy) maxBy = b.y;
         }
       }
-      if (n > best && n >= 4) {
+      if (n > best && n >= 4 && n >= 0.15 * M.length) {
         const spanA = Math.hypot(maxAx - minAx, maxAy - minAy);
         const spanB = Math.hypot(maxBx - minBx, maxBy - minBy);
-        if (spanA >= 0.15 && spanB >= 0.15) {
+        if (spanA >= 0.18 && spanB >= 0.18) {
           best = n;
           bestModel = [s, tx, ty];
         }
@@ -2211,7 +2223,7 @@ function prepareMatch(){
   for(let j=cur+1;j<=Math.min(route.steps.length-1,cur+CONFIG.LOOKAHEAD);j++){
     const s=route.steps[j];
     if(s.img) cands.push(j);
-    if(s.k==="s"||s.k==="e") break;
+    if(s.k==="e") break;
   }
   cands.forEach(j=>loadFeat(route.steps[j].img));
   const nx=route.steps[cur+CONFIG.LOOKAHEAD+1]; if(nx&&nx.img) loadFeat(nx.img);
@@ -2254,7 +2266,10 @@ async function checkMatch(){
       const B=await loadFeat(imgKey);
       if(!B||!B.length){ if(!missingImgKey) missingImgKey = imgKey; continue; }
       loadedAny = true;
-      const th = Math.max(9, Math.round((j===cur+1 ? CONFIG.MATCH_TH : CONFIG.MATCH_TH_SKIP) * getRoiScaleFactor(imgKey)));
+      const isNext = (j===cur+1);
+      const lowTexScale = Math.min(A.length, B.length) < 350 ? 0.85 : 1;
+      const thFloor = isNext ? 10 : 18;
+      const th = Math.max(thFloor, Math.round((isNext ? CONFIG.MATCH_TH : CONFIG.MATCH_TH_SKIP) * getRoiScaleFactor(imgKey) * lowTexScale));
       const res=matchScore(A,B);
       const ratio = res.inl / th;
       if(ratio > bestRatio || (ratio === bestRatio && (res.inl > best || (res.inl === best && res.m > bestM)))){
@@ -2773,10 +2788,12 @@ function applyCalibRecordsToData() {
       const segStep = SEGMENTS[rec.segId].steps[rec.stepIdx];
       if (typeof rec.go === "number") segStep.go = Math.round(rec.go);
       if (typeof rec.t === "string" && rec.t) segStep.t = rec.t;
+      if (typeof rec.stepsGoal === "number" && Number.isFinite(rec.stepsGoal)) segStep.stepsGoal = Math.max(0, Math.round(rec.stepsGoal));
       ROUTES.forEach(r => r.steps.forEach(rs => {
         if (rs._segId === rec.segId && rs._segStepIdx === rec.stepIdx) {
           if (typeof rec.go === "number") rs.go = Math.round(rec.go);
           if (typeof rec.t === "string" && rec.t) rs.t = rec.t;
+          if (typeof rec.stepsGoal === "number" && Number.isFinite(rec.stepsGoal)) rs.stepsGoal = Math.max(0, Math.round(rec.stepsGoal));
         }
       }));
     } else if (rec.img) {
@@ -2784,6 +2801,7 @@ function applyCalibRecordsToData() {
         if (rs.img === rec.img) {
           if (typeof rec.go === "number") rs.go = Math.round(rec.go);
           if (typeof rec.t === "string" && rec.t) rs.t = rec.t;
+          if (typeof rec.stepsGoal === "number" && Number.isFinite(rec.stepsGoal)) rs.stepsGoal = Math.max(0, Math.round(rec.stepsGoal));
         }
       }));
     }
@@ -2831,6 +2849,7 @@ function restoreOrigSegmentData() {
       if (SEGMENTS[segId].steps[sIdx]) {
         SEGMENTS[segId].steps[sIdx].go = origSt.go;
         SEGMENTS[segId].steps[sIdx].t = origSt.t;
+        SEGMENTS[segId].steps[sIdx].stepsGoal = +origSt.stepsGoal || 0;
       }
     });
   });
@@ -2840,6 +2859,7 @@ function restoreOrigSegmentData() {
     if (origSt) {
       rs.go = origSt.go;
       rs.t = origSt.t;
+      rs.stepsGoal = +origSt.stepsGoal || 0;
     }
   }));
 }
@@ -2926,7 +2946,9 @@ $("calibRecordBtn").onclick = () => {
     }));
   }
   const recKey = `${st._segId || route.name}#${st._segStepIdx ?? cur}`;
+  const prevRec = calibRecords[recKey];
   calibRecords[recKey] = {
+    ...(prevRec && typeof prevRec.stepsGoal === "number" ? { stepsGoal: prevRec.stepsGoal } : {}),
     segId: st._segId || "",
     stepIdx: st._segStepIdx ?? cur,
     img: st.img || "",
@@ -2956,7 +2978,9 @@ $("calibEditTxtBtn").onclick = () => {
     }));
   }
   const recKey = `${st._segId || route.name}#${st._segStepIdx ?? cur}`;
+  const prevRec = calibRecords[recKey];
   calibRecords[recKey] = {
+    ...(prevRec && typeof prevRec.stepsGoal === "number" ? { stepsGoal: prevRec.stepsGoal } : {}),
     segId: st._segId || "",
     stepIdx: st._segStepIdx ?? cur,
     img: st.img || "",
@@ -2968,6 +2992,46 @@ $("calibEditTxtBtn").onclick = () => {
   saveCalibToStorage({ touchTime: true });
   $("title").textContent = st.t;
   toast("안내 문구가 수정·자동저장되었습니다", false);
+};
+
+$("calibEditStepsBtn").onclick = () => {
+  if (!route || !route.steps[cur]) return;
+  const st = route.steps[cur];
+  const defVal = stepCount > 0 ? stepCount : (+st.stepsGoal || 0);
+  const nextVal = prompt(
+    `이 구간의 실제 걸음 수를 입력하세요 (0이면 걸음 수 안내 숨김):\n• 현재 폰 감지: ${stepCount}걸음\n• 기존 목표값: ${+st.stepsGoal || 0}걸음`,
+    String(defVal)
+  );
+  if (nextVal === null) return;
+  const trimmed = nextVal.trim();
+  const num = Number(trimmed);
+  if (!trimmed || !Number.isFinite(num) || num < 0) return toast("0 이상의 숫자만 입력해 주세요", false);
+  const parsed = Math.round(num);
+  st.stepsGoal = parsed;
+  if (st._segId && SEGMENTS[st._segId] && SEGMENTS[st._segId].steps[st._segStepIdx]) {
+    SEGMENTS[st._segId].steps[st._segStepIdx].stepsGoal = parsed;
+    ROUTES.forEach(r => r.steps.forEach(rs => {
+      if (rs._segId === st._segId && rs._segStepIdx === st._segStepIdx) rs.stepsGoal = parsed;
+    }));
+  }
+  const recKey = `${st._segId || route.name}#${st._segStepIdx ?? cur}`;
+  const prevRec = calibRecords[recKey];
+  calibRecords[recKey] = {
+    ...(prevRec || {}),
+    segId: st._segId || "",
+    stepIdx: st._segStepIdx ?? cur,
+    img: st.img || "",
+    go: st.go,
+    t: st.t,
+    stepsGoal: parsed,
+    route: route.name,
+    updatedAt: new Date().toISOString()
+  };
+  saveCalibToStorage({ touchTime: true });
+  $("calibSavedSteps").textContent = parsed;
+  updateWalkUI();
+  if (navigator.vibrate) navigator.vibrate([30, 20, 30]);
+  toast(parsed > 0 ? `👣 실제 걸음 수 기록·자동저장 완료: ${parsed}걸음` : "👣 이 구간의 걸음 수 안내를 껐습니다(0)", false);
 };
 
 $("calibExportBtn").onclick = exportCalibRecords;
@@ -3040,7 +3104,7 @@ function render(){
     if(base==null) base=smooth;
     if (calibMode) {
       const turn = Math.round(norm180(smooth - base));
-      $("calibLive").textContent = `회전: ${turn > 0 ? "+" : ""}${turn}°`;
+      $("calibLive").textContent = `회전: ${turn > 0 ? "+" : ""}${turn}° · ${stepCount}걸음`;
     }
     if(st.k!=="a"){
       const delta=norm180(base+st.go-smooth);
@@ -3051,6 +3115,7 @@ function render(){
       $("hint").textContent= ok ? TEXTS.dirOk : (Math.abs(delta)>=150 ? TEXTS.dirBack : (delta>0 ? TEXTS.dirRight : TEXTS.dirLeft));
     }
   }else{
+    if (calibMode) $("calibLive").textContent = `회전: 대기 · ${stepCount}걸음`;
     $("arrow").style.transform=`rotate(${st.go}deg)`;
     $("hint").textContent=TEXTS.dirLoading;
   }
