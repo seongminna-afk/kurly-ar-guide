@@ -32,21 +32,84 @@
   button.ghost{background:rgba(255,255,255,.22);color:#fff}
   button.ghost.on{background:#fff;color:var(--purple)}
 
-  /* 경로 선택 화면 */
-  #start{position:fixed;inset:0;z-index:50;background:#fff;color:#333;overflow:auto;padding:0 0 34px}
-  #head{background:var(--purple);color:#fff;padding:calc(env(safe-area-inset-top) + 26px) 20px 22px;border-radius:0 0 24px 24px}
-  #head small{display:block;font-size:13px;font-weight:600;opacity:.75;letter-spacing:.04em;margin-bottom:4px}
-  #start h1{margin:0 0 8px;font-size:25px;line-height:1.3}
-  #start p{margin:0;opacity:.9;line-height:1.5;font-size:13px}
-  #qrBanner{display:none;margin:14px 18px 0;padding:10px 14px;background:#f2e6f7;border:1.5px solid #caa6dc;border-radius:12px;font-size:13px;color:var(--purple);font-weight:700;line-height:1.45}
-  /* 출발지 모름 → 목적지만 선택 빠른 시작 카드 */
-  #destQuickBox{margin-top:16px;padding:13px 12px 12px;background:#f4ebfa;border:1.5px solid #c9a1df;border-radius:16px}
-  #destQuickBox h3{margin:0 0 4px;font-size:14.5px;color:var(--purple);font-weight:800;display:flex;align-items:center;gap:6px}
-  #destQuickBox p{margin:0 0 10px;font-size:12px;color:#555;line-height:1.4}
+  /* 경로 선택 화면 (버전 A · 탭 전환형) */
+  #start{position:fixed;inset:0;z-index:50;background:#f7f5fa;color:#222;overflow:auto;padding:0 0 calc(env(safe-area-inset-bottom) + 28px)}
+  #head{background:linear-gradient(160deg,#6e0f94,#4d0069);color:#fff;padding:calc(env(safe-area-inset-top) + 16px) 20px 18px;border-radius:0 0 22px 22px;box-shadow:0 4px 16px rgba(95,0,128,.22)}
+  #head small{display:block;font-size:12px;font-weight:600;opacity:.82;letter-spacing:.02em;margin-bottom:2px}
+  #start h1{margin:0;font-size:23px;line-height:1.25;font-weight:900;display:inline-block;user-select:none;-webkit-user-select:none;cursor:pointer}
+  #headRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  #devBadge{display:none;font-size:11px;font-weight:800;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);color:#fff;padding:4px 9px;border-radius:999px;white-space:nowrap}
+
+  #qrBanner{display:none;margin:12px 16px 0;padding:11px 14px;background:#efe2f7;border:1.5px solid #c59add;border-radius:14px;font-size:13px;color:#4a0066;font-weight:700;line-height:1.45}
+  #qrBackBtn{display:none;width:100%;margin-top:10px;padding:11px 14px;border-radius:12px;border:1.5px solid #d5c7e3;background:#fff;color:#555;font-size:13.5px;font-weight:700;text-align:center}
+
+  /* 세그먼트 탭 (셔틀 출근 / 센터 이동) */
+  #modeTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e9e1f0;padding:5px;border-radius:16px;margin-top:14px}
+  .mode-tab{border:0;border-radius:12px;padding:11px 8px;background:transparent;color:#5d466d;font-size:14.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .16s}
+  .mode-tab .tab-cnt{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(95,0,128,.12);color:#5f0080}
+  .mode-tab.on{background:#fff;color:var(--purple);box-shadow:0 3px 10px rgba(95,0,128,.16)}
+  .mode-tab.on .tab-cnt{background:var(--purple);color:#fff}
+
+  /* 출근 탭: 원탭 경로 카드 리스트 */
+  #tabPanelCommute{margin-top:12px}
+  #commuteRouteList{display:flex;flex-direction:column;gap:9px}
+  .cr-card{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:14px 15px;border-radius:16px;border:1.5px solid #e1d4ec;background:#fff;color:#222;box-shadow:0 2px 8px rgba(95,0,128,.06);transition:border-color .14s,background .14s,box-shadow .14s}
+  .cr-card.on{border-color:var(--purple);background:#f7eefd;box-shadow:0 4px 14px rgba(95,0,128,.18)}
+  .cr-main{flex:1;min-width:0}
+  .cr-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+  .cr-pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#f2e6f9;color:var(--purple)}
+  .cr-card.on .cr-pill{background:var(--purple);color:#fff}
+  .cr-warn{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#fff3d1;color:#8a4f00}
+  .cr-title{font-size:16px;font-weight:900;color:#1f1626;line-height:1.28;word-break:keep-all}
+  .cr-card.on .cr-title{color:var(--purple)}
+  .cr-sub{font-size:12px;color:#666;margin-top:3px;line-height:1.35;word-break:keep-all}
+  .cr-chev{flex:none;font-size:20px;font-weight:900;color:#b296c7}
+  .cr-card.on .cr-chev{color:var(--purple)}
+
+  /* 센터 이동 탭: 1. 지금 계신 곳 → 2. 가실 곳 */
+  #tabPanelCenter{margin-top:12px}
+  #fromSecHead{margin:4px 0 9px}
+  #toBox{margin-top:16px}
+  #toList{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  #toList.cols-3{grid-template-columns:repeat(3,1fr)}
+  #toList.single{grid-template-columns:1fr}
+  .to-card{padding:14px 12px;text-align:left;border-radius:15px;border:1.5px solid #dfd1ea;background:#fff;color:#222;box-shadow:0 2px 8px rgba(95,0,128,.06);display:flex;flex-direction:column;gap:3px;transition:all .14s}
+  .to-card b{font-size:17px;color:var(--purple);line-height:1.2}
+  .to-card .to-name{font-size:14.5px;font-weight:800;color:#222;line-height:1.25;word-break:keep-all}
+  .to-card .to-meta{font-size:11.5px;color:#666;margin-top:2px;line-height:1.3}
+  .to-card.on{background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 4px 14px rgba(95,0,128,.28)}
+  .to-card.on b,.to-card.on .to-name,.to-card.on .to-meta{color:#fff}
+
+  /* 출발지를 모를 때 (하단 접이식 카드 — 버튼 중복 제거) */
+  #destQuickBox{margin-top:14px;background:#fff;border:1.5px solid #dfd1ea;border-radius:16px;overflow:hidden;box-shadow:0 2px 6px rgba(95,0,128,.04)}
+  #unknownToggleBtn{width:100%;background:transparent;color:#4f2863;padding:13px 14px;border-radius:0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;text-align:left}
+  #unknownToggleBtn span.ut-label{display:flex;align-items:center;gap:6px;line-height:1.3;word-break:keep-all}
+  #unknownChev{font-size:14px;color:#8e68a8;flex:none}
+  #destQuickBody{display:none;padding:0 12px 13px;border-top:1px solid #f0e8f5;background:#faf6fd}
+  #destQuickBody p{margin:10px 0 9px;font-size:12px;color:#5a4d66;line-height:1.4}
   #destQuickList{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-  .dq-btn{padding:12px 6px;border-radius:12px;border:1.5px solid var(--purple);background:#fff;color:var(--purple);font-size:13.5px;font-weight:800;line-height:1.25;text-align:center;box-shadow:0 2px 6px rgba(95,0,128,.08)}
+  .dq-btn{padding:12px 6px;border-radius:12px;border:1.5px solid var(--purple);background:#fff;color:var(--purple);font-size:13px;font-weight:800;line-height:1.25;text-align:center;box-shadow:0 2px 6px rgba(95,0,128,.08)}
   .dq-btn b{display:block;font-size:16px;margin-bottom:2px}
   .dq-btn.on,.dq-btn:active{background:var(--purple);color:#fff}
+
+  /* QR 직행·출발지·목적지 전용 모드 레이아웃 */
+  #start.qr-direct #modeTabs,#start.qr-direct #tabPanelCommute,#start.qr-direct #tabPanelCenter,#start.qr-direct #destQuickBox{display:none !important}
+  #start.qr-from #modeTabs,#start.qr-from #tabPanelCommute,#start.qr-from #fromSecWrap,#start.qr-from #destQuickBox{display:none !important}
+  #start.qr-from #tabPanelCenter{display:block !important;margin-top:8px}
+  #start.qr-from #toBox{margin-top:4px}
+  #start.qr-dest #modeTabs,#start.qr-dest #tabPanelCommute,#start.qr-dest #tabPanelCenter,#start.qr-dest #goBox{display:none !important}
+  #start.qr-dest #destQuickBox{display:block !important;border-color:var(--purple);box-shadow:0 4px 14px rgba(95,0,128,.12)}
+  #start.qr-dest #destQuickBody{display:block !important}
+  #start.qr-dest #unknownChev{display:none}
+  #start.qr-focused #qrBackBtn{display:block}
+  #start.qr-direct #goBox{margin-top:12px}
+  #start.qr-direct #goImg{max-height:36vh}
+
+  /* 운영자·시뮬레이션 숨김 패널 (?calib=1, ?sim=1, 제목 5번 터치로 열림) */
+  #devPanel{display:none;margin:14px 16px 0;padding:12px 14px;background:#efeaf3;border:1.5px dashed #b9a4c9;border-radius:14px}
+  .dev-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#5f0080;margin-bottom:8px}
+  .dev-close{padding:4px 9px;font-size:11.5px;border-radius:8px;background:#fff;color:#5f0080;border:1px solid #d2bde0}
+  .opt-row{margin:8px 0 0;font-size:13px;color:#444;display:flex;align-items:center;gap:8px;accent-color:var(--purple)}
 
   /* 옵션 1: 중간 지점 자동 감지 1탭 확인 카드 */
   #midConfirmCard{display:none;position:absolute;left:10px;right:10px;bottom:10px;z-index:32;background:rgba(24,16,36,.96);border:2px solid #b580d6;border-radius:18px;padding:12px;box-shadow:0 8px 26px rgba(0,0,0,.68)}
@@ -66,33 +129,34 @@
   #midConfirmGoBtn{flex:1.8;background:var(--green);color:#052812}
   #midConfirmDismissBtn{flex:1;background:rgba(255,255,255,.18);color:#fff}
 
-  #calibSavedBanner{display:none;margin:12px 18px 0;padding:12px 14px;background:#fff8e1;border:1.5px solid #f0c14b;border-radius:14px;font-size:13px;color:#4a3200;line-height:1.45}
+  #calibSavedBanner{display:none;margin:12px 16px 0;padding:12px 14px;background:#fff8e1;border:1.5px solid #f0c14b;border-radius:14px;font-size:13px;color:#4a3200;line-height:1.45}
   #calibSavedBanner b{color:#7a4f00}
   #calibSavedBanner .cb-meta{font-size:11.5px;color:#735616;margin-top:3px}
   .calib-banner-btns{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
   .calib-banner-btns button{flex:1;min-width:82px;padding:8px 8px;font-size:12.5px;border-radius:9px;border:1px solid #d7b250;background:#fff;color:#5f3f00;font-weight:800}
   .calib-banner-btns button.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
   .calib-banner-btns button.danger{background:#fff3f2;color:#c62828;border-color:#ef9a9a}
-  #body{padding:4px 18px 0}
-  #start h2{font-size:15px;color:var(--purple);margin:20px 0 10px;font-weight:800;display:flex;align-items:center;gap:8px}
-  #start h2 span{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;font-size:13px;align-items:center;justify-content:center}
-  .sub-sec{font-size:12.5px;font-weight:800;color:#666;margin:12px 0 7px;display:flex;align-items:center;gap:6px}
+
+  #body{padding:0 16px}
+  #start h2{font-size:14.5px;color:var(--purple);margin:14px 0 8px;font-weight:800;display:flex;align-items:center;gap:7px}
+  #start h2 span{display:inline-flex;width:21px;height:21px;border-radius:50%;background:var(--purple);color:#fff;font-size:12px;align-items:center;justify-content:center;flex:none}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .grid.two{grid-template-columns:repeat(2,1fr)}
-  #toList{grid-template-columns:repeat(3,1fr)}
-  .ctr{padding:15px 6px;text-align:center;font-size:14.5px;line-height:1.25;background:#fff;color:var(--purple);border:1.5px solid #e2cfeb;border-radius:14px;box-shadow:0 2px 6px rgba(95,0,128,.06)}
-  .ctr b{display:block;font-size:21px;margin-bottom:3px}
-  .ctr.commute b{font-size:14px;background:#f3eaf8;display:inline-block;padding:2px 8px;border-radius:999px;margin-bottom:5px}
-  .ctr.on{background:var(--purple);color:#fff;border-color:var(--purple);box-shadow:0 4px 12px rgba(95,0,128,.3)}
-  .ctr.commute.on b{background:rgba(255,255,255,.22);color:#fff}
-  #goBox{margin-top:20px;background:#f7f0fa;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
-  #goImg{width:100%;max-height:30vh;object-fit:cover;border-radius:12px}
-  #goNoImg{display:none;padding:18px 12px;text-align:center;background:#ede1f3;color:var(--purple);border-radius:12px;font-size:13px;font-weight:700}
-  #goSub{font-size:14px;line-height:1.55;color:#444}
-  #goSub b{color:var(--purple)}
-  #goWarnNotice{display:none;background:#fff8e1;color:#7a4f00;border:1px solid #ffe082;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700}
-  #goBtn{font-size:19px;padding:16px;background:var(--purple);color:#fff}
-  .opt-row{margin:14px 18px 0;font-size:13px;color:#666;display:flex;align-items:center;gap:8px;accent-color:var(--purple)}
+  .ctr{padding:14px 6px;text-align:center;font-size:13.5px;font-weight:800;line-height:1.25;background:#fff;color:var(--purple);border:1.5px solid #e2cfeb;border-radius:14px;box-shadow:0 2px 6px rgba(95,0,128,.05)}
+  .ctr b{display:block;font-size:19px;margin-bottom:2px}
+  .ctr.on{background:var(--purple);color:#fff;border-color:var(--purple);box-shadow:0 4px 12px rgba(95,0,128,.28)}
+  .empty-notice{padding:16px 12px;background:#f7f0fa;border:1px dashed #c9a1df;border-radius:14px;font-size:13px;color:#5f0080;text-align:center;line-height:1.5}
+
+  #goBox{margin-top:14px;background:#fff;border:1.5px solid #d5bce6;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:9px;box-shadow:0 6px 20px rgba(95,0,128,.11)}
+  #goImgWrap{position:relative;border-radius:12px;overflow:hidden;background:#ede1f3}
+  #goImg{width:100%;max-height:24vh;object-fit:cover;display:block}
+  #goImgTag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+  #goNoImg{display:none;padding:16px 12px;text-align:center;background:#ede1f3;color:var(--purple);border-radius:12px;font-size:13px;font-weight:700}
+  #goSub{font-size:13.5px;line-height:1.45;color:#444;word-break:keep-all}
+  #goSub b{color:var(--purple);font-size:15px}
+  #goWarnNotice{display:none;background:#fff8e1;color:#7a4f00;border:1px solid #ffe082;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;line-height:1.35}
+  #goPermNote{margin:0;font-size:11.5px;color:#6b5f75;text-align:center;line-height:1.4;word-break:keep-all}
+  #goBtn{font-size:18px;padding:15px;background:var(--purple);color:#fff;box-shadow:0 4px 12px rgba(95,0,128,.28)}
+  #goBtn:active{transform:scale(.99)}
 
   /* HUD */
   #hud{position:fixed;inset:0;display:none;z-index:10;flex-direction:column}
@@ -237,9 +301,13 @@
 
 <div id="start">
   <div id="head">
-    <small id="uiSubTitle"></small>
-    <h1 id="uiMainTitle"></h1>
-    <p id="uiStartDesc"></p>
+    <div id="headRow">
+      <div>
+        <small id="uiSubTitle"></small>
+        <h1 id="uiMainTitle"></h1>
+      </div>
+      <span id="devBadge">운영자 모드</span>
+    </div>
   </div>
   <div id="qrBanner"></div>
   <div id="calibSavedBanner">
@@ -252,31 +320,64 @@
     </div>
   </div>
   <div id="body">
-    <div id="destQuickBox">
-      <h3>📍 <span id="uiDestQuickTitle">출발지를 모를 때 (중간 지점 바로 시작)</span></h3>
-      <p id="uiDestQuickSub">가실 곳만 선택하고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.</p>
-      <div id="destQuickList"></div>
+    <div id="modeTabs" role="tablist">
+      <button type="button" class="mode-tab on" id="tabBtnCommute" role="tab" aria-selected="true">
+        <span>🚌 셔틀 출근</span><span class="tab-cnt" id="commuteCnt">0</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabBtnCenter" role="tab" aria-selected="false">
+        <span>🏢 센터 이동</span><span class="tab-cnt" id="centerCnt">0</span>
+      </button>
     </div>
 
-    <h2><span>1</span><b id="uiStep1"></b></h2>
-    <div class="grid" id="fromList"></div>
-    <div class="sub-sec" id="commuteSecLabel">🚌 <span id="uiStep1Commute"></span></div>
-    <div class="grid two" id="commuteFromList"></div>
-
-    <div id="toBox" style="display:none">
-      <h2><span>2</span><b id="uiStep2"></b></h2>
-      <div class="grid" id="toList"></div>
+    <div id="tabPanelCommute">
+      <div id="commuteRouteList"></div>
     </div>
+
+    <div id="tabPanelCenter" style="display:none">
+      <div id="fromSecWrap">
+        <h2 id="fromSecHead"><span>1</span><b id="uiStep1"></b></h2>
+        <div class="grid" id="fromList"></div>
+      </div>
+      <div id="toBox" style="display:none">
+        <h2><span>2</span><b id="uiStep2"></b></h2>
+        <div id="toList"></div>
+      </div>
+    </div>
+
     <div id="goBox" style="display:none">
-      <img id="goImg" alt="출발 장면">
+      <div id="goImgWrap">
+        <img id="goImg" alt="출발 장면">
+        <span id="goImgTag">출발 위치 사진</span>
+      </div>
       <div id="goNoImg">출발 위치에서 화살표와 안내문을 따라 이동을 시작합니다</div>
       <div id="goWarnNotice">⚠ 이 경로에는 차량·지게차가 다니는 주의 구간이 포함되어 있습니다.</div>
       <div id="goSub"></div>
-      <button id="goBtn"></button>
+      <p id="goPermNote">📷 <span id="uiStartDesc"></span></p>
+      <button id="goBtn" type="button"></button>
     </div>
+
+    <div id="destQuickBox">
+      <button type="button" id="unknownToggleBtn" aria-expanded="false">
+        <span class="ut-label">📍 <span id="uiDestQuickTitle">어디서 출발하는지 모르겠어요</span></span>
+        <span id="unknownChev">▾</span>
+      </button>
+      <div id="destQuickBody">
+        <p id="uiDestQuickSub">가실 곳만 선택하고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.</p>
+        <div id="destQuickList"></div>
+      </div>
+    </div>
+
+    <button type="button" id="qrBackBtn">← 다른 경로 선택하기</button>
   </div>
-  <label class="opt-row"><input type="checkbox" id="nocam"> <span id="uiSimLabel"></span></label>
-  <label class="opt-row"><input type="checkbox" id="calibChk"> <span id="uiCalibLabel"></span></label>
+
+  <div id="devPanel">
+    <div class="dev-head">
+      <span>🛠 운영자 · 테스트 옵션</span>
+      <button type="button" class="dev-close" id="devCloseBtn">숨기기</button>
+    </div>
+    <label class="opt-row"><input type="checkbox" id="nocam"> <span id="uiSimLabel"></span></label>
+    <label class="opt-row"><input type="checkbox" id="calibChk"> <span id="uiCalibLabel"></span></label>
+  </div>
 </div>
 
 <div id="big" style="display:none"><div id="bigBox"><img id="bigImg" alt=""><svg id="bigArrow" viewBox="0 0 100 178"></svg></div><div>화면을 누르면 닫힙니다</div></div>
@@ -1621,15 +1722,15 @@ function postAppEvent(payload) {
 $("uiSubTitle").textContent=TEXTS.subTitle;
 $("uiMainTitle").textContent=TEXTS.mainTitle;
 $("uiStartDesc").textContent=TEXTS.startDesc;
+$("goPermNote").style.display=TEXTS.startDesc?"block":"none";
 $("uiStep1").textContent=TEXTS.step1;
-$("uiStep1Commute").textContent=TEXTS.step1Commute || "출근 · 외부에서 출발";
 $("uiStep2").textContent=TEXTS.step2;
 $("goBtn").textContent=TEXTS.goBtn;
 $("uiSimLabel").textContent=TEXTS.simLabel;
 $("uiCalibLabel").textContent=TEXTS.calibLabel || "🛠 운영자용: 현장 걸으며 각도 측정 모드";
 $("reanchor").textContent=TEXTS.reanchorBtn;
 $("lostBtn").textContent=TEXTS.lostBtn || "🧭 길 잃음";
-$("uiDestQuickTitle").textContent=TEXTS.destQuickTitle || "출발지를 모를 때 (중간 지점 바로 시작)";
+$("uiDestQuickTitle").textContent="어디서 출발하는지 모르겠어요";
 $("uiDestQuickSub").textContent=TEXTS.destQuickSub || "가실 곳만 선택하고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.";
 $("safeBadge").textContent=TEXTS.safeScreenTitle || "차량 · 지게차 주의 구간";
 $("safeMain").textContent=TEXTS.safeScreenMain || "주변 차량을 확인하며 흰 선 안으로 이동하세요";
@@ -1656,17 +1757,124 @@ function syncToggleBtns(){
   $("ghostBtn").classList.toggle("on", ghostOn);
   $("calibToggleBtn").classList.toggle("on", calibMode);
   $("calibPanel").style.display = calibMode ? "block" : "none";
+  if ($("devBadge")) $("devBadge").style.display = (calibMode || simMode) ? "inline-block" : "none";
 }
 syncToggleBtns();
 
-// 경로 선택 UI (센터 간 이동 + 출근 출발지 분리 렌더링)
-let pickFrom=null, pickRoute=null;
+// 운영자 메뉴 표시/숨김 (제목 5번 연속 터치 또는 ?calib=1 / ?sim=1 진입 시)
+let devTapCount = 0, devTapTimer = null;
+function setDevPanelVisible(show) {
+  const panel = $("devPanel");
+  if (!panel) return;
+  panel.style.display = show ? "block" : "none";
+  if (show) {
+    if ($("devBadge")) $("devBadge").style.display = "inline-block";
+    setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+  } else if ($("devBadge")) {
+    $("devBadge").style.display = (calibMode || $("nocam").checked || $("calibChk").checked) ? "inline-block" : "none";
+  }
+}
+$("uiMainTitle").addEventListener("click", () => {
+  devTapCount++;
+  clearTimeout(devTapTimer);
+  if (devTapCount >= 5) {
+    devTapCount = 0;
+    const isOpen = $("devPanel").style.display === "block";
+    setDevPanelVisible(!isOpen);
+    if (navigator.vibrate) navigator.vibrate([25, 20, 25]);
+    return;
+  }
+  devTapTimer = setTimeout(() => { devTapCount = 0; }, 2000);
+});
+$("devCloseBtn").onclick = () => setDevPanelVisible(false);
+
+// 경로 선택 UI (버전 A: 셔틀 출근 / 센터 이동 탭 전환형)
+let pickFrom=null, pickRoute=null, activeStartTab="commute", qrFocusMode=null;
+
+function getCommuteShortFrom(fromKey) {
+  const info = CENTERS[fromKey];
+  if (!info) return fromKey;
+  const m = (info[0] || "").match(/\(([^)]+)\)/);
+  return m ? m[1] : info[0];
+}
+function getCommuteRouteTitle(r) {
+  const toInfo = CENTERS[r.to];
+  const fromShort = getCommuteShortFrom(r.from);
+  if (!toInfo) return r.name;
+  return `${fromShort} 하차 → ${toInfo[1]} ${toInfo[0]}`;
+}
+function getCleanSub(sub) {
+  return (sub || "").replace(/^출근\s*[·•-]\s*/, "");
+}
+
+function setQrFocusMode(mode) {
+  qrFocusMode = mode || null;
+  const stEl = $("start");
+  stEl.classList.remove("qr-focused", "qr-direct", "qr-from", "qr-dest");
+  if (!mode) return;
+  stEl.classList.add("qr-focused", `qr-${mode}`);
+  $("qrBackBtn").textContent = mode === "from"
+    ? "← 출발지 변경하기"
+    : (mode === "dest" ? "← 전체 경로 직접 선택하기" : "← 다른 경로 선택하기");
+}
+
+function switchStartTab(tab, opts = {}) {
+  activeStartTab = tab;
+  const isCom = tab === "commute";
+  $("tabBtnCommute").classList.toggle("on", isCom);
+  $("tabBtnCommute").setAttribute("aria-selected", isCom ? "true" : "false");
+  $("tabBtnCenter").classList.toggle("on", !isCom);
+  $("tabBtnCenter").setAttribute("aria-selected", !isCom ? "true" : "false");
+  $("tabPanelCommute").style.display = isCom ? "block" : "none";
+  $("tabPanelCenter").style.display = isCom ? "none" : "block";
+  if (!opts.keepSelection) {
+    pickRoute = null;
+    pickFrom = null;
+    pendingStartStep = 0;
+    pendingExplicitStep = false;
+    [...$("commuteRouteList").children].forEach(el => el.classList.remove("on"));
+    [...$("fromList").children].forEach(el => el.classList.remove("on"));
+    $("toBox").style.display = "none";
+    $("toList").innerHTML = "";
+    $("goBox").style.display = "none";
+  }
+}
+
+$("tabBtnCommute").onclick = () => switchStartTab("commute");
+$("tabBtnCenter").onclick = () => switchStartTab("center");
+$("qrBackBtn").onclick = () => {
+  setQrFocusMode(null);
+  $("qrBanner").style.display = "none";
+  if (hasCommuteRoutes && (!pickFrom || (CENTERS[pickFrom] && CENTERS[pickFrom][2] === "commute"))) {
+    switchStartTab("commute");
+  } else if (hasCenterRoutes) {
+    switchStartTab("center");
+  }
+  toggleUnknownBox(false);
+  $("start").scrollTo({ top: 0, behavior: "smooth" });
+};
+
+function toggleUnknownBox(open) {
+  const body = $("destQuickBody");
+  const isOpen = open !== undefined ? open : (body.style.display !== "block");
+  body.style.display = isOpen ? "block" : "none";
+  $("unknownToggleBtn").setAttribute("aria-expanded", isOpen ? "true" : "false");
+  $("unknownChev").textContent = isOpen ? "▴" : "▾";
+  if (isOpen && !qrFocusMode) {
+    setTimeout(() => $("destQuickBox").scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+  }
+}
+$("unknownToggleBtn").onclick = () => {
+  if (qrFocusMode === "dest") return;
+  toggleUnknownBox();
+};
+
 function ctrBtn(key,list,onclick){
   const info = CENTERS[key];
   if (!info) return null;
-  const isCommute = info[2] === "commute";
   const b=document.createElement("button");
-  b.className="ctr" + (isCommute ? " commute" : "");
+  b.type="button";
+  b.className="ctr";
   b.dataset.k=key;
   b.innerHTML=`<b>${info[1]}</b>${info[0]}`;
   b.onclick=onclick;
@@ -1674,59 +1882,154 @@ function ctrBtn(key,list,onclick){
   return b;
 }
 const markAllFrom = key => {
-  [...$("fromList").children, ...$("commuteFromList").children].forEach(b => b.classList.toggle("on", b.dataset.k === key));
+  [...$("fromList").children].forEach(b => b.classList.toggle("on", b.dataset.k === key));
 };
-const mark=(list,key)=>[...$(list).children].forEach(b=>b.classList.toggle("on",b.dataset.k===key));
+const markCommuteRoute = routeIndex => {
+  [...$("commuteRouteList").children].forEach(b => b.classList.toggle("on", +b.dataset.ri === routeIndex));
+};
+const markTo = key => {
+  [...$("toList").children].forEach(b => b.classList.toggle("on", b.dataset.k === key));
+};
 
 function selectFromCenter(k) {
   if (!CENTERS[k]) return;
-  pickFrom=k; pickRoute=null; markAllFrom(k);
+  pickFrom=k; pickRoute=null;
+  const isCommute = CENTERS[k][2] === "commute";
+  if (isCommute) {
+    switchStartTab("commute", { keepSelection: true });
+    markCommuteRoute(-1);
+    $("toList").innerHTML="";
+    $("goBox").style.display="none";
+    const visTargets = ROUTES.map((r,i)=>({r,i})).filter(x=>x.r.from===k && !x.r.hidden);
+    if (qrFocusMode === "from" && visTargets.length) {
+      $("tabPanelCenter").style.display = "block";
+      $("toBox").style.display = "block";
+      renderToButtons(visTargets);
+    }
+    return;
+  }
+  switchStartTab("center", { keepSelection: true });
+  markAllFrom(k);
   $("toList").innerHTML=""; $("goBox").style.display="none"; $("toBox").style.display="block";
-  ROUTES.forEach((r,i)=>{ if(r.from===k && !r.hidden) ctrBtn(r.to,"toList",()=>selectTargetRoute(i)); });
+  const visTargets = ROUTES.map((r,i)=>({r,i})).filter(x=>x.r.from===k && !x.r.hidden);
+  renderToButtons(visTargets);
 }
+
+function renderToButtons(visTargets) {
+  const listEl = $("toList");
+  listEl.innerHTML = "";
+  listEl.classList.toggle("single", visTargets.length === 1);
+  listEl.classList.toggle("cols-3", visTargets.length >= 3);
+  visTargets.forEach(({ r, i }) => {
+    const info = CENTERS[r.to];
+    if (!info) return;
+    const hasWarn = r.steps.some(s => s.warn);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "to-card";
+    b.dataset.k = r.to;
+    b.innerHTML = `<b>${info[1]}</b><span class="to-name">${info[0]} 접수처</span><span class="to-meta">${r.steps.length}단계${hasWarn ? " · ⚠ 주의" : ""}</span>`;
+    b.onclick = () => selectTargetRoute(i);
+    listEl.appendChild(b);
+  });
+}
+
 function selectTargetRoute(i) {
   const r = ROUTES[i];
   if (!r) return;
   pendingStartStep=0;
   pendingExplicitStep=false;
-  pickRoute=i; mark("toList",r.to);
+  pickRoute=i;
+  const isCommute = CENTERS[r.from] && CENTERS[r.from][2] === "commute";
+  if (isCommute) {
+    switchStartTab("commute", { keepSelection: true });
+    markCommuteRoute(i);
+    if (qrFocusMode === "from") markTo(r.to);
+  } else {
+    switchStartTab("center", { keepSelection: true });
+    markAllFrom(r.from);
+    if (!$("toList").children.length) {
+      $("toBox").style.display = "block";
+      renderToButtons(ROUTES.map((rt,idx)=>({r:rt,i:idx})).filter(x=>x.r.from===r.from && !x.r.hidden));
+    }
+    markTo(r.to);
+  }
   const firstImg = r.steps[0] && r.steps[0].img;
   if (firstImg) {
-    $("goImg").style.display = "block";
+    $("goImgWrap").style.display = "block";
     $("goNoImg").style.display = "none";
     setImgWithFallback($("goImg"), firstImg, () => {
-      $("goImg").style.display = "none";
+      $("goImgWrap").style.display = "none";
       $("goNoImg").style.display = "block";
     });
   } else {
-    $("goImg").style.display = "none";
+    $("goImgWrap").style.display = "none";
     $("goNoImg").style.display = "block";
   }
   const hasWarn = r.steps.some(s => s.warn);
   $("goWarnNotice").style.display = hasWarn ? "block" : "none";
-  $("goSub").innerHTML=`<b>${r.name} · ${r.sub}</b><br>${firstImg ? "위 사진과 같은 장면을 바라보고 선 다음 시작하세요." : "출발 위치에서 안내 방향을 확인하며 시작하세요."}`;
-  $("goBox").style.display="flex"; $("goBox").scrollIntoView({behavior:"smooth",block:"nearest"});
+  $("goSub").innerHTML=`<b>${r.name}</b> · 총 ${r.steps.length}단계<br>${getCleanSub(r.sub)}${firstImg ? "<br>위 사진과 같은 장면을 바라본 뒤 시작하세요." : ""}`;
+  $("goBox").style.display="flex";
+  if (qrFocusMode !== "direct") {
+    setTimeout(() => $("goBox").scrollIntoView({behavior:"smooth",block:"nearest"}), 40);
+  }
 }
 
-let hasCenterRoutes = false, hasCommuteRoutes = false;
+// 탭 데이터 구성 (출근 경로 원탭 카드 + 센터 간 출발지 버튼)
+const commuteRoutesList = ROUTES.map((r, i) => ({ r, i }))
+  .filter(({ r }) => !r.hidden && CENTERS[r.from] && CENTERS[r.from][2] === "commute");
+const centerRoutesList = ROUTES.map((r, i) => ({ r, i }))
+  .filter(({ r }) => !r.hidden && (!CENTERS[r.from] || CENTERS[r.from][2] !== "commute"));
+const hasCommuteRoutes = commuteRoutesList.length > 0;
+const hasCenterRoutes = centerRoutesList.length > 0;
+
+$("commuteCnt").textContent = commuteRoutesList.length;
+$("centerCnt").textContent = centerRoutesList.length;
+
+commuteRoutesList.forEach(({ r, i }) => {
+  const fromShort = getCommuteShortFrom(r.from);
+  const hasWarn = r.steps.some(s => s.warn);
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "cr-card";
+  card.dataset.ri = i;
+  card.innerHTML = `
+    <div class="cr-main">
+      <div class="cr-badges">
+        <span class="cr-pill">셔틀 ${fromShort}</span>
+        ${hasWarn ? `<span class="cr-warn">⚠ 차량 주의</span>` : ""}
+      </div>
+      <div class="cr-title">${getCommuteRouteTitle(r)}</div>
+      <div class="cr-sub">${getCleanSub(r.sub)} · ${r.steps.length}단계</div>
+    </div>
+    <span class="cr-chev">›</span>
+  `;
+  card.onclick = () => selectTargetRoute(i);
+  $("commuteRouteList").appendChild(card);
+});
+
 Object.keys(CENTERS).forEach(k => {
+  if (CENTERS[k][2] === "commute") return;
   const hasVisibleFrom = ROUTES.some(r => r.from === k && !r.hidden);
   if (!hasVisibleFrom) return;
-  const isCommute = CENTERS[k][2] === "commute";
-  if (isCommute) hasCommuteRoutes = true; else hasCenterRoutes = true;
-  ctrBtn(k, isCommute ? "commuteFromList" : "fromList", () => selectFromCenter(k));
+  ctrBtn(k, "fromList", () => selectFromCenter(k));
 });
-if (!hasCommuteRoutes) {
-  $("commuteSecLabel").style.display = "none";
-  $("commuteFromList").style.display = "none";
-}
+
 if (!hasCenterRoutes && !hasCommuteRoutes) {
-  $("fromList").style.display = "block";
-  $("fromList").innerHTML = `<div style="padding:14px 12px;background:#f7f0fa;border:1px dashed #c9a1df;border-radius:12px;font-size:13px;color:#5f0080;text-align:center;line-height:1.45">현재 공개된 이동 노선이 없습니다.<br>동선 편집기에서 노선 숨김을 해제해 주세요.</div>`;
+  $("modeTabs").style.display = "none";
+  $("tabPanelCommute").style.display = "block";
+  $("commuteRouteList").innerHTML = `<div class="empty-notice">현재 공개된 이동 노선이 없습니다.<br>동선 편집기에서 노선 숨김을 해제해 주세요.</div>`;
+} else if (!hasCommuteRoutes) {
+  $("modeTabs").style.display = "none";
+  switchStartTab("center", { keepSelection: true });
 } else if (!hasCenterRoutes) {
-  $("fromList").style.display = "none";
+  $("modeTabs").style.display = "none";
+  switchStartTab("commute", { keepSelection: true });
+} else {
+  switchStartTab("commute", { keepSelection: true });
 }
-// 출발지 모름 → 목적지만 선택 버튼 렌더링 (Option 2)
+
+// 출발지 모름 → 목적지만 선택 버튼 렌더링 (하단 접이식 카드)
 let hasDestQuick = false;
 Object.keys(CENTERS).forEach(k => {
   if (CENTERS[k][2] === "commute") return;
@@ -3043,11 +3346,12 @@ $("calibResumeBtn").onclick = () => {
   $("calibChk").checked = true;
   calibMode = true;
   $("calibToggleBtn").style.display = "inline-block";
-  selectFromCenter(ROUTES[calibLastRouteIdx].from);
+  setQrFocusMode(null);
   selectTargetRoute(calibLastRouteIdx);
   pendingStartStep = Math.max(0, Math.min(ROUTES[calibLastRouteIdx].steps.length - 1, calibLastStepIdx));
   const r = ROUTES[calibLastRouteIdx];
   $("goSub").innerHTML = `<b>${r.name} · ${pendingStartStep + 1}/${r.steps.length}단계에서 이어서 측정</b><br>아래 <b>'안내 시작 ▶'</b> 버튼을 누르면 직전 위치로 바로 열립니다.`;
+  setDevPanelVisible(true);
   $("goBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
 };
 
@@ -3188,12 +3492,16 @@ loadCalibFromStorage();
 
 (function initFromQuery(){
   const q = new URLSearchParams(location.search);
-  if (q.get("sim") === "1") $("nocam").checked = true;
-  if (q.get("calib") === "1") {
+  const wantSim = q.get("sim") === "1";
+  const wantCalib = q.get("calib") === "1";
+  if (wantSim) $("nocam").checked = true;
+  if (wantCalib) {
     $("calibChk").checked = true;
     calibMode = true;
     $("calibToggleBtn").style.display = "inline-block";
   }
+  if (wantSim || wantCalib) setDevPanelVisible(true);
+
   const rParam = q.get("route");
   const from = q.get("from"), to = q.get("to");
   const step = parseInt(q.get("step") || "0", 10) || 0;
@@ -3206,44 +3514,46 @@ loadCalibFromStorage();
     $("qrBanner").style.display = "block";
     $("qrBanner").innerHTML = `🙈 현재 숨겨졌거나 준비 중인 노선입니다: <b>${ROUTES[idx].name}</b><br>아래 목록에서 현재 이용 가능한 노선을 선택해 주세요.`;
   } else if (idx >= 0) {
+    // 직행 QR: 출발 사진 + 큰 '안내 시작 ▶' 버튼만 집중 표시
     const safeStep = Math.max(0, Math.min(ROUTES[idx].steps.length - 1, step));
-    selectFromCenter(ROUTES[idx].from);
+    setQrFocusMode("direct");
     selectTargetRoute(idx);
     if (safeStep > 0) {
       pendingStartStep = safeStep;
       pendingExplicitStep = true;
-      $("goSub").innerHTML = `<b>${ROUTES[idx].name} · ${safeStep + 1}/${ROUTES[idx].steps.length}단계에서 시작</b><br>중간 거점 QR이 인식되었습니다. 아래 <b>'안내 시작 ▶'</b>을 눌러 출발하세요.`;
+      $("goSub").innerHTML = `<b>${ROUTES[idx].name}</b> · ${safeStep + 1}/${ROUTES[idx].steps.length}단계에서 시작<br>중간 거점 QR이 인식되었습니다. 바로 출발하세요.`;
     }
     const cInfo = CENTERS[ROUTES[idx].from];
     if (cInfo) {
       $("qrBanner").style.display = "block";
-      const stepNote = safeStep > 0 ? ` (${safeStep + 1}단계부터 시작)` : "";
-      $("qrBanner").innerHTML = `📍 현장 QR 경로가 선택되었습니다: <b>${ROUTES[idx].name}${stepNote}</b><br>아래 <b>'안내 시작 ▶'</b> 버튼을 눌러 바로 출발하세요.`;
+      const stepNote = safeStep > 0 ? ` (${safeStep + 1}단계부터)` : "";
+      $("qrBanner").innerHTML = `📍 현장 QR 경로: <b>${ROUTES[idx].name}${stepNote}</b>`;
     }
-    if (q.get("sim") === "1") enter(idx, safeStep, { explicitStep: safeStep > 0 });
+    if (wantSim) enter(idx, safeStep, { explicitStep: safeStep > 0 });
   } else if (from && CENTERS[from]) {
-    // 출발지만 지정된 현장 QR (?from=S, ?from=G, ?from=B 등)
+    // 출발지 고정 QR: 출발지 선택 영역은 숨기고 목적지 버튼만 크게 표시
     const cInfo = CENTERS[from];
     const hasFromVis = ROUTES.some(r => r.from === from && !r.hidden);
     $("qrBanner").style.display = "block";
     if (!hasFromVis) {
       $("qrBanner").innerHTML = `🙈 <b>${cInfo[1]} ${cInfo[0]}</b>에서 출발하는 공개 노선이 현재 없습니다.<br>아래에서 다른 출발지를 선택해 주세요.`;
     } else {
+      setQrFocusMode("from");
       selectFromCenter(from);
-      $("qrBanner").innerHTML = `📍 현재 출발지 자동 선택됨: <b>${cInfo[1]} ${cInfo[0]}</b><br>아래 <b>'2. 가실 곳'</b>만 누르면 바로 안내를 시작할 수 있습니다.`;
-      setTimeout(() => $("toBox").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+      $("qrBanner").innerHTML = `📍 현재 위치: <b>${cInfo[1]} ${cInfo[0]}</b><br>가실 곳만 누르면 바로 안내를 시작합니다.`;
     }
   } else if (to && CENTERS[to] && CENTERS[to][2] !== "commute") {
-    // 목적지만 지정된 현장 QR (?to=S, ?to=C, ?to=F — 출발지 모를 때 위치 자동 찾기)
+    // 목적지 전용 QR: 카메라 위치 자동 찾기 카드만 바로 펼쳐 강조
     const cInfo = CENTERS[to];
     const hasToVis = ROUTES.some(r => r.to === to && !r.hidden);
     $("qrBanner").style.display = "block";
     if (!hasToVis) {
       $("qrBanner").innerHTML = `🙈 <b>${cInfo[1]} ${cInfo[0]}</b>(으)로 가는 공개 노선이 현재 없습니다.<br>아래에서 다른 목적지를 선택해 주세요.`;
     } else {
+      setQrFocusMode("dest");
+      toggleUnknownBox(true);
       [...$("destQuickList").children].forEach(b => b.classList.toggle("on", b.dataset.k === to));
-      $("qrBanner").innerHTML = `📍 목적지 QR 선택됨: <b>${cInfo[1]} ${cInfo[0]}</b><br>아래 강조된 <b>'${cInfo[1]} ${cInfo[0]} 가기'</b> 버튼을 누르고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.`;
-      setTimeout(() => $("destQuickBox").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+      $("qrBanner").innerHTML = `📍 목적지: <b>${cInfo[1]} ${cInfo[0]}</b><br>강조된 버튼을 누르고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.`;
     }
   }
 })();
