@@ -644,7 +644,7 @@ const SEGMENTS = {
         "k": "d",
         "img": "b2_42",
         "go": 0,
-        "t": "오른쪽 유리문('냉·난방중')으로 들어가세요",
+        "t": "오른쪽 유리문으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -652,7 +652,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b2_54.7",
         "go": -70,
-        "t": "1층 로비에서 왼쪽 '1' 엘리베이터 홀로 이동하세요",
+        "t": "1층 로비에서 왼쪽 엘리베이터 홀로 이동하세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -660,7 +660,7 @@ const SEGMENTS = {
         "k": "e",
         "img": "b2_58",
         "go": 0,
-        "t": "앞쪽 '1' 엘리베이터를 타고 3층으로 올라가세요",
+        "t": "엘리베이터를 타고 3층으로 올라가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -668,7 +668,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "e3_1.0",
         "go": -90,
-        "t": "3층 내려서 안내데스크 쪽 왼쪽으로 돌아가세요",
+        "t": "3층 내려서 안내데스크의 왼쪽으로 이동하세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -676,7 +676,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b2_98.4",
         "go": -35,
-        "t": "비상구 문 왼쪽 복도 입구로 이동하세요",
+        "t": "3층 내려서 안내데스크 왼쪽 복도로 이동하세요",
         "warn": "",
         "stepsGoal": 15
       },
@@ -692,7 +692,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b2_106.3",
         "go": -45,
-        "t": "표지판 아래 왼쪽 열린 문('상온 접수처')으로 들어가세요",
+        "t": "왼쪽 열린 문('상온 접수처')으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -700,7 +700,7 @@ const SEGMENTS = {
         "k": "d",
         "img": "b2_109",
         "go": -10,
-        "t": "'상온 접수처' 문으로 들어가세요",
+        "t": "왼쪽 열린 문('상온 접수처')으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       }
@@ -1329,6 +1329,12 @@ const ROUTE_DEFS = [
     "segs": [
       "COMMUTE_SHUTTLE2_TO_SANGON",
       "ARR_SANGON_ZONE2"
+    ],
+    "hiddenSteps": [
+      "COMMUTE_SHUTTLE2_TO_SANGON#1",
+      "COMMUTE_SHUTTLE2_TO_SANGON#8",
+      "COMMUTE_SHUTTLE2_TO_SANGON#9",
+      "COMMUTE_SHUTTLE2_TO_SANGON#6"
     ]
   }
 ];
