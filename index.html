@@ -2075,18 +2075,51 @@ function showStep(autoBaseOffsetDeg = 0){
     return out;
   };
   window.matchScore = function (A, B) {
-    const M = [];
-    for (const a of A) { let b1 = 999, b2 = 999, bi = -1; for (let j = 0; j < B.length; j++) { const h = ham(a.d, B[j].d); if (h < b1) { b2 = b1; b1 = h; bi = j; } else if (h < b2) b2 = h; }
-      if (b1 < 64 && b1 < 0.88 * b2) M.push([a, B[bi]]); }
+    const bestByB = new Map();
+    for (const a of A) {
+      let b1 = 999, b2 = 999, bi = -1;
+      for (let j = 0; j < B.length; j++) {
+        const h = ham(a.d, B[j].d);
+        if (h < b1) { b2 = b1; b1 = h; bi = j; }
+        else if (h < b2) b2 = h;
+      }
+      if (bi >= 0 && b1 < 52 && b1 < 0.80 * b2) {
+        const prev = bestByB.get(bi);
+        if (!prev || b1 < prev[2]) bestByB.set(bi, [a, B[bi], b1]);
+      }
+    }
+    const M = Array.from(bestByB.values());
     if (M.length < 4) return { inl: 0, m: M.length, model: null };
     let best = 0, bestModel = null;
     for (let it = 0; it < 200; it++) {
-      const p = M[(Math.random() * M.length) | 0], q = M[(Math.random() * M.length) | 0]; if (p === q) continue;
+      const p = M[(Math.random() * M.length) | 0], q = M[(Math.random() * M.length) | 0];
+      if (p === q) continue;
       const da = Math.hypot(p[0].x - q[0].x, p[0].y - q[0].y), db = Math.hypot(p[1].x - q[1].x, p[1].y - q[1].y);
-      if (da < 0.05) continue; const s = db / da; if (s < 0.4 || s > 2.5) continue;
-      const tx = p[1].x - s * p[0].x, ty = p[1].y - s * p[0].y; let n = 0;
-      for (const [a, b] of M) { const ex = s * a.x + tx - b.x, ey = s * a.y + ty - b.y; if (ex * ex + ey * ey < 0.035 * 0.035) n++; }
-      if (n > best) { best = n; bestModel = [s, tx, ty]; }
+      if (da < 0.05) continue;
+      const s = db / da;
+      if (s < 0.4 || s > 2.5) continue;
+      const tx = p[1].x - s * p[0].x, ty = p[1].y - s * p[0].y;
+      let n = 0;
+      let minAx = 1e9, maxAx = -1e9, minAy = 1e9, maxAy = -1e9;
+      let minBx = 1e9, maxBx = -1e9, minBy = 1e9, maxBy = -1e9;
+      for (const [a, b] of M) {
+        const ex = s * a.x + tx - b.x, ey = s * a.y + ty - b.y;
+        if (ex * ex + ey * ey < 0.035 * 0.035) {
+          n++;
+          if (a.x < minAx) minAx = a.x; if (a.x > maxAx) maxAx = a.x;
+          if (a.y < minAy) minAy = a.y; if (a.y > maxAy) maxAy = a.y;
+          if (b.x < minBx) minBx = b.x; if (b.x > maxBx) maxBx = b.x;
+          if (b.y < minBy) minBy = b.y; if (b.y > maxBy) maxBy = b.y;
+        }
+      }
+      if (n > best && n >= 4) {
+        const spanA = Math.hypot(maxAx - minAx, maxAy - minAy);
+        const spanB = Math.hypot(maxBx - minBx, maxBy - minBy);
+        if (spanA >= 0.15 && spanB >= 0.15) {
+          best = n;
+          bestModel = [s, tx, ty];
+        }
+      }
     }
     return { inl: best, m: M.length, model: bestModel };
   };
