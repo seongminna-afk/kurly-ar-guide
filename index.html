@@ -462,7 +462,12 @@ const CONFIG = {
   "REF_WIDTH": 108,
   "REF_HEIGHT": 192,
   "DEFAULT_AUTO": true,
-  "DEFAULT_GHOST": false
+  "DEFAULT_GHOST": false,
+  "AUTO_BRIGHT_ON": true,
+  "AUTO_BRIGHT_TH": 90,
+  "AUTO_BRIGHT_TARGET": 128,
+  "AUTO_BRIGHT_MAX_GAIN": 4.0,
+  "AUTO_BRIGHT_MIN_MEAN": 8
 };
 
 /* ══════════════════════════════════════════════════════════
@@ -644,7 +649,7 @@ const SEGMENTS = {
         "k": "d",
         "img": "b2_42",
         "go": 0,
-        "t": "오른쪽 유리문으로 들어가세요",
+        "t": "오른쪽 유리문('냉·난방중')으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -652,7 +657,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b2_54.7",
         "go": -70,
-        "t": "1층 로비에서 왼쪽 엘리베이터 홀로 이동하세요",
+        "t": "1층 로비에서 왼쪽 '1' 엘리베이터 홀로 이동하세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -660,7 +665,7 @@ const SEGMENTS = {
         "k": "e",
         "img": "b2_58",
         "go": 0,
-        "t": "엘리베이터를 타고 3층으로 올라가세요",
+        "t": "앞쪽 '1' 엘리베이터를 타고 3층으로 올라가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -668,7 +673,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "e3_1.0",
         "go": -90,
-        "t": "3층 내려서 안내데스크의 왼쪽으로 이동하세요",
+        "t": "3층 내려서 안내데스크 쪽 왼쪽으로 돌아가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -676,7 +681,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b2_98.4",
         "go": -35,
-        "t": "3층 내려서 안내데스크 왼쪽 복도로 이동하세요",
+        "t": "비상구 문 왼쪽 복도 입구로 이동하세요",
         "warn": "",
         "stepsGoal": 15
       },
@@ -692,7 +697,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b2_106.3",
         "go": -45,
-        "t": "왼쪽 열린 문('상온 접수처')으로 들어가세요",
+        "t": "표지판 아래 왼쪽 열린 문('상온 접수처')으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -700,7 +705,7 @@ const SEGMENTS = {
         "k": "d",
         "img": "b2_109",
         "go": -10,
-        "t": "왼쪽 열린 문('상온 접수처')으로 들어가세요",
+        "t": "'상온 접수처' 문으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       }
@@ -1329,12 +1334,6 @@ const ROUTE_DEFS = [
     "segs": [
       "COMMUTE_SHUTTLE2_TO_SANGON",
       "ARR_SANGON_ZONE2"
-    ],
-    "hiddenSteps": [
-      "COMMUTE_SHUTTLE2_TO_SANGON#1",
-      "COMMUTE_SHUTTLE2_TO_SANGON#8",
-      "COMMUTE_SHUTTLE2_TO_SANGON#9",
-      "COMMUTE_SHUTTLE2_TO_SANGON#6"
     ]
   }
 ];
@@ -1773,7 +1772,7 @@ function showStep(autoBaseOffsetDeg = 0){
   enterT=performance.now();
 }
 
-// 특징점 매칭 엔진 (사진별 ROI 및 보안 모자이크 제외 마스크 지원 + RANSAC 변환 모델 반환)
+// 특징점 매칭 엔진 (어두운 화면 자동 밝기 보정 + 사진별 ROI·보안 모자이크 제외 + RANSAC 변환 모델 반환)
 (function () {
   const PATCH = 31, HALF = 15;
   let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
@@ -1781,10 +1780,31 @@ function showStep(autoBaseOffsetDeg = 0){
   const PAIRS = []; for (let i = 0; i < 256; i++) { const p = []; for (let j = 0; j < 4; j++) { let g = Math.round(gauss() * PATCH / 5); g = Math.max(-HALF + 2, Math.min(HALF - 2, g)); p.push(g); } PAIRS.push(p); }
   const CIRC = [[0, -3], [1, -3], [2, -2], [3, -1], [3, 0], [3, 1], [2, 2], [1, 3], [0, 3], [-1, 3], [-2, 2], [-3, 1], [-3, 0], [-3, -1], [-2, -2], [-1, -3]];
   const cv = document.createElement('canvas'); const ctx = cv.getContext('2d', { willReadFrequently: true });
-  function gray(src, sx, sy, sw, sh, W, H) {
+  function gray(src, sx, sy, sw, sh, W, H, trackDiag = false) {
     cv.width = W; cv.height = H; ctx.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
-    const d = ctx.getImageData(0, 0, W, H).data, g = new Float32Array(W * H);
-    for (let i = 0; i < W * H; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    const d = ctx.getImageData(0, 0, W, H).data, n = W * H, g = new Float32Array(n);
+    let sum = 0;
+    for (let i = 0; i < n; i++) {
+      const v = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+      g[i] = v;
+      sum += v;
+    }
+    const mean = n ? (sum / n) : 0;
+    let gain = 1;
+    if (CONFIG.AUTO_BRIGHT_ON !== false) {
+      const th = CONFIG.AUTO_BRIGHT_TH ?? 90;
+      const minM = CONFIG.AUTO_BRIGHT_MIN_MEAN ?? 8;
+      if (mean >= minM && mean < th) {
+        const target = CONFIG.AUTO_BRIGHT_TARGET ?? 128;
+        const maxG = CONFIG.AUTO_BRIGHT_MAX_GAIN ?? 4.0;
+        gain = Math.max(1, Math.min(maxG, target / mean));
+        for (let i = 0; i < n; i++) {
+          const v = g[i] * gain;
+          g[i] = v > 255 ? 255 : v;
+        }
+      }
+    }
+    if (trackDiag) window.__lastBrightInfo = { mean: Math.round(mean), gain: +gain.toFixed(2) };
     return g;
   }
   function blur(g, W, H) {
@@ -1839,7 +1859,7 @@ function showStep(autoBaseOffsetDeg = 0){
     const out = []; const scales = [1, 0.75, 0.56];
     for (let lv = 0; lv < scales.length; lv++) {
       const W = Math.round(baseW * scales[lv]), H = Math.round(W * sh / sw);
-      const g = blur(gray(src, sx, sy, sw, sh, W, H), W, H);
+      const g = blur(gray(src, sx, sy, sw, sh, W, H, lv === 0 && !meta), W, H);
       const pts = fast(g, W, H, 12, Math.round(maxN * scales[lv]), meta);
       for (const [x, y] of pts) out.push({ x: x / W, y: y / W, d: brief(g, W, x, y) });
     }
@@ -2013,7 +2033,7 @@ async function checkMatch(){
       $("meter").classList.toggle("hit",J>0);
       $("nextBtn").classList.toggle("pulse", pct>=55 && cur<route.steps.length-1);
       if(!autoOn){ $("meterTxt").textContent=TEXTS.matchOff; return; }
-      const diag = calibMode ? ` (점수 ${best}/${bestTh} · 후보쌍 ${bestM} · 특징점 ${A.length})` : "";
+      const bi = window.__lastBrightInfo; const bTag = bi ? ` · 밝기 ${bi.mean}${bi.gain > 1.01 ? `(×${bi.gain})` : ''}` : ''; const diag = calibMode ? ` (점수 ${best}/${bestTh} · 후보쌍 ${bestM} · 특징점 ${A.length}${bTag})` : "";
       $("meterTxt").textContent = (J>0 ? TEXTS.matchHit : (pct>=55 ? TEXTS.matchMid : TEXTS.matchLow)) + diag;
     }
     if(J>0 && now-enterT>=CONFIG.ENTER_DELAY_MS){
