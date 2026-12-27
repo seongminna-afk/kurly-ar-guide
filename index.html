@@ -426,283 +426,888 @@
 <script>
 /* === DATA_START === */
 /* ══════════════════════════════════════════════════════════
-   [PART 1] 사진 경로 · 인식률 · 안전 화면 · 세부 설정 (숫자만 바꿔서 튜닝 가능)
+   [PART 1] 사진 경로 · 인식률 · 안전 화면 · 세부 설정
    ══════════════════════════════════════════════════════════ */
 const CONFIG = {
-  // 사진 폴더 경로: "" 이면 index.html과 같은 위치, "photos/" 이면 photos 폴더 안 (양쪽 자동 탐색 지원)
-  PHOTO_DIR: "",
-  PHOTO_PREFIX: "c_",
-  PHOTO_EXT: ".jpg",
-  EXCLUDE_PHOTOS: [],        // 보안상 화면·인식에서 제외할 사진 이름 목록 (예: ["n9_1"])
-  PUBLIC_BASE_URL: "https://seongminna-afk.github.io/kurly-ar-guide/", // 현장 QR코드 기본 배포 주소
-
-  // 특징점 매칭(화면 인식률) 및 위치 재탐색 설정
-  MATCH_TH: 14,              // 다음 단계 자동 인식 기준 점수 (낮출수록 잘 넘어감, 권장 12~20)
-  MATCH_TH_SKIP: 24,         // 앞 단계 건너뛰기 인식 기준 점수 (권장 20~30)
-  LOST_MATCH_TH: 13,         // 위치 재탐색·중간 시작 일치 기준 점수
-  LOST_MATCH_MARGIN: 4,      // 1등·2등 후보 점수 차이가 이 값 이상일 때만 단독 유력 후보로 확정 (미만이면 둘 다 선택지로 표시)
-  AUTO_START_SCAN_ON: true,  // 출발·도착 선택 후 시작 시 출발점이 안 맞으면 선택 경로 전체를 자동 스캔해 중간 지점 제안
-  AUTO_START_SCAN_DELAY_MS: 3500, // 시작 후 몇 ms 동안 출발점이 안 맞으면 자동 탐색을 시작할지
-  AUTO_START_SCAN_RETRY_MS: 2200, // 자동 탐색에서 후보를 못 찾았을 때 재시도 간격(ms)
-  AUTO_START_SCAN_MAX_RETRIES: 6, // 자동 탐색 최대 재시도 횟수
-  SCAN_COARSE_TOP_K: 6,      // 2단계 고속 탐색: 1차 필터링에서 골라 정밀 비교(RANSAC)할 상위 후보 수
-  HIT_STREAK: 2,             // 몇 번 연속 일치하면 넘어갈지 (1: 즉시, 2: 안정적)
-  LOOKAHEAD: 3,              // 몇 단계 앞까지 동시에 탐색할지
-  CHECK_MS: 350,             // 카메라 분석 주기(ms)
-  LIVE_FEAT_W: 320,          // 카메라 분석 해상도
-  LIVE_FEAT_MAX: 450,        // 카메라 특징점 최대 추출 개수
-  ENTER_DELAY_MS: 1400,      // 단계 전환 직후 오인식 방지 대기 시간(ms)
-
-  // 매칭 좌표 기반 자동 정면(base) 각도 보정
-  AUTO_BASE_CORRECT: true,   // 비스듬히 비추며 넘어갈 때 좌우 치우침만큼 정면 기준 각도 자동 보정
-  CAMERA_HFOV: 58,           // 스마트폰 후면 카메라 수평 화각(도, 좌우 편차 → 각도 환산용)
-  MAX_BASE_OFFSET: 28,       // 자동 정면 보정 최대 허용 각도(±도)
-
-  // 긴 직진·계단 구간 걸음 수 피드백
-  STEP_DETECT_ON: true,      // 모션 센서 걸음 수 감지 피드백 사용 여부
-  STEP_ACCEL_TH: 1.35,       // 걸음 감지 가속도 변화 임계값(m/s²)
-
-  // 도크 위험 구간 안전 대기 안내 화면 (음성 없이 화면 문구만 표시)
-  SAFE_SCREEN_ON: true,      // 위험 구간(warn)에서 폰을 아래로 내리면 전방 주시 안내 화면 자동 전환
-  SAFE_TILT_DOWN_DEG: 42,    // 스마트폰 기울기(beta)가 이 각도 이하로 숙여지면 안전 문구 화면 표시
-  SAFE_TILT_UP_DEG: 55,      // 스마트폰을 다시 세워 이 각도 이상이 되면 카메라 화면으로 자동 복귀
-
-  // 화살표 방향 판정 & 화면 표시 설정
-  OK_ANGLE_TOLERANCE: 22,    // 화살표가 초록색(정방향)으로 바뀌는 허용 각도(±도)
-  GHOST_OPACITY: 0.28,       // '겹쳐보기' 켰을 때 배경 반투명 사진 투명도 (0.1 ~ 0.6)
-  REF_WIDTH: 108,            // 왼쪽 하단 안내 사진 너비(px)
-  REF_HEIGHT: 192,           // 왼쪽 하단 안내 사진 높이(px)
-
-  // 기본 기능 ON/OFF
-  DEFAULT_AUTO: true,        // 자동 넘김 기본 켜짐
-  DEFAULT_GHOST: false       // 겹쳐보기 기본 꺼짐 (필요할 때만 상단 버튼으로 켜기)
+  "PHOTO_DIR": "",
+  "PHOTO_PREFIX": "c_",
+  "PHOTO_EXT": ".jpg",
+  "EXCLUDE_PHOTOS": [],
+  "PUBLIC_BASE_URL": "https://seongminna-afk.github.io/kurly-ar-guide/",
+  "MATCH_TH": 14,
+  "MATCH_TH_SKIP": 24,
+  "LOST_MATCH_TH": 13,
+  "LOST_MATCH_MARGIN": 4,
+  "AUTO_START_SCAN_ON": true,
+  "AUTO_START_SCAN_DELAY_MS": 3500,
+  "AUTO_START_SCAN_RETRY_MS": 2200,
+  "AUTO_START_SCAN_MAX_RETRIES": 6,
+  "SCAN_COARSE_TOP_K": 6,
+  "HIT_STREAK": 2,
+  "LOOKAHEAD": 3,
+  "CHECK_MS": 350,
+  "LIVE_FEAT_W": 320,
+  "LIVE_FEAT_MAX": 450,
+  "ENTER_DELAY_MS": 1400,
+  "AUTO_BASE_CORRECT": true,
+  "CAMERA_HFOV": 58,
+  "MAX_BASE_OFFSET": 28,
+  "STEP_DETECT_ON": true,
+  "STEP_ACCEL_TH": 1.35,
+  "SAFE_SCREEN_ON": true,
+  "SAFE_TILT_DOWN_DEG": 42,
+  "SAFE_TILT_UP_DEG": 55,
+  "OK_ANGLE_TOLERANCE": 22,
+  "GHOST_OPACITY": 0.28,
+  "REF_WIDTH": 108,
+  "REF_HEIGHT": 192,
+  "DEFAULT_AUTO": true,
+  "DEFAULT_GHOST": false
 };
 
 /* ══════════════════════════════════════════════════════════
-   [PART 2] 화면 문구 설정 (초보자 안내 문구 및 도크 안전 화면 문구)
+   [PART 2] 화면 문구 설정
    ══════════════════════════════════════════════════════════ */
 const TEXTS = {
-  subTitle: "김포센터 · 출근 및 센터 간 이동",
-  mainTitle: "AR 길안내",
-  startDesc: "시작할 때 카메라·센서 권한 창이 뜨면 모두 '허용'을 눌러 주세요.",
-  step1: "지금 계신 곳 (센터 간 이동)",
-  step1Commute: "출근 · 외부에서 출발",
-  step2: "가실 곳 (목적지 접수처)",
-  goBtn: "안내 시작 ▶",
-  simLabel: "카메라 없이 체험하기 (시뮬레이션)",
-  calibLabel: "🛠 운영자용: 현장 걸으며 각도 측정 모드로 시작",
-  reanchorBtn: "정면 맞추기",
-  lostBtn: "🧭 길 잃음",
-  destQuickTitle: "출발지를 모를 때 (중간 지점 바로 시작)",
-  destQuickSub: "가실 곳만 선택하고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.",
-  ghostOn: "겹쳐보기 켬",
-  ghostOff: "겹쳐보기 끔",
-  autoOn: "자동 넘김 켬",
-  autoOff: "자동 넘김 끔",
-  // 인식률 상태 문구
-  matchLow: "다음 지점을 찾는 중입니다…",
-  matchMid: "거의 맞았어요! 안 넘어가면 '다음 ▶'을 누르세요",
-  matchHit: "✓ 확인됨! 잠시 그대로 유지해 주세요",
-  matchOff: "자동 넘김 꺼짐 ('다음 ▶' 버튼으로 이동)",
-  matchNoCam: "카메라를 켜면 다음 지점을 자동으로 찾아요",
-  matchManual: "안내 방향으로 이동 후 아래 '다음 ▶'을 눌러 주세요",
-  // 방향 안내 문구
-  dirOk: "✓ 화살표 방향으로 이동하세요",
-  dirBack: "↻ 뒤로 돌아주세요",
-  dirRight: "오른쪽으로 돌아주세요 ▶",
-  dirLeft: "◀ 왼쪽으로 돌아주세요",
-  dirLoading: "방향 센서를 읽는 중…",
-  // 도크 위험 구간 안전 대기 화면 문구 (음성 없이 화면 텍스트로만 안내)
-  safeScreenTitle: "차량 · 지게차 주의 구간",
-  safeScreenMain: "주변 차량을 확인하며 흰 선 안으로 이동하세요",
-  safeScreenSub: "앞쪽 경로를 다시 확인하려면 스마트폰을 세워 정면을 비춰 주세요."
+  "subTitle": "김포센터 · 출근 및 센터 간 이동",
+  "mainTitle": "AR 길안내",
+  "startDesc": "시작할 때 카메라·센서 권한 창이 뜨면 모두 '허용'을 눌러 주세요.",
+  "step1": "지금 계신 곳 (센터 간 이동)",
+  "step1Commute": "출근 · 외부에서 출발",
+  "step2": "가실 곳 (목적지 접수처)",
+  "goBtn": "안내 시작 ▶",
+  "simLabel": "카메라 없이 체험하기 (시뮬레이션)",
+  "calibLabel": "🛠 운영자용: 현장 걸으며 각도 측정 모드로 시작",
+  "reanchorBtn": "정면 맞추기",
+  "lostBtn": "🧭 길 잃음",
+  "destQuickTitle": "출발지를 모를 때 (중간 지점 바로 시작)",
+  "destQuickSub": "가실 곳만 선택하고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.",
+  "ghostOn": "겹쳐보기 켬",
+  "ghostOff": "겹쳐보기 끔",
+  "autoOn": "자동 넘김 켬",
+  "autoOff": "자동 넘김 끔",
+  "matchLow": "다음 지점을 찾는 중입니다…",
+  "matchMid": "거의 맞았어요! 안 넘어가면 '다음 ▶'을 누르세요",
+  "matchHit": "✓ 확인됨! 잠시 그대로 유지해 주세요",
+  "matchOff": "자동 넘김 꺼짐 ('다음 ▶' 버튼으로 이동)",
+  "matchNoCam": "카메라를 켜면 다음 지점을 자동으로 찾아요",
+  "matchManual": "안내 방향으로 이동 후 아래 '다음 ▶'을 눌러 주세요",
+  "dirOk": "✓ 화살표 방향으로 이동하세요",
+  "dirBack": "↻ 뒤로 돌아주세요",
+  "dirRight": "오른쪽으로 돌아주세요 ▶",
+  "dirLeft": "◀ 왼쪽으로 돌아주세요",
+  "dirLoading": "방향 센서를 읽는 중…",
+  "safeScreenTitle": "차량 · 지게차 주의 구간",
+  "safeScreenMain": "주변 차량을 확인하며 흰 선 안으로 이동하세요",
+  "safeScreenSub": "앞쪽 경로를 다시 확인하려면 스마트폰을 세워 정면을 비춰 주세요."
 };
 
 /* ══════════════════════════════════════════════════════════
-   [PART 2-B] 사진별 인식 관심 영역(ROI) & 보안 모자이크 제외 영역(PHOTO_META)
-   - editor.html의 '🛡 모자이크 · ROI 영역' 도구에서 마우스로 지정하면 자동 저장됩니다.
-   - roi: [x, y, w, h] (0~1 비율, 유리문 반사 등을 피해 고정 표지판·기둥만 인식할 때 사용)
-   - masks: [[x, y, w, h], ...] (보안 모자이크 처리한 영역을 특징점 매칭에서 자동 제외)
+   [PART 2-B] 사진별 인식 관심 영역(ROI) & 보안 모자이크 제외 영역
    ══════════════════════════════════════════════════════════ */
 const PHOTO_META = {
   "m10_112": {
-    "roi": [0.05, 0.0, 0.90, 0.85],
+    "roi": [
+      0.05,
+      0,
+      0.9,
+      0.85
+    ],
     "masks": [
-      [0.706, 0.618, 0.103, 0.112]
+      [
+        0.706,
+        0.618,
+        0.103,
+        0.112
+      ]
     ]
   },
   "m11_57": {
-    "roi": [0.0, 0.0, 1.0, 0.59],
+    "roi": [
+      0,
+      0,
+      1,
+      0.59
+    ],
     "masks": [
-      [0.355, 0.34, 0.375, 0.16],
-      [0.60, 0.39, 0.40, 0.22]
+      [
+        0.355,
+        0.34,
+        0.375,
+        0.16
+      ],
+      [
+        0.6,
+        0.39,
+        0.4,
+        0.22
+      ]
     ]
   }
 };
 
 /* ══════════════════════════════════════════════════════════
-   [PART 3] 출발지/센터(CENTERS) · 구간(SEGMENTS) · 경로(ROUTE_DEFS) 데이터
-   - k(종류): w 걷기 / d 문·게이트 / e 엘리베이터 / s 계단 / a 도착
-   - img: 사진 이름 (실제 파일은 c_<이름>.jpg, 비워두면 사진 없이 화살표+수동 안내)
-   - go: 사진 정면 기준 진행 각도 (직진 0, 오른쪽 +, 왼쪽 -, 뒤로 180)
-   - t: 화면에 표시할 간결한 안내 문구
-   - warn: 위험 구간 주의 문구 (있으면 도크 안전 대기 화면 자동 연동)
-   - stepsGoal: 긴 직진·계단 구간의 예상 걸음 수 (0 또는 생략 시 일반 구간)
+   [PART 3] 출발지/센터(CENTERS) · 구간(SEGMENTS) · 경로(ROUTE_DEFS)
    ══════════════════════════════════════════════════════════ */
 const CENTERS = {
-  S: ["상온", "3F", "center"],
-  C: ["냉장", "2F", "center"],
-  F: ["냉동/허브", "1F", "center"],
-  G: ["정문", "출근", "commute"],
-  B: ["셔틀 하차구역", "출근", "commute"]
+  "S": [
+    "상온",
+    "3F",
+    "center"
+  ],
+  "C": [
+    "냉장",
+    "2F",
+    "center"
+  ],
+  "F": [
+    "냉동/허브",
+    "1F",
+    "center"
+  ],
+  "G": [
+    "정문",
+    "출근",
+    "commute"
+  ],
+  "B": [
+    "셔틀 하차구역",
+    "출근",
+    "commute"
+  ]
 };
 
 const SEGMENTS = {
-  COMMUTE_GATE_TO_FROZEN: {
-    title: "정문(출근) → 1F 냉동/허브 접수처 홀",
-    steps: [
-      { k: "w", img: "", go: 0, t: "정문 보행자 통로를 지나 센터 건물 보행로를 따라 직진하세요", warn: "차량이 드나드는 출입 구간입니다. 반드시 보행자 통로 안쪽으로 이동하세요.", stepsGoal: 90 },
-      { k: "d", img: "17_5", go: 70, t: "1층 냉동/허브 주 출입문으로 들어가세요", warn: "", stepsGoal: 0 },
-      { k: "w", img: "17_12", go: 0, t: "바닥 유도선을 따라 직진하면 냉동/허브 접수처 홀입니다", warn: "", stepsGoal: 25 }
+  "COMMUTE_GATE_TO_FROZEN": {
+    "title": "정문(출근) → 1F 냉동/허브 접수처 홀",
+    "steps": [
+      {
+        "k": "w",
+        "img": "",
+        "go": 0,
+        "t": "정문 보행자 통로를 지나 센터 건물 보행로를 따라 직진하세요",
+        "warn": "차량이 드나드는 출입 구간입니다. 반드시 보행자 통로 안쪽으로 이동하세요.",
+        "stepsGoal": 90
+      },
+      {
+        "k": "d",
+        "img": "17_5",
+        "go": 70,
+        "t": "1층 냉동/허브 주 출입문으로 들어가세요",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "17_12",
+        "go": 0,
+        "t": "바닥 유도선을 따라 직진하면 냉동/허브 접수처 홀입니다",
+        "warn": "",
+        "stepsGoal": 25
+      }
     ]
   },
-  COMMUTE_SHUTTLE_TO_FROZEN: {
-    title: "셔틀 하차구역(출근) → 1F 냉동/허브 접수처 홀",
-    steps: [
-      { k: "w", img: "", go: 0, t: "셔틀 하차 후 보행자 유도선을 따라 1층 출입구까지 직진하세요", warn: "셔틀버스 및 차량 이동 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 75 },
-      { k: "d", img: "17_5", go: 70, t: "1층 냉동/허브 큰 출입문으로 들어가세요", warn: "", stepsGoal: 0 },
-      { k: "w", img: "17_12", go: 0, t: "바닥 유도선을 따라 직진하면 냉동/허브 접수처 홀입니다", warn: "", stepsGoal: 25 }
+  "COMMUTE_SHUTTLE_TO_FROZEN": {
+    "title": "셔틀 하차구역(출근) → 1F 냉동/허브 접수처 홀",
+    "steps": [
+      {
+        "k": "w",
+        "img": "",
+        "go": 0,
+        "t": "셔틀 하차 후 보행자 유도선을 따라 1층 출입구까지 직진하세요",
+        "warn": "셔틀버스 및 차량 이동 구역입니다. 보행로 안쪽으로 이동하세요.",
+        "stepsGoal": 75
+      },
+      {
+        "k": "d",
+        "img": "17_5",
+        "go": 70,
+        "t": "1층 냉동/허브 큰 출입문으로 들어가세요",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "17_12",
+        "go": 0,
+        "t": "바닥 유도선을 따라 직진하면 냉동/허브 접수처 홀입니다",
+        "warn": "",
+        "stepsGoal": 25
+      }
     ]
   },
-  SANGON_TO_FROZEN: {
-    title: "상온 접수처 → 냉동/허브 접수처 홀",
-    steps: [
-      { k: "d", img: "n5_0.5", go: 13, t: "앞쪽 문으로 나가세요 (사물함 오른쪽)", warn: "", stepsGoal: 0 },
-      { k: "w", img: "n5_17", go: -73, t: "벽 앞에서 왼쪽 → 유리문으로", warn: "", stepsGoal: 0 },
-      { k: "d", img: "n5_30", go: 45, t: "유리문 2개 통과 → 오른쪽 계단", warn: "", stepsGoal: 0 },
-      { k: "s", img: "n5_58", go: 0, t: "계단 내려가서 흰 선 따라 직진 (약 1분 30초)", warn: "트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고 주변 차량을 주의하세요.", stepsGoal: 110 },
-      { k: "w", img: "20_50", go: 0, t: "흰 선 보행로 따라 계속 직진", warn: "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 60 },
-      { k: "s", img: "n6_9.5", go: 79, t: "보행로 끝 계단으로 올라가세요", warn: "", stepsGoal: 20 },
-      { k: "d", img: "n6_30.4", go: -24, t: "문 열고 복도로 직진", warn: "", stepsGoal: 0 },
-      { k: "e", img: "n7_7.2", go: -21, t: "'3' 엘리베이터 타고 1층으로", warn: "", stepsGoal: 0 },
-      { k: "d", img: "n8_0", go: -150, t: "1층 내려서 왼쪽 뒤로 → 문 지나 게이트", warn: "", stepsGoal: 0 },
-      { k: "d", img: "n8_6.6", go: 0, t: "게이트 통과", warn: "", stepsGoal: 0 },
-      { k: "w", img: "n9_1", go: -80, t: "왼쪽 긴 복도로 들어가 직진", warn: "", stepsGoal: 30 },
-      { k: "d", img: "n9_20", go: 0, t: "열린 문 지나 계속 직진", warn: "", stepsGoal: 30 },
-      { k: "w", img: "n9_40", go: -85, t: "벽 앞에서 왼쪽 → 끝 문(냉동 IB)까지", warn: "", stepsGoal: 0 },
-      { k: "w", img: "n9_52", go: 95, t: "문 앞에서 오른쪽 복도로", warn: "", stepsGoal: 0 },
-      { k: "w", img: "n9_68", go: 0, t: "'휴게실' 표지까지 직진", warn: "", stepsGoal: 25 },
-      { k: "w", img: "n9_80", go: 0, t: "계속 직진하면 접수처 홀", warn: "", stepsGoal: 0 }
+  "SANGON_TO_FROZEN": {
+    "title": "상온 접수처 → 냉동/허브 접수처 홀",
+    "steps": [
+      {
+        "k": "d",
+        "img": "n5_0.5",
+        "go": 13,
+        "t": "앞쪽 문으로 나가세요.",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "n5_17",
+        "go": -73,
+        "t": "벽 앞에서 왼쪽 → 유리문으로",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "n5_30",
+        "go": 45,
+        "t": "유리문 2개 통과 → 오른쪽 계단",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "s",
+        "img": "n5_58",
+        "go": 0,
+        "t": "계단 내려가서 흰 선 보행로 따라 직진",
+        "warn": "트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고 주변 차량을 주의하세요.",
+        "stepsGoal": 180
+      },
+      {
+        "k": "w",
+        "img": "20_50",
+        "go": 0,
+        "t": "흰 선 보행로 따라 계속 직진",
+        "warn": "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.",
+        "stepsGoal": 60
+      },
+      {
+        "k": "s",
+        "img": "n6_9.5",
+        "go": 79,
+        "t": "보행로 끝 계단으로 올라가 문을 열고 들어가세요",
+        "warn": "",
+        "stepsGoal": 20
+      },
+      {
+        "k": "d",
+        "img": "n6_30.4",
+        "go": -24,
+        "t": "문 열고 복도로 직진",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "e",
+        "img": "n7_7.2",
+        "go": -21,
+        "t": "엘리베이터 타고 1층으로",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "n8_0",
+        "go": -150,
+        "t": "1층 내려서 왼쪽 뒤로 → 문 지나 게이트",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "n8_6.6",
+        "go": 0,
+        "t": "게이트 통과",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "n9_1",
+        "go": -80,
+        "t": "왼쪽 긴 복도로 들어가 직진",
+        "warn": "",
+        "stepsGoal": 30
+      },
+      {
+        "k": "d",
+        "img": "n9_20",
+        "go": 0,
+        "t": "복도 따라 직진",
+        "warn": "",
+        "stepsGoal": 30
+      },
+      {
+        "k": "w",
+        "img": "n9_40",
+        "go": -85,
+        "t": "벽 앞에서 왼쪽 → 끝 문(냉동 IB)까지",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "n9_52",
+        "go": 95,
+        "t": "문 앞에서 오른쪽 복도로",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "n9_68",
+        "go": 0,
+        "t": "'휴게실' 표지까지 직진",
+        "warn": "",
+        "stepsGoal": 25
+      },
+      {
+        "k": "w",
+        "img": "n9_80",
+        "go": 0,
+        "t": "계속 직진하면 접수처 홀",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  COLD_TO_FROZEN: {
-    title: "냉장 접수처 → 냉동/허브 접수처 홀",
-    steps: [
-      { k: "d", img: "m13_0", go: 30, t: "오른쪽 앞 출입문으로 나가세요", warn: "", stepsGoal: 0 },
-      { k: "w", img: "m13_12", go: -80, t: "자판기 앞 왼쪽 → 복도 따라가기", warn: "", stepsGoal: 0 },
-      { k: "d", img: "m13_21", go: 70, t: "복도 끝 오른쪽 비상구(계단) 문", warn: "", stepsGoal: 0 },
-      { k: "s", img: "m13_30.8", go: 0, t: "계단으로 1층까지 내려가세요 (약 45초)", warn: "", stepsGoal: 55 },
-      { k: "d", img: "m13_73.7", go: 0, t: "계단 끝 문 열고 나가세요", warn: "", stepsGoal: 0 },
-      { k: "w", img: "m13_82.1", go: -70, t: "보라색 게시판 앞 왼쪽 → 게이트", warn: "", stepsGoal: 0 },
-      { k: "d", img: "m13_88.4", go: 0, t: "게이트 통과", warn: "", stepsGoal: 0 },
-      { k: "d", img: "17_5", go: 70, t: "게이트 지나 오른쪽 큰 문으로", warn: "", stepsGoal: 0 },
-      { k: "w", img: "17_12", go: -3, t: "바닥선 따라 직진 → 접수처 홀", warn: "", stepsGoal: 0 }
+  "COLD_TO_FROZEN": {
+    "title": "냉장 접수처 → 냉동/허브 접수처 홀",
+    "steps": [
+      {
+        "k": "d",
+        "img": "m13_0",
+        "go": -5,
+        "t": "정면의 출입문으로 나가세요",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "m13_12",
+        "go": -80,
+        "t": "자판기 앞 왼쪽 → 복도 따라가기",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "m13_21",
+        "go": 70,
+        "t": "복도 끝 오른쪽 비상구(계단) 문",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "s",
+        "img": "m13_30.8",
+        "go": 0,
+        "t": "계단으로 1층까지 내려가세요",
+        "warn": "",
+        "stepsGoal": 55
+      },
+      {
+        "k": "d",
+        "img": "IMG_9507",
+        "go": 0,
+        "t": "계단 끝, 문으로 나가세요",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "m13_82.1",
+        "go": -70,
+        "t": "보라색 게시판 앞 왼쪽 → 게이트",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "m13_88.4",
+        "go": 0,
+        "t": "게이트 통과 후 오른쪽 큰 문으로",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "17_5",
+        "go": 70,
+        "t": "게이트 지나 오른쪽 큰 문으로",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "17_12",
+        "go": -3,
+        "t": "접수처를 지나 복도 끝까지 직진",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  FROZEN_TO_SANGON: {
-    title: "냉동/허브 접수처 홀 → 상온 접수처",
-    steps: [
-      { k: "w", img: "m10_0", go: 0, t: "'휴게실' 표지 방향 복도로 직진", warn: "", stepsGoal: 30 },
-      { k: "w", img: "m10_24.5", go: 0, t: "바닥선 따라 좁은 복도 끝까지", warn: "", stepsGoal: 30 },
-      { k: "w", img: "m10_45.5", go: -95, t: "냉동 IB 문 앞 왼쪽 → 벽까지 직진", warn: "", stepsGoal: 0 },
-      { k: "w", img: "m10_56", go: 95, t: "벽 앞 오른쪽 → 긴 복도 직진", warn: "", stepsGoal: 35 },
-      { k: "w", img: "m10_78", go: 0, t: "긴 복도 계속 직진", warn: "", stepsGoal: 25 },
-      { k: "w", img: "m10_90", go: 70, t: "복도 끝 오른쪽 → 게이트", warn: "", stepsGoal: 0 },
-      { k: "d", img: "m10_96", go: 0, t: "게이트 통과", warn: "", stepsGoal: 0 },
-      { k: "d", img: "m10_104.5", go: -70, t: "왼쪽으로 돌아 문 통과", warn: "", stepsGoal: 0 },
-      { k: "e", img: "m10_112", go: 0, t: "앞쪽 '1' 엘리베이터 타고 3층으로", warn: "", stepsGoal: 0 },
-      { k: "w", img: "m11_33.5", go: 0, t: "3층 내려서 왼쪽 → 회색 양문까지", warn: "", stepsGoal: 0 },
-      { k: "s", img: "m11_41", go: 0, t: "양문 열고 계단 내려가 왼쪽 흰 선으로", warn: "트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고 주변 차량을 주의하세요.", stepsGoal: 30 },
-      { k: "w", img: "m11_57", go: 0, t: "흰·빨간 보행로 따라 직진 (약 1분 30초)", warn: "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 110 },
-      { k: "w", img: "m11_104", go: 0, t: "흰 선 보행로 계속 직진", warn: "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 55 },
-      { k: "s", img: "m11_140", go: -2, t: "정면 계단으로 올라가세요", warn: "", stepsGoal: 20 },
-      { k: "d", img: "m11_150", go: -81, t: "왼쪽 앞 유리문 들어가 복도 직진", warn: "", stepsGoal: 0 },
-      { k: "w", img: "m11_163.5", go: 75, t: "오른쪽으로 돌면 상온 접수처", warn: "", stepsGoal: 0 }
+  "FROZEN_TO_SANGON": {
+    "title": "냉동/허브 접수처 홀 → 상온 접수처",
+    "steps": [
+      {
+        "k": "w",
+        "img": "m10_0",
+        "go": 0,
+        "t": "접수처 지나 복도 끝까지 직진",
+        "warn": "",
+        "stepsGoal": 30
+      },
+      {
+        "k": "w",
+        "img": "m10_24.5",
+        "go": 0,
+        "t": "바닥선 따라 좁은 복도 끝까지",
+        "warn": "",
+        "stepsGoal": 30
+      },
+      {
+        "k": "w",
+        "img": "m10_45.5",
+        "go": -95,
+        "t": "냉동 IB 문 앞 왼쪽 → 벽까지 직진",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "m10_56",
+        "go": 95,
+        "t": "벽 앞 오른쪽 → 긴 복도 직진",
+        "warn": "",
+        "stepsGoal": 35
+      },
+      {
+        "k": "w",
+        "img": "m10_78",
+        "go": 0,
+        "t": "긴 복도 계속 직진",
+        "warn": "",
+        "stepsGoal": 25
+      },
+      {
+        "k": "w",
+        "img": "m10_90",
+        "go": 70,
+        "t": "복도 끝 오른쪽 → 게이트",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "m10_96",
+        "go": 0,
+        "t": "게이트 통과",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "m10_104.5",
+        "go": -70,
+        "t": "왼쪽으로 돌아 문 통과",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "e",
+        "img": "m10_112",
+        "go": 0,
+        "t": "앞쪽 '1' 엘리베이터 타고 3층으로",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "m11_33.5",
+        "go": 0,
+        "t": "3층 내려서 정면의 회색 양문열고 계단 내려가기",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "s",
+        "img": "m11_41",
+        "go": 0,
+        "t": "양문 열고 계단 내려가 왼쪽 흰 선으로",
+        "warn": "트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고 주변 차량을 주의하세요.",
+        "stepsGoal": 30
+      },
+      {
+        "k": "w",
+        "img": "m11_57",
+        "go": 0,
+        "t": "왼쪽 흰 선 보행로 따라 직진",
+        "warn": "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.",
+        "stepsGoal": 170
+      },
+      {
+        "k": "w",
+        "img": "m11_104",
+        "go": 0,
+        "t": "흰 선 보행로 계속 직진",
+        "warn": "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.",
+        "stepsGoal": 55
+      },
+      {
+        "k": "s",
+        "img": "m11_140",
+        "go": -2,
+        "t": "정면 계단으로 올라가세요",
+        "warn": "",
+        "stepsGoal": 20
+      },
+      {
+        "k": "d",
+        "img": "m11_150",
+        "go": -81,
+        "t": "왼쪽 앞 유리문 들어가 복도 직진",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "m11_163.5",
+        "go": 75,
+        "t": "오른쪽으로 돌면 상온 접수처",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  TRANS_HALL_TO_GATE: {
-    title: "냉동/허브 홀 경유 (출입문 쪽 이동)",
-    steps: [
-      { k: "w", img: "m12_0", go: 0, t: "홀 바닥 유도선을 따라 직진해 출입문을 지나세요", warn: "", stepsGoal: 0 }
+  "TRANS_HALL_TO_GATE": {
+    "title": "냉동/허브 홀 경유 (출입문 쪽 이동)",
+    "steps": [
+      {
+        "k": "w",
+        "img": "m12_0",
+        "go": 0,
+        "t": "홀 바닥 유도선을 따라 직진해 출입문을 지나세요",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  HALL_TO_GATE_START: {
-    title: "냉동/허브 접수처 홀 → 출입문",
-    steps: [
-      { k: "w", img: "m12_0", go: 0, t: "바닥선 따라 직진 → 출입문 통과", warn: "", stepsGoal: 0 }
+  "HALL_TO_GATE_START": {
+    "title": "냉동/허브 접수처 홀 → 출입문",
+    "steps": [
+      {
+        "k": "w",
+        "img": "m12_0",
+        "go": 0,
+        "t": "바닥선 따라 직진 → 출입문 통과",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  TO_GATE_M12: {
-    title: "출입문 밖 → 게이트",
-    steps: [
-      { k: "d", img: "m12_7.2", go: -35, t: "왼쪽 앞 게이트로 가세요", warn: "", stepsGoal: 0 }
+  "TO_GATE_M12": {
+    "title": "출입문 밖 → 게이트",
+    "steps": [
+      {
+        "k": "d",
+        "img": "m12_7.2",
+        "go": -35,
+        "t": "왼쪽 앞 게이트로 가세요",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  FROZEN_TO_COLD: {
-    title: "냉동/허브 게이트 → 냉장 접수처",
-    steps: [
-      { k: "d", img: "n0_0.5", go: 0, t: "게이트 통과", warn: "", stepsGoal: 0 },
-      { k: "w", img: "n0_7.5", go: -45, t: "보라색 게시판 왼쪽에 두고 직진", warn: "", stepsGoal: 0 },
-      { k: "d", img: "n0_14", go: 60, t: "오른쪽 비상구(계단) 문으로", warn: "", stepsGoal: 0 },
-      { k: "s", img: "n0_19", go: 18, t: "계단으로 2층까지 올라가세요 (약 45초)", warn: "", stepsGoal: 55 },
-      { k: "d", img: "n0_66.7", go: 0, t: "'2' 표시 문으로 들어가세요", warn: "", stepsGoal: 0 },
-      { k: "w", img: "n0_71.3", go: -65, t: "문 안 왼쪽 → 복도 따라가기", warn: "", stepsGoal: 0 },
-      { k: "d", img: "n0_76", go: 75, t: "오른쪽 접수처 홀로 들어가세요", warn: "", stepsGoal: 0 },
-      { k: "w", img: "n1_9", go: -95, t: "홀 안 왼쪽 → 냉장 접수처", warn: "", stepsGoal: 0 }
+  "FROZEN_TO_COLD": {
+    "title": "냉동/허브 게이트 → 냉장 접수처",
+    "steps": [
+      {
+        "k": "d",
+        "img": "n0_0.5",
+        "go": 0,
+        "t": "게이트 통과",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "n0_7.5",
+        "go": -45,
+        "t": "보라색 게시판 왼쪽에 두고 직진",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "n0_14",
+        "go": 60,
+        "t": "오른쪽 비상구(계단) 문으로",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "s",
+        "img": "n0_19",
+        "go": 18,
+        "t": "계단으로 2층까지 올라가세요",
+        "warn": "",
+        "stepsGoal": 55
+      },
+      {
+        "k": "d",
+        "img": "n0_66.7",
+        "go": 0,
+        "t": "2층 문으로 들어가세요",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "n0_71.3",
+        "go": -65,
+        "t": "문 안 왼쪽 → 복도 따라가기",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "n0_76",
+        "go": 75,
+        "t": "오른쪽 접수처 홀로 들어가세요",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "n1_9",
+        "go": -95,
+        "t": "홀 안 왼쪽 → 냉장 접수처",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  ARR_FROZEN_DESK: {
-    title: "도착: 냉동/허브 접수처 홀 (상온 출발)",
-    steps: [
-      { k: "a", img: "n9_83", go: 0, t: "냉동/허브 홀 도착! 안전화를 착용해 주세요.", warn: "", stepsGoal: 0 }
+  "ARR_FROZEN_DESK": {
+    "title": "도착: 냉동/허브 접수처 홀 (상온 출발)",
+    "steps": [
+      {
+        "k": "a",
+        "img": "n9_83",
+        "go": 0,
+        "t": "냉동/허브 홀 도착! 안전화를 착용해 주세요.",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  ARR_FROZEN_HALL: {
-    title: "도착: 냉동/허브 접수처 홀",
-    steps: [
-      { k: "a", img: "17_19", go: 0, t: "냉동/허브 홀 도착! 안전화를 착용해 주세요.", warn: "", stepsGoal: 0 }
+  "ARR_FROZEN_HALL": {
+    "title": "도착: 냉동/허브 접수처 홀",
+    "steps": [
+      {
+        "k": "a",
+        "img": "17_19",
+        "go": 0,
+        "t": "냉동/허브 홀 도착! 안전화를 착용해 주세요.",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  ARR_COLD: {
-    title: "도착: 냉장 접수처",
-    steps: [
-      { k: "a", img: "n1_14", go: 0, t: "냉장 접수처 도착! 고생하셨습니다 :)", warn: "", stepsGoal: 0 }
+  "ARR_COLD": {
+    "title": "도착: 냉장 접수처",
+    "steps": [
+      {
+        "k": "a",
+        "img": "n1_14",
+        "go": 0,
+        "t": "냉장 접수처 도착! 고생하셨습니다 :)",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   },
-  ARR_SANGON: {
-    title: "도착: 상온 접수처",
-    steps: [
-      { k: "a", img: "m11_174.5", go: 0, t: "상온 접수처 도착! 고생하셨습니다 :)", warn: "", stepsGoal: 0 }
+  "ARR_SANGON": {
+    "title": "도착: 상온 접수처",
+    "steps": [
+      {
+        "k": "a",
+        "img": "m11_174.5",
+        "go": 0,
+        "t": "상온 접수처 도착! 고생하셨습니다 :)",
+        "warn": "",
+        "stepsGoal": 0
+      }
     ]
   }
 };
 
 const ROUTE_DEFS = [
-  // 센터 간 이동 (6개)
-  { from: "S", to: "F", name: "상온(3F) → 냉동/허브(1F)", sub: "엘리베이터 경유", segs: ["SANGON_TO_FROZEN", "ARR_FROZEN_DESK"] },
-  { from: "S", to: "C", name: "상온(3F) → 냉장(2F)", sub: "1F 냉동/허브 거쳐 계단 이동", segs: ["SANGON_TO_FROZEN", "TRANS_HALL_TO_GATE", "TO_GATE_M12", "FROZEN_TO_COLD", "ARR_COLD"] },
-  { from: "C", to: "F", name: "냉장(2F) → 냉동/허브(1F)", sub: "계단 경유", segs: ["COLD_TO_FROZEN", "ARR_FROZEN_HALL"] },
-  { from: "C", to: "S", name: "냉장(2F) → 상온(3F)", sub: "1F 냉동/허브 거쳐 엘리베이터 이동", segs: ["COLD_TO_FROZEN", "FROZEN_TO_SANGON", "ARR_SANGON"] },
-  { from: "F", to: "C", name: "냉동/허브(1F) → 냉장(2F)", sub: "게이트 → 계단", segs: ["HALL_TO_GATE_START", "TO_GATE_M12", "FROZEN_TO_COLD", "ARR_COLD"] },
-  { from: "F", to: "S", name: "냉동/허브(1F) → 상온(3F)", sub: "냉동 IB 문 → 엘리베이터", segs: ["FROZEN_TO_SANGON", "ARR_SANGON"] },
-  // 출근 경로: 정문 출발 (3개)
-  { from: "G", to: "F", name: "정문 → 냉동/허브(1F)", sub: "출근 · 정문 보행로 → 1F 홀", segs: ["COMMUTE_GATE_TO_FROZEN", "ARR_FROZEN_HALL"] },
-  { from: "G", to: "C", name: "정문 → 냉장(2F)", sub: "출근 · 1F 홀 거쳐 계단으로 2F 이동", segs: ["COMMUTE_GATE_TO_FROZEN", "TRANS_HALL_TO_GATE", "TO_GATE_M12", "FROZEN_TO_COLD", "ARR_COLD"] },
-  { from: "G", to: "S", name: "정문 → 상온(3F)", sub: "출근 · 1F 홀 거쳐 엘리베이터로 3F 이동", segs: ["COMMUTE_GATE_TO_FROZEN", "FROZEN_TO_SANGON", "ARR_SANGON"] },
-  // 출근 경로: 셔틀 하차구역 출발 (3개)
-  { from: "B", to: "F", name: "셔틀 하차구역 → 냉동/허브(1F)", sub: "출근 · 하차장 → 1F 홀", segs: ["COMMUTE_SHUTTLE_TO_FROZEN", "ARR_FROZEN_HALL"] },
-  { from: "B", to: "C", name: "셔틀 하차구역 → 냉장(2F)", sub: "출근 · 1F 홀 거쳐 계단으로 2F 이동", segs: ["COMMUTE_SHUTTLE_TO_FROZEN", "TRANS_HALL_TO_GATE", "TO_GATE_M12", "FROZEN_TO_COLD", "ARR_COLD"] },
-  { from: "B", to: "S", name: "셔틀 하차구역 → 상온(3F)", sub: "출근 · 1F 홀 거쳐 엘리베이터로 3F 이동", segs: ["COMMUTE_SHUTTLE_TO_FROZEN", "FROZEN_TO_SANGON", "ARR_SANGON"] }
+  {
+    "from": "S",
+    "to": "F",
+    "name": "상온(3F) → 냉동/허브(1F)",
+    "sub": "엘리베이터 경유",
+    "segs": [
+      "SANGON_TO_FROZEN",
+      "ARR_FROZEN_DESK"
+    ],
+    "hiddenSteps": [
+      "SANGON_TO_FROZEN#4",
+      "SANGON_TO_FROZEN#6",
+      "SANGON_TO_FROZEN#10"
+    ]
+  },
+  {
+    "from": "S",
+    "to": "C",
+    "name": "상온(3F) → 냉장(2F)",
+    "sub": "1F 냉동/허브 거쳐 계단 이동",
+    "segs": [
+      "SANGON_TO_FROZEN",
+      "TRANS_HALL_TO_GATE",
+      "TO_GATE_M12",
+      "FROZEN_TO_COLD",
+      "ARR_COLD"
+    ],
+    "hiddenSteps": [
+      "SANGON_TO_FROZEN#4",
+      "SANGON_TO_FROZEN#6",
+      "SANGON_TO_FROZEN#10",
+      "TO_GATE_M12#0",
+      "FROZEN_TO_COLD#1",
+      "FROZEN_TO_COLD#5"
+    ]
+  },
+  {
+    "from": "C",
+    "to": "F",
+    "name": "냉장(2F) → 냉동/허브(1F)",
+    "sub": "계단 경유",
+    "segs": [
+      "COLD_TO_FROZEN",
+      "ARR_FROZEN_HALL"
+    ],
+    "hiddenSteps": [
+      "COLD_TO_FROZEN#5",
+      "COLD_TO_FROZEN#7"
+    ]
+  },
+  {
+    "from": "C",
+    "to": "S",
+    "name": "냉장(2F) → 상온(3F)",
+    "sub": "1F 냉동/허브 거쳐 엘리베이터 이동",
+    "segs": [
+      "COLD_TO_FROZEN",
+      "FROZEN_TO_SANGON",
+      "ARR_SANGON"
+    ],
+    "hiddenSteps": [
+      "COLD_TO_FROZEN#7",
+      "FROZEN_TO_SANGON#0",
+      "FROZEN_TO_SANGON#10",
+      "FROZEN_TO_SANGON#12"
+    ]
+  },
+  {
+    "from": "F",
+    "to": "C",
+    "name": "냉동/허브(1F) → 냉장(2F)",
+    "sub": "게이트 → 계단",
+    "segs": [
+      "HALL_TO_GATE_START",
+      "TO_GATE_M12",
+      "FROZEN_TO_COLD",
+      "ARR_COLD"
+    ],
+    "hiddenSteps": [
+      "TO_GATE_M12#0",
+      "FROZEN_TO_COLD#1",
+      "FROZEN_TO_COLD#7"
+    ]
+  },
+  {
+    "from": "F",
+    "to": "S",
+    "name": "냉동/허브(1F) → 상온(3F)",
+    "sub": "냉동 IB 문 → 엘리베이터",
+    "segs": [
+      "FROZEN_TO_SANGON",
+      "ARR_SANGON"
+    ],
+    "hiddenSteps": [
+      "FROZEN_TO_SANGON#10",
+      "FROZEN_TO_SANGON#12"
+    ]
+  },
+  {
+    "from": "G",
+    "to": "F",
+    "name": "정문 → 냉동/허브(1F)",
+    "sub": "출근 · 정문 보행로 → 1F 홀",
+    "segs": [
+      "COMMUTE_GATE_TO_FROZEN",
+      "ARR_FROZEN_HALL"
+    ]
+  },
+  {
+    "from": "G",
+    "to": "C",
+    "name": "정문 → 냉장(2F)",
+    "sub": "출근 · 1F 홀 거쳐 계단으로 2F 이동",
+    "segs": [
+      "COMMUTE_GATE_TO_FROZEN",
+      "TRANS_HALL_TO_GATE",
+      "TO_GATE_M12",
+      "FROZEN_TO_COLD",
+      "ARR_COLD"
+    ]
+  },
+  {
+    "from": "G",
+    "to": "S",
+    "name": "정문 → 상온(3F)",
+    "sub": "출근 · 1F 홀 거쳐 엘리베이터로 3F 이동",
+    "segs": [
+      "COMMUTE_GATE_TO_FROZEN",
+      "FROZEN_TO_SANGON",
+      "ARR_SANGON"
+    ]
+  },
+  {
+    "from": "B",
+    "to": "F",
+    "name": "셔틀 하차구역 → 냉동/허브(1F)",
+    "sub": "출근 · 하차장 → 1F 홀",
+    "segs": [
+      "COMMUTE_SHUTTLE_TO_FROZEN",
+      "ARR_FROZEN_HALL"
+    ]
+  },
+  {
+    "from": "B",
+    "to": "C",
+    "name": "셔틀 하차구역 → 냉장(2F)",
+    "sub": "출근 · 1F 홀 거쳐 계단으로 2F 이동",
+    "segs": [
+      "COMMUTE_SHUTTLE_TO_FROZEN",
+      "TRANS_HALL_TO_GATE",
+      "TO_GATE_M12",
+      "FROZEN_TO_COLD",
+      "ARR_COLD"
+    ]
+  },
+  {
+    "from": "B",
+    "to": "S",
+    "name": "셔틀 하차구역 → 상온(3F)",
+    "sub": "출근 · 1F 홀 거쳐 엘리베이터로 3F 이동",
+    "segs": [
+      "COMMUTE_SHUTTLE_TO_FROZEN",
+      "FROZEN_TO_SANGON",
+      "ARR_SANGON"
+    ]
+  }
 ];
 /* === DATA_END === */
 
