@@ -322,7 +322,7 @@
         <div id="lostAltTip">눌러서 이 위치로 시작 ▶</div>
       </div>
     </div>
-    <div id="lostFootNote">※ 사진이 없는 정문·셔틀 시작 지점은 '경로 선택'에서 직접 골라 주세요.</div>
+    <div id="lostFootNote">※ 현재 위치가 잘 잡히지 않으면 '경로 선택'에서 출발지를 직접 골라 주세요.</div>
     <div class="lost-actions">
       <button type="button" id="lostJumpBtn">✓ 이 위치에서 시작 ▶</button>
       <button type="button" id="lostGoStartBtn" class="ghost" style="flex:1;padding:12px 6px;font-size:12.5px">경로 선택</button>
@@ -473,7 +473,7 @@ const TEXTS = {
   "mainTitle": "AR 길안내",
   "startDesc": "시작할 때 카메라·센서 권한 창이 뜨면 모두 '허용'을 눌러 주세요.",
   "step1": "지금 계신 곳 (센터 간 이동)",
-  "step1Commute": "출근 · 외부에서 출발",
+  "step1Commute": "출근 · 셔틀 하차구역(2구역)에서 출발",
   "step2": "가실 곳 (목적지 접수처)",
   "goBtn": "안내 시작 ▶",
   "simLabel": "카메라 없이 체험하기 (시뮬레이션)",
@@ -543,6 +543,46 @@ const PHOTO_META = {
         0.22
       ]
     ]
+  },
+  "b2_58": {
+    "masks": [
+      [
+        0.425,
+        0.27,
+        0.08,
+        0.048
+      ]
+    ]
+  },
+  "b2_101.2": {
+    "masks": [
+      [
+        0.47,
+        0.155,
+        0.065,
+        0.04
+      ]
+    ]
+  },
+  "b2_106.3": {
+    "masks": [
+      [
+        0.435,
+        0.295,
+        0.045,
+        0.025
+      ]
+    ]
+  },
+  "b2_98.4": {
+    "masks": [
+      [
+        0.725,
+        0.02,
+        0.065,
+        0.038
+      ]
+    ]
   }
 };
 
@@ -565,74 +605,104 @@ const CENTERS = {
     "1F",
     "center"
   ],
-  "G": [
-    "정문",
-    "출근",
-    "commute"
-  ],
   "B": [
-    "셔틀 하차구역",
+    "셔틀 하차구역(2구역)",
     "출근",
     "commute"
   ]
 };
 
 const SEGMENTS = {
-  "COMMUTE_GATE_TO_FROZEN": {
-    "title": "정문(출근) → 1F 냉동/허브 접수처 홀",
+  "COMMUTE_SHUTTLE2_TO_SANGON": {
+    "title": "셔틀 하차구역(2구역) → 3F 상온 접수처",
     "steps": [
       {
         "k": "w",
-        "img": "",
+        "img": "b2_10",
         "go": 0,
-        "t": "정문 보행자 통로를 지나 센터 건물 보행로를 따라 직진하세요",
-        "warn": "차량이 드나드는 출입 구간입니다. 반드시 보행자 통로 안쪽으로 이동하세요.",
-        "stepsGoal": 90
+        "t": "2구역 하차 후 앞쪽 검은색 건물 출입구로 직진하세요",
+        "warn": "셔틀버스 및 차량이 이동하는 구역입니다. 도로 무단 보행을 피하고 주변 차량을 확인하며 이동하세요.",
+        "stepsGoal": 25
+      },
+      {
+        "k": "w",
+        "img": "b2_22",
+        "go": 0,
+        "t": "보도블록을 따라 출입구 계단 앞까지 직진하세요",
+        "warn": "",
+        "stepsGoal": 20
+      },
+      {
+        "k": "s",
+        "img": "b2_36",
+        "go": 0,
+        "t": "계단으로 올라가 유리문 앞으로 이동하세요",
+        "warn": "",
+        "stepsGoal": 0
       },
       {
         "k": "d",
-        "img": "17_5",
-        "go": 70,
-        "t": "1층 냉동/허브 주 출입문으로 들어가세요",
+        "img": "b2_42",
+        "go": 0,
+        "t": "오른쪽 유리문('냉·난방중')으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       },
       {
         "k": "w",
-        "img": "17_12",
-        "go": 0,
-        "t": "바닥 유도선을 따라 직진하면 냉동/허브 접수처 홀입니다",
+        "img": "b2_54.7",
+        "go": -70,
+        "t": "1층 로비에서 왼쪽 '1' 엘리베이터 홀로 이동하세요",
         "warn": "",
-        "stepsGoal": 25
-      }
-    ]
-  },
-  "COMMUTE_SHUTTLE_TO_FROZEN": {
-    "title": "셔틀 하차구역(출근) → 1F 냉동/허브 접수처 홀",
-    "steps": [
-      {
-        "k": "w",
-        "img": "",
-        "go": 0,
-        "t": "셔틀 하차 후 보행자 유도선을 따라 1층 출입구까지 직진하세요",
-        "warn": "셔틀버스 및 차량 이동 구역입니다. 보행로 안쪽으로 이동하세요.",
-        "stepsGoal": 75
+        "stepsGoal": 0
       },
       {
-        "k": "d",
-        "img": "17_5",
-        "go": 70,
-        "t": "1층 냉동/허브 큰 출입문으로 들어가세요",
+        "k": "e",
+        "img": "b2_58",
+        "go": 0,
+        "t": "앞쪽 '1' 엘리베이터를 타고 3층으로 올라가세요",
         "warn": "",
         "stepsGoal": 0
       },
       {
         "k": "w",
-        "img": "17_12",
-        "go": 0,
-        "t": "바닥 유도선을 따라 직진하면 냉동/허브 접수처 홀입니다",
+        "img": "e3_1.0",
+        "go": -90,
+        "t": "3층 내려서 안내데스크 쪽 왼쪽으로 돌아가세요",
         "warn": "",
-        "stepsGoal": 25
+        "stepsGoal": 0
+      },
+      {
+        "k": "w",
+        "img": "b2_98.4",
+        "go": -35,
+        "t": "비상구 문 왼쪽 복도 입구로 이동하세요",
+        "warn": "",
+        "stepsGoal": 15
+      },
+      {
+        "k": "w",
+        "img": "b2_101.2",
+        "go": 0,
+        "t": "'상온인력체크' 표지 아래 복도로 직진하세요",
+        "warn": "",
+        "stepsGoal": 15
+      },
+      {
+        "k": "w",
+        "img": "b2_106.3",
+        "go": -45,
+        "t": "표지판 아래 왼쪽 열린 문('상온 접수처')으로 들어가세요",
+        "warn": "",
+        "stepsGoal": 0
+      },
+      {
+        "k": "d",
+        "img": "b2_109",
+        "go": -10,
+        "t": "'상온 접수처' 문으로 들어가세요",
+        "warn": "",
+        "stepsGoal": 0
       }
     ]
   },
@@ -650,7 +720,7 @@ const SEGMENTS = {
       {
         "k": "w",
         "img": "n5_17",
-        "go": -66,
+        "go": -80,
         "t": "벽 앞에서 왼쪽 → 유리문으로",
         "warn": "",
         "stepsGoal": 0
@@ -1138,6 +1208,19 @@ const SEGMENTS = {
         "stepsGoal": 0
       }
     ]
+  },
+  "ARR_SANGON_ZONE2": {
+    "title": "도착: 상온 접수처 (2구역 출발)",
+    "steps": [
+      {
+        "k": "a",
+        "img": "b2_116.4",
+        "go": 0,
+        "t": "상온 접수처(3F) 도착! 안전화를 착용해 주세요 :)",
+        "warn": "",
+        "stepsGoal": 0
+      }
+    ]
   }
 };
 
@@ -1153,8 +1236,7 @@ const ROUTE_DEFS = [
     ],
     "hiddenSteps": [
       "SANGON_TO_FROZEN#4",
-      "SANGON_TO_FROZEN#6",
-      "SANGON_TO_FROZEN#10"
+      "SANGON_TO_FROZEN#6"
     ]
   },
   {
@@ -1172,7 +1254,6 @@ const ROUTE_DEFS = [
     "hiddenSteps": [
       "SANGON_TO_FROZEN#4",
       "SANGON_TO_FROZEN#6",
-      "SANGON_TO_FROZEN#10",
       "TO_GATE_M12#0",
       "FROZEN_TO_COLD#1",
       "FROZEN_TO_COLD#5"
@@ -1241,79 +1322,13 @@ const ROUTE_DEFS = [
     ]
   },
   {
-    "from": "G",
-    "to": "F",
-    "name": "정문 → 냉동/허브(1F)",
-    "sub": "출근 · 정문 보행로 → 1F 홀",
-    "segs": [
-      "COMMUTE_GATE_TO_FROZEN",
-      "ARR_FROZEN_HALL"
-    ]
-  },
-  {
-    "from": "G",
-    "to": "C",
-    "name": "정문 → 냉장(2F)",
-    "sub": "출근 · 1F 홀 거쳐 계단으로 2F 이동",
-    "segs": [
-      "COMMUTE_GATE_TO_FROZEN",
-      "TRANS_HALL_TO_GATE",
-      "TO_GATE_M12",
-      "FROZEN_TO_COLD",
-      "ARR_COLD"
-    ]
-  },
-  {
-    "from": "G",
-    "to": "S",
-    "name": "정문 → 상온(3F)",
-    "sub": "출근 · 1F 홀 거쳐 엘리베이터로 3F 이동",
-    "segs": [
-      "COMMUTE_GATE_TO_FROZEN",
-      "FROZEN_TO_SANGON",
-      "ARR_SANGON"
-    ],
-    "hiddenSteps": [
-      "FROZEN_TO_SANGON#10",
-      "FROZEN_TO_SANGON#12"
-    ]
-  },
-  {
-    "from": "B",
-    "to": "F",
-    "name": "셔틀 하차구역 → 냉동/허브(1F)",
-    "sub": "출근 · 하차장 → 1F 홀",
-    "segs": [
-      "COMMUTE_SHUTTLE_TO_FROZEN",
-      "ARR_FROZEN_HALL"
-    ]
-  },
-  {
-    "from": "B",
-    "to": "C",
-    "name": "셔틀 하차구역 → 냉장(2F)",
-    "sub": "출근 · 1F 홀 거쳐 계단으로 2F 이동",
-    "segs": [
-      "COMMUTE_SHUTTLE_TO_FROZEN",
-      "TRANS_HALL_TO_GATE",
-      "TO_GATE_M12",
-      "FROZEN_TO_COLD",
-      "ARR_COLD"
-    ]
-  },
-  {
     "from": "B",
     "to": "S",
-    "name": "셔틀 하차구역 → 상온(3F)",
-    "sub": "출근 · 1F 홀 거쳐 엘리베이터로 3F 이동",
+    "name": "셔틀 하차구역(2구역) → 상온(3F)",
+    "sub": "출근 · 2구역 하차 → 1F 출입구 → 엘리베이터 3F",
     "segs": [
-      "COMMUTE_SHUTTLE_TO_FROZEN",
-      "FROZEN_TO_SANGON",
-      "ARR_SANGON"
-    ],
-    "hiddenSteps": [
-      "FROZEN_TO_SANGON#10",
-      "FROZEN_TO_SANGON#12"
+      "COMMUTE_SHUTTLE2_TO_SANGON",
+      "ARR_SANGON_ZONE2"
     ]
   }
 ];
