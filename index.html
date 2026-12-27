@@ -466,7 +466,7 @@ const CONFIG = {
   "AUTO_BRIGHT_ON": true,
   "AUTO_BRIGHT_TH": 90,
   "AUTO_BRIGHT_TARGET": 128,
-  "AUTO_BRIGHT_MAX_GAIN": 4.0,
+  "AUTO_BRIGHT_MAX_GAIN": 4,
   "AUTO_BRIGHT_MIN_MEAN": 8
 };
 
@@ -626,7 +626,7 @@ const SEGMENTS = {
         "img": "b2_10",
         "go": 0,
         "t": "2구역 하차 후 앞쪽 검은색 건물 출입구로 직진하세요",
-        "warn": "셔틀버스 및 차량이 이동하는 구역입니다. 도로 무단 보행을 피하고 주변 차량을 확인하며 이동하세요.",
+        "warn": "셔틀버스 및 차량이 이동하는 구역입니다. 주변 차량을 확인하며 이동하세요.",
         "stepsGoal": 25
       },
       {
@@ -649,7 +649,7 @@ const SEGMENTS = {
         "k": "d",
         "img": "b2_42",
         "go": 0,
-        "t": "오른쪽 유리문('냉·난방중')으로 들어가세요",
+        "t": "오른쪽 유리문으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -657,7 +657,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b2_54.7",
         "go": -70,
-        "t": "1층 로비에서 왼쪽 '1' 엘리베이터 홀로 이동하세요",
+        "t": "1층 로비에서 왼쪽 엘리베이터 홀로 이동하세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -665,7 +665,7 @@ const SEGMENTS = {
         "k": "e",
         "img": "b2_58",
         "go": 0,
-        "t": "앞쪽 '1' 엘리베이터를 타고 3층으로 올라가세요",
+        "t": "엘리베이터를 타고 3층으로 올라가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -681,7 +681,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b2_98.4",
         "go": -35,
-        "t": "비상구 문 왼쪽 복도 입구로 이동하세요",
+        "t": "3층에 내려서 안내데스크 왼쪽 복도로 이동하세요",
         "warn": "",
         "stepsGoal": 15
       },
@@ -705,7 +705,7 @@ const SEGMENTS = {
         "k": "d",
         "img": "b2_109",
         "go": -10,
-        "t": "'상온 접수처' 문으로 들어가세요",
+        "t": "왼쪽 '상온 접수처' 문으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       }
@@ -1334,6 +1334,13 @@ const ROUTE_DEFS = [
     "segs": [
       "COMMUTE_SHUTTLE2_TO_SANGON",
       "ARR_SANGON_ZONE2"
+    ],
+    "hiddenSteps": [
+      "COMMUTE_SHUTTLE2_TO_SANGON#1",
+      "COMMUTE_SHUTTLE2_TO_SANGON#2",
+      "COMMUTE_SHUTTLE2_TO_SANGON#6",
+      "COMMUTE_SHUTTLE2_TO_SANGON#8",
+      "COMMUTE_SHUTTLE2_TO_SANGON#9"
     ]
   }
 ];
