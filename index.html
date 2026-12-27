@@ -2523,6 +2523,7 @@ function loadFeat(k){
 let cands=[], hitJ=-1, hitN=0, lastMatchT=0, camOn=false, busy=false;
 function prepareMatch(){
   cands=[]; hitJ=-1; hitN=0;
+  if(route.steps[cur]&&route.steps[cur].img) loadFeat(route.steps[cur].img);
   for(let j=cur+1;j<=Math.min(route.steps.length-1,cur+CONFIG.LOOKAHEAD);j++){
     const s=route.steps[j];
     if(s.img) cands.push(j);
@@ -2563,7 +2564,7 @@ async function checkMatch(){
       }
     }
 
-    let loadedAny = false, missingImgKey = "", bestTh = CONFIG.MATCH_TH, bestM = 0, bestRatio = -1;
+    let loadedAny = false, missingImgKey = "", bestTh = CONFIG.MATCH_TH, bestM = 0, bestRatio = -1, winScore = -1;
     for(const j of cands){
       const imgKey = route.steps[j].img;
       const B=await loadFeat(imgKey);
@@ -2578,7 +2579,16 @@ async function checkMatch(){
       if(ratio > bestRatio || (ratio === bestRatio && (res.inl > best || (res.inl === best && res.m > bestM)))){
         bestRatio = ratio; best = res.inl; bestTh = th; bestM = res.m;
       }
-      if(res.inl>=th) { J=j; winModel=res.model; }
+      // 기준을 넘은 지점이 여러 곳이면 가장 잘 맞는 지점을 고름 (점수가 같으면 가까운 단계)
+      const score = res.inl / getRoiScaleFactor(imgKey);
+      if(res.inl>=th && score>winScore) { J=j; winModel=res.model; winScore=score; }
+    }
+    // 지금 단계의 사진이 더 잘 맞으면 아직 이 지점에 있는 것이므로 넘어가지 않음
+    let heldByCur = false;
+    if(J>0 && route.steps[myCur].img){
+      const curKey = route.steps[myCur].img;
+      const C = await loadFeat(curKey);
+      if(cur===myCur && C && C.length && matchScore(A,C).inl / getRoiScaleFactor(curKey) > winScore) { J=-1; winModel=null; heldByCur=true; }
     }
     if(cur!==myCur) return;
     if (cands.length) {
@@ -2588,7 +2598,8 @@ async function checkMatch(){
         $("meterTxt").textContent = `⚠ 다음 사진(${CONFIG.PHOTO_PREFIX}${missingImgKey}${CONFIG.PHOTO_EXT}) 로드 실패 — 파일 경로 확인 필요`;
         return;
       }
-      const pct=Math.min(100,Math.round(Math.max(0, bestRatio)*100));
+      const rawPct=Math.min(100,Math.round(Math.max(0, bestRatio)*100));
+      const pct=heldByCur ? Math.min(45, rawPct) : rawPct;
       $("meter").firstElementChild.style.width=pct+"%";
       $("meter").classList.toggle("hit",J>0);
       $("nextBtn").classList.toggle("pulse", pct>=55 && cur<route.steps.length-1);
