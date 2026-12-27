@@ -1928,7 +1928,7 @@ function renderToButtons(visTargets) {
     b.type = "button";
     b.className = "to-card";
     b.dataset.k = r.to;
-    b.innerHTML = `<b>${info[1]}</b><span class="to-name">${info[0]} 접수처</span><span class="to-meta">${r.steps.length}단계${hasWarn ? " · ⚠ 주의" : ""}</span>`;
+    b.innerHTML = `<b>${info[1]}</b><span class="to-name">${info[0]} 접수처</span>${hasWarn ? `<span class="to-meta">⚠ 차량 주의</span>` : ""}`;
     b.onclick = () => selectTargetRoute(i);
     listEl.appendChild(b);
   });
@@ -1968,7 +1968,7 @@ function selectTargetRoute(i) {
   }
   const hasWarn = r.steps.some(s => s.warn);
   $("goWarnNotice").style.display = hasWarn ? "block" : "none";
-  $("goSub").innerHTML=`<b>${r.name}</b> · 총 ${r.steps.length}단계<br>${getCleanSub(r.sub)}${firstImg ? "<br>위 사진과 같은 장면을 바라본 뒤 시작하세요." : ""}`;
+  $("goSub").innerHTML=`<b>${r.name}</b><br>${getCleanSub(r.sub)}${firstImg ? "<br>위 사진과 같은 장면을 바라본 뒤 시작하세요." : ""}`;
   $("goBox").style.display="flex";
   if (qrFocusMode !== "direct") {
     setTimeout(() => $("goBox").scrollIntoView({behavior:"smooth",block:"nearest"}), 40);
@@ -2000,7 +2000,7 @@ commuteRoutesList.forEach(({ r, i }) => {
         ${hasWarn ? `<span class="cr-warn">⚠ 차량 주의</span>` : ""}
       </div>
       <div class="cr-title">${getCommuteRouteTitle(r)}</div>
-      <div class="cr-sub">${getCleanSub(r.sub)} · ${r.steps.length}단계</div>
+      <div class="cr-sub">${getCleanSub(r.sub)}</div>
     </div>
     <span class="cr-chev">›</span>
   `;
@@ -2228,7 +2228,7 @@ function showStep(autoBaseOffsetDeg = 0){
   tiltDownSince = 0;
   setSafeScreen(false);
 
-  $("routeName").textContent=`${route.name} · ${cur+1}/${n}`;
+  $("routeName").textContent = calibMode ? `${route.name} · ${cur+1}/${n}` : route.name;
   $("title").textContent=st.t;
   $("progress").firstElementChild.style.width=((cur+1)/n*100)+"%";
   $("prev").style.visibility=cur?"visible":"hidden";
@@ -2773,9 +2773,10 @@ function applyRecoveryChoice(cand, labelPrefix = "✓ 위치 확인!") {
   showStep(offsetDeg);
   if (navigator.vibrate) navigator.vibrate([65, 35, 65]);
   const corrNote = Math.abs(offsetDeg) >= 6 ? ` · 정면 ${offsetDeg > 0 ? "+" : ""}${Math.round(offsetDeg)}° 보정` : "";
+  const stepTag = calibMode ? ` (${cur + 1}/${route.steps.length}단계)` : "";
   const msg = changedRoute
-    ? `${labelPrefix} '${route.name}' (${cur + 1}/${route.steps.length}단계)${corrNote}`
-    : `${labelPrefix} ${cur + 1}/${route.steps.length}단계에서 시작합니다${corrNote}`;
+    ? `${labelPrefix} '${route.name}'${stepTag}${corrNote}`
+    : (calibMode ? `${labelPrefix} ${cur + 1}/${route.steps.length}단계에서 시작합니다${corrNote}` : `${labelPrefix} 현재 위치에서 시작합니다${corrNote}`);
   toast(msg, false);
 }
 
@@ -2785,7 +2786,7 @@ function showMidConfirmCard(result) {
   if (!top1) return;
   midConfirmCand = top1;
   $("midConfirmTitle").textContent = ambiguous ? "📍 비슷한 위치가 2곳 있어요" : "📍 중간 지점이 감지되었습니다";
-  $("midConfirmSub").textContent = ambiguous ? "맞는 사진의 단계를 눌러 주세요" : "맞으면 '여기서 시작'을 눌러 주세요";
+  $("midConfirmSub").textContent = ambiguous ? "맞는 사진을 눌러 주세요" : "맞으면 '여기서 시작'을 눌러 주세요";
 
   const list = $("midConfirmList");
   list.innerHTML = "";
@@ -2796,9 +2797,9 @@ function showMidConfirmCard(result) {
     row.innerHTML = `
       <img alt="">
       <div class="mc-info">
-        <div class="mc-meta">${choices.length > 1 ? `${i + 1}순위 · ` : ""}${c.sIdx + 1}/${c.totalSteps}단계 · 일치도 ${c.pct}%</div>
+        <div class="mc-meta">${choices.length > 1 ? `${i + 1}순위 · ` : ""}${calibMode ? `${c.sIdx + 1}/${c.totalSteps}단계 · ` : ""}일치도 ${c.pct}%</div>
         <div class="mc-txt">${c.t}</div>
-        ${choices.length > 1 ? `<div class="mc-pick">눌러서 ${c.sIdx + 1}단계부터 시작 ▶</div>` : ""}
+        ${choices.length > 1 ? `<div class="mc-pick">${calibMode ? `눌러서 ${c.sIdx + 1}단계부터 시작 ▶` : "눌러서 이 위치부터 시작 ▶"}</div>` : ""}
       </div>`;
     setImgWithFallback(row.querySelector("img"), c.img);
     row.onclick = () => applyRecoveryChoice(c, "✓ 중간 지점 시작!");
@@ -2806,7 +2807,7 @@ function showMidConfirmCard(result) {
   });
 
   $("midConfirmGoBtn").style.display = ambiguous ? "none" : "inline-block";
-  $("midConfirmGoBtn").textContent = `✓ ${top1.sIdx + 1}단계에서 시작 ▶`;
+  $("midConfirmGoBtn").textContent = calibMode ? `✓ ${top1.sIdx + 1}단계에서 시작 ▶` : "✓ 여기서 시작 ▶";
   $("midConfirmCard").style.display = "block";
   if (navigator.vibrate) navigator.vibrate([40, 25, 40]);
 }
@@ -2972,19 +2973,21 @@ async function checkLostMatch() {
       lostBestCand = top1;
       $("lostCandImg").style.display = "block";
       setImgWithFallback($("lostCandImg"), top1.img);
-      $("lostCandRoute").textContent = `${top1.routeName} · ${top1.sIdx + 1}/${top1.totalSteps}단계 (일치도 ${top1.pct}%)`;
+      const t1Step = calibMode ? ` · ${top1.sIdx + 1}/${top1.totalSteps}단계` : "";
+      $("lostCandRoute").textContent = `${top1.routeName}${t1Step} (일치도 ${top1.pct}%)`;
       $("lostCandTitle").textContent = top1.t;
       $("lostJumpBtn").style.display = "block";
       $("lostJumpBtn").textContent = confident
-        ? `✓ ${top1.sIdx + 1}단계에서 시작 ▶`
-        : (ambiguous ? `1순위(${top1.sIdx + 1}단계)로 시작 ▶` : "이 사진이 맞다면 시작 ▶");
+        ? (calibMode ? `✓ ${top1.sIdx + 1}단계에서 시작 ▶` : "✓ 이 위치에서 시작 ▶")
+        : (ambiguous ? (calibMode ? `1순위(${top1.sIdx + 1}단계)로 시작 ▶` : "1순위 위치로 시작 ▶") : "이 사진이 맞다면 시작 ▶");
     }
 
     if (ambiguous && top2) {
       lostAltCand = top2;
       $("lostAltBox").style.display = "flex";
       setImgWithFallback($("lostAltImg"), top2.img);
-      $("lostAltRoute").textContent = `2순위 · ${top2.routeName} · ${top2.sIdx + 1}/${top2.totalSteps}단계 (일치도 ${top2.pct}%)`;
+      const t2Step = calibMode ? ` · ${top2.sIdx + 1}/${top2.totalSteps}단계` : "";
+      $("lostAltRoute").textContent = `2순위 · ${top2.routeName}${t2Step} (일치도 ${top2.pct}%)`;
       $("lostAltTitle").textContent = top2.t;
       $("lostStatusTxt").textContent = "⚠ 비슷한 위치가 2곳 있어요. 실제 눈앞과 같은 사진을 눌러 시작하세요.";
     } else {
@@ -3224,6 +3227,7 @@ $("calibToggleBtn").onclick = () => {
   calibMode = !calibMode;
   if (calibMode) cancelAutoStartScan();
   syncToggleBtns();
+  if (route) $("routeName").textContent = calibMode ? `${route.name} · ${cur+1}/${route.steps.length}` : route.name;
   if (calibMode && route) showStep(0);
 };
 
@@ -3391,7 +3395,7 @@ function jumpTo(j, byAuto, matchModel = null){
     undoTo=from;
     if(navigator.vibrate) navigator.vibrate(60);
     const corrNote = Math.abs(offsetDeg) >= 6 ? ` (정면 각도 ${offsetDeg > 0 ? "+" : ""}${Math.round(offsetDeg)}° 자동 보정)` : "";
-    toast((j-from>1 ? `✓ 지금 위치를 찾아 ${j-from}단계 앞으로 이동했어요` : "✓ 다음 지점 확인! 이동합니다") + corrNote, true);
+    toast((j-from>1 ? (calibMode ? `✓ 지금 위치를 찾아 ${j-from}단계 앞으로 이동했어요` : "✓ 지금 위치를 찾아 안내를 갱신했어요") : "✓ 다음 지점 확인! 이동합니다") + corrNote, true);
   }
 }
 $("undo").onclick=()=>{ const to = undoTo!=null ? undoTo : cur-1; if(to>=0){cur=to; undoTo=null; showStep(0); $("toast").style.display="none";} };
@@ -3521,12 +3525,13 @@ loadCalibFromStorage();
     if (safeStep > 0) {
       pendingStartStep = safeStep;
       pendingExplicitStep = true;
-      $("goSub").innerHTML = `<b>${ROUTES[idx].name}</b> · ${safeStep + 1}/${ROUTES[idx].steps.length}단계에서 시작<br>중간 거점 QR이 인식되었습니다. 바로 출발하세요.`;
+      const stepLabel = calibMode ? ` · ${safeStep + 1}/${ROUTES[idx].steps.length}단계에서 시작` : " · 중간 위치에서 시작";
+      $("goSub").innerHTML = `<b>${ROUTES[idx].name}</b>${stepLabel}<br>중간 거점 QR이 인식되었습니다. 바로 출발하세요.`;
     }
     const cInfo = CENTERS[ROUTES[idx].from];
     if (cInfo) {
       $("qrBanner").style.display = "block";
-      const stepNote = safeStep > 0 ? ` (${safeStep + 1}단계부터)` : "";
+      const stepNote = safeStep > 0 ? (calibMode ? ` (${safeStep + 1}단계부터)` : " (중간 위치)") : "";
       $("qrBanner").innerHTML = `📍 현장 QR 경로: <b>${ROUTES[idx].name}${stepNote}</b>`;
     }
     if (wantSim) enter(idx, safeStep, { explicitStep: safeStep > 0 });
