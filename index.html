@@ -524,7 +524,21 @@ const TEXTS = {
    - roi: [x, y, w, h] (0~1 비율, 유리문 반사 등을 피해 고정 표지판·기둥만 인식할 때 사용)
    - masks: [[x, y, w, h], ...] (보안 모자이크 처리한 영역을 특징점 매칭에서 자동 제외)
    ══════════════════════════════════════════════════════════ */
-const PHOTO_META = {};
+const PHOTO_META = {
+  "m10_112": {
+    "roi": [0.05, 0.0, 0.90, 0.85],
+    "masks": [
+      [0.706, 0.618, 0.103, 0.112]
+    ]
+  },
+  "m11_57": {
+    "roi": [0.0, 0.0, 1.0, 0.59],
+    "masks": [
+      [0.355, 0.34, 0.375, 0.16],
+      [0.60, 0.39, 0.40, 0.22]
+    ]
+  }
+};
 
 /* ══════════════════════════════════════════════════════════
    [PART 3] 출발지/센터(CENTERS) · 구간(SEGMENTS) · 경로(ROUTE_DEFS) 데이터
@@ -606,10 +620,10 @@ const SEGMENTS = {
       { k: "w", img: "m10_90", go: 70, t: "복도 끝 오른쪽 → 게이트", warn: "", stepsGoal: 0 },
       { k: "d", img: "m10_96", go: 0, t: "게이트 통과", warn: "", stepsGoal: 0 },
       { k: "d", img: "m10_104.5", go: -70, t: "왼쪽으로 돌아 문 통과", warn: "", stepsGoal: 0 },
-      { k: "e", img: "m10_112", go: 70, t: "오른쪽 엘리베이터 타고 3층으로", warn: "", stepsGoal: 0 },
+      { k: "e", img: "m10_112", go: 0, t: "앞쪽 '1' 엘리베이터 타고 3층으로", warn: "", stepsGoal: 0 },
       { k: "w", img: "m11_33.5", go: 0, t: "3층 내려서 왼쪽 → 회색 양문까지", warn: "", stepsGoal: 0 },
       { k: "s", img: "m11_41", go: 0, t: "양문 열고 계단 내려가 왼쪽 흰 선으로", warn: "트럭·지게차가 다니는 도크 구역입니다. 흰 선 보행로 안으로만 걷고 주변 차량을 주의하세요.", stepsGoal: 30 },
-      { k: "w", img: "m11_57", go: -87, t: "흰·빨간 보행로 따라 직진 (약 1분 30초)", warn: "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 110 },
+      { k: "w", img: "m11_57", go: 0, t: "흰·빨간 보행로 따라 직진 (약 1분 30초)", warn: "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 110 },
       { k: "w", img: "m11_104", go: 0, t: "흰 선 보행로 계속 직진", warn: "트럭·지게차가 다니는 도크 구역입니다. 보행로 안쪽으로 이동하세요.", stepsGoal: 55 },
       { k: "s", img: "m11_140", go: -2, t: "정면 계단으로 올라가세요", warn: "", stepsGoal: 20 },
       { k: "d", img: "m11_150", go: -81, t: "왼쪽 앞 유리문 들어가 복도 직진", warn: "", stepsGoal: 0 },
@@ -696,15 +710,21 @@ const ROUTE_DEFS = [
 const ORIG_SEGMENTS = JSON.parse(JSON.stringify(SEGMENTS));
 const CALIB_STORAGE_KEY = "kurly_ar_calib_v1";
 const EXCLUDED_SET = new Set(CONFIG.EXCLUDE_PHOTOS || []);
-const ROUTES = ROUTE_DEFS.map(r => ({
-  ...r,
-  steps: r.segs.flatMap(segId => (SEGMENTS[segId] ? SEGMENTS[segId].steps.map((s, idx) => ({
+const ROUTES = ROUTE_DEFS.map(r => {
+  const hiddenSet = new Set(Array.isArray(r.hiddenSteps) ? r.hiddenSteps : []);
+  const allSteps = r.segs.flatMap(segId => (SEGMENTS[segId] ? SEGMENTS[segId].steps.map((s, idx) => ({
     ...s,
     _segId: segId,
     _segStepIdx: idx,
     img: EXCLUDED_SET.has(s.img) ? "" : s.img
-  })) : []))
-}));
+  })) : []));
+  const visibleSteps = allSteps.filter(s => !s.hidden && !hiddenSet.has(`${s._segId}#${s._segStepIdx}`));
+  return {
+    ...r,
+    hidden: !!r.hidden,
+    steps: visibleSteps.length ? visibleSteps : allSteps
+  };
+});
 
 // CSS 변수 동기화
 document.documentElement.style.setProperty("--ghost-opacity", CONFIG.GHOST_OPACITY);
@@ -817,7 +837,7 @@ function selectFromCenter(k) {
   if (!CENTERS[k]) return;
   pickFrom=k; pickRoute=null; markAllFrom(k);
   $("toList").innerHTML=""; $("goBox").style.display="none"; $("toBox").style.display="block";
-  ROUTES.forEach((r,i)=>{ if(r.from===k) ctrBtn(r.to,"toList",()=>selectTargetRoute(i)); });
+  ROUTES.forEach((r,i)=>{ if(r.from===k && !r.hidden) ctrBtn(r.to,"toList",()=>selectTargetRoute(i)); });
 }
 function selectTargetRoute(i) {
   const r = ROUTES[i];
@@ -843,22 +863,32 @@ function selectTargetRoute(i) {
   $("goBox").style.display="flex"; $("goBox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-let hasCommuteCenters = false;
+let hasCenterRoutes = false, hasCommuteRoutes = false;
 Object.keys(CENTERS).forEach(k => {
+  const hasVisibleFrom = ROUTES.some(r => r.from === k && !r.hidden);
+  if (!hasVisibleFrom) return;
   const isCommute = CENTERS[k][2] === "commute";
-  if (isCommute) hasCommuteCenters = true;
+  if (isCommute) hasCommuteRoutes = true; else hasCenterRoutes = true;
   ctrBtn(k, isCommute ? "commuteFromList" : "fromList", () => selectFromCenter(k));
 });
-if (!hasCommuteCenters) {
+if (!hasCommuteRoutes) {
   $("commuteSecLabel").style.display = "none";
   $("commuteFromList").style.display = "none";
 }
+if (!hasCenterRoutes && !hasCommuteRoutes) {
+  $("fromList").style.display = "block";
+  $("fromList").innerHTML = `<div style="padding:14px 12px;background:#f7f0fa;border:1px dashed #c9a1df;border-radius:12px;font-size:13px;color:#5f0080;text-align:center;line-height:1.45">현재 공개된 이동 노선이 없습니다.<br>동선 편집기에서 노선 숨김을 해제해 주세요.</div>`;
+} else if (!hasCenterRoutes) {
+  $("fromList").style.display = "none";
+}
 // 출발지 모름 → 목적지만 선택 버튼 렌더링 (Option 2)
+let hasDestQuick = false;
 Object.keys(CENTERS).forEach(k => {
   if (CENTERS[k][2] === "commute") return;
   const info = CENTERS[k];
-  const hasRoutes = ROUTES.some(r => r.to === k);
+  const hasRoutes = ROUTES.some(r => r.to === k && !r.hidden);
   if (!hasRoutes) return;
+  hasDestQuick = true;
   const b = document.createElement("button");
   b.type = "button";
   b.className = "dq-btn";
@@ -867,6 +897,7 @@ Object.keys(CENTERS).forEach(k => {
   b.onclick = () => startByDestination(k);
   $("destQuickList").appendChild(b);
 });
+if (!hasDestQuick) $("destQuickBox").style.display = "none";
 $("goBtn").onclick=()=>{ if(pickRoute!=null){ const s=pendingStartStep, exp=pendingExplicitStep; pendingStartStep=0; pendingExplicitStep=false; enter(pickRoute, s, { explicitStep: exp }); } };
 
 // 방향 센서 & 걸음 수 모션 센서
@@ -1420,7 +1451,7 @@ function getCandidatePoolFor(scope, opts = {}) {
     const targetTo = opts.targetTo || lostTargetTo || (route ? route.to : "");
     // 센터 간(S/C/F) 최단 경로 우선, 출근 경로(G/B)는 뒤로 → 공유 사진은 가장 짧고 직관적인 경로로 연결
     routeOrder = ROUTES.map((r, i) => ({ r, i }))
-      .filter(({ r }) => r.to === targetTo)
+      .filter(({ r }) => r.to === targetTo && !r.hidden)
       .sort((a, b) => {
         const ca = (CENTERS[a.r.from] && CENTERS[a.r.from][2] === "commute") ? 1 : 0;
         const cb = (CENTERS[b.r.from] && CENTERS[b.r.from][2] === "commute") ? 1 : 0;
@@ -1430,6 +1461,7 @@ function getCandidatePoolFor(scope, opts = {}) {
       .map(x => x.i);
   } else {
     routeOrder = ROUTES.map((r, i) => ({ r, i }))
+      .filter(({ r, i }) => !r.hidden || i === routeIdx)
       .sort((a, b) => {
         if (a.i === routeIdx) return -1;
         if (b.i === routeIdx) return 1;
@@ -1614,8 +1646,8 @@ async function runAutoMidScan(liveA) {
 // 옵션 2: 출발지 모름 → 목적지(to)만 골라 카메라 위치 자동 찾기 시작
 async function startByDestination(toKey) {
   if (!CENTERS[toKey]) return;
-  const fallbackIdx = ROUTES.findIndex(r => r.to === toKey && CENTERS[r.from][2] !== "commute");
-  const idx = fallbackIdx >= 0 ? fallbackIdx : ROUTES.findIndex(r => r.to === toKey);
+  const fallbackIdx = ROUTES.findIndex(r => r.to === toKey && !r.hidden && CENTERS[r.from][2] !== "commute");
+  const idx = fallbackIdx >= 0 ? fallbackIdx : ROUTES.findIndex(r => r.to === toKey && !r.hidden);
   if (idx < 0) return;
   lostTargetTo = toKey;
   lostScope = "dest";
@@ -2209,7 +2241,10 @@ loadCalibFromStorage();
   if (rParam !== null && ROUTES[+rParam]) idx = +rParam;
   else if (from && to) idx = ROUTES.findIndex(r => r.from === from && r.to === to);
 
-  if (idx >= 0) {
+  if (idx >= 0 && ROUTES[idx].hidden) {
+    $("qrBanner").style.display = "block";
+    $("qrBanner").innerHTML = `🙈 현재 숨겨졌거나 준비 중인 노선입니다: <b>${ROUTES[idx].name}</b><br>아래 목록에서 현재 이용 가능한 노선을 선택해 주세요.`;
+  } else if (idx >= 0) {
     const safeStep = Math.max(0, Math.min(ROUTES[idx].steps.length - 1, step));
     selectFromCenter(ROUTES[idx].from);
     selectTargetRoute(idx);
@@ -2227,18 +2262,28 @@ loadCalibFromStorage();
     if (q.get("sim") === "1") enter(idx, safeStep, { explicitStep: safeStep > 0 });
   } else if (from && CENTERS[from]) {
     // 출발지만 지정된 현장 QR (?from=S, ?from=G, ?from=B 등)
-    selectFromCenter(from);
     const cInfo = CENTERS[from];
+    const hasFromVis = ROUTES.some(r => r.from === from && !r.hidden);
     $("qrBanner").style.display = "block";
-    $("qrBanner").innerHTML = `📍 현재 출발지 자동 선택됨: <b>${cInfo[1]} ${cInfo[0]}</b><br>아래 <b>'2. 가실 곳'</b>만 누르면 바로 안내를 시작할 수 있습니다.`;
-    setTimeout(() => $("toBox").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+    if (!hasFromVis) {
+      $("qrBanner").innerHTML = `🙈 <b>${cInfo[1]} ${cInfo[0]}</b>에서 출발하는 공개 노선이 현재 없습니다.<br>아래에서 다른 출발지를 선택해 주세요.`;
+    } else {
+      selectFromCenter(from);
+      $("qrBanner").innerHTML = `📍 현재 출발지 자동 선택됨: <b>${cInfo[1]} ${cInfo[0]}</b><br>아래 <b>'2. 가실 곳'</b>만 누르면 바로 안내를 시작할 수 있습니다.`;
+      setTimeout(() => $("toBox").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+    }
   } else if (to && CENTERS[to] && CENTERS[to][2] !== "commute") {
     // 목적지만 지정된 현장 QR (?to=S, ?to=C, ?to=F — 출발지 모를 때 위치 자동 찾기)
     const cInfo = CENTERS[to];
-    [...$("destQuickList").children].forEach(b => b.classList.toggle("on", b.dataset.k === to));
+    const hasToVis = ROUTES.some(r => r.to === to && !r.hidden);
     $("qrBanner").style.display = "block";
-    $("qrBanner").innerHTML = `📍 목적지 QR 선택됨: <b>${cInfo[1]} ${cInfo[0]}</b><br>아래 강조된 <b>'${cInfo[1]} ${cInfo[0]} 가기'</b> 버튼을 누르고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.`;
-    setTimeout(() => $("destQuickBox").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+    if (!hasToVis) {
+      $("qrBanner").innerHTML = `🙈 <b>${cInfo[1]} ${cInfo[0]}</b>(으)로 가는 공개 노선이 현재 없습니다.<br>아래에서 다른 목적지를 선택해 주세요.`;
+    } else {
+      [...$("destQuickList").children].forEach(b => b.classList.toggle("on", b.dataset.k === to));
+      $("qrBanner").innerHTML = `📍 목적지 QR 선택됨: <b>${cInfo[1]} ${cInfo[0]}</b><br>아래 강조된 <b>'${cInfo[1]} ${cInfo[0]} 가기'</b> 버튼을 누르고 주변을 비추면 현재 위치를 자동으로 찾아 시작합니다.`;
+      setTimeout(() => $("destQuickBox").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+    }
   }
 })();
 </script>
