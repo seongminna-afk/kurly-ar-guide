@@ -1204,7 +1204,8 @@ const SEGMENTS = {
         "go": -95,
         "t": "홀 안 왼쪽 → 냉장 접수처",
         "warn": "",
-        "stepsGoal": 0
+        "stepsGoal": 0,
+        "hidden": true
       }
     ]
   },
@@ -1296,7 +1297,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b4_30.5",
         "go": -65,
-        "t": "EXIT 앞 왼쪽 횡단보도를 건너 건물 벽면으로 가세요",
+        "t": "왼쪽 횡단보도를 건너 건물 벽면으로 가세요",
         "warn": "차량 출차(EXIT) 구간입니다. 좌우 차량을 확인하고 횡단보도로 건너세요.",
         "stepsGoal": 12
       },
@@ -1304,7 +1305,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b4_34",
         "go": 0,
-        "t": "횡단보도를 건너 앞쪽 '옥외소화전'까지 직진하세요",
+        "t": "왼쪽 횡단보도를 건너 '옥외소화전'까지 직진하세요",
         "warn": "차량 통행 도로입니다. 주변 차량을 확인하며 건너세요.",
         "stepsGoal": 10
       },
@@ -1328,7 +1329,7 @@ const SEGMENTS = {
         "k": "w",
         "img": "b4_58",
         "go": -80,
-        "t": "건물 모서리 끝에서 왼쪽으로 돌아 진입하세요",
+        "t": "건물 모서리 끝에서 왼쪽으로 돌아주세요.",
         "warn": "차량 진출입 구간입니다. 주변 차량을 확인하며 진입하세요.",
         "stepsGoal": 0
       },
@@ -1338,13 +1339,14 @@ const SEGMENTS = {
         "go": -85,
         "t": "노란 '로지스틱스' 기기 왼쪽 계단으로 올라가세요",
         "warn": "차량 진출입로입니다. 진입·출차 차량을 주의하세요.",
-        "stepsGoal": 0
+        "stepsGoal": 0,
+        "hidden": true
       },
       {
         "k": "s",
         "img": "b4_67.7",
         "go": 0,
-        "t": "'A동' 계단으로 올라가 출입문으로 들어가세요",
+        "t": "왼쪽 'A동' 계단으로 올라가 출입문으로 들어가세요",
         "warn": "",
         "stepsGoal": 0
       },
@@ -1354,7 +1356,8 @@ const SEGMENTS = {
         "go": -75,
         "t": "문 안으로 들어가 왼쪽 복도로 도세요",
         "warn": "",
-        "stepsGoal": 0
+        "stepsGoal": 0,
+        "hidden": true
       },
       {
         "k": "w",
@@ -1455,8 +1458,7 @@ const ROUTE_DEFS = [
     ],
     "hiddenSteps": [
       "TO_GATE_M12#0",
-      "FROZEN_TO_COLD#1",
-      "FROZEN_TO_COLD#7"
+      "FROZEN_TO_COLD#1"
     ]
   },
   {
@@ -1510,7 +1512,8 @@ const ROUTE_DEFS = [
       "SANGON_TO_FROZEN#5",
       "SANGON_TO_FROZEN#6",
       "SANGON_TO_FROZEN#7",
-      "SANGON_TO_FROZEN#8"
+      "SANGON_TO_FROZEN#8",
+      "COMMUTE_SHUTTLE4_TO_GATE#2"
     ]
   },
   {
