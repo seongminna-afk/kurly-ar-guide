@@ -732,6 +732,30 @@ const PHOTO_META = {
         0.1
       ]
     ]
+  },
+  "n9_20": {
+    "roi": [
+      0.04,
+      0.16,
+      0.92,
+      0.62
+    ]
+  },
+  "n1_14": {
+    "roi": [
+      0.0,
+      0.12,
+      1.0,
+      0.64
+    ]
+  },
+  "n1_9": {
+    "roi": [
+      0.02,
+      0.18,
+      0.96,
+      0.56
+    ]
   }
 };
 
@@ -939,9 +963,17 @@ const SEGMENTS = {
         "k": "d",
         "img": "n8_6.6",
         "go": 0,
-        "t": "게이트 통과",
+        "t": "게이트 통과 후 왼쪽 긴 복도로 직진",
         "warn": "",
-        "stepsGoal": 0
+        "stepsGoal": 25,
+        "afterGo": -80,
+        "afterSteps": 3,
+        "afterTurnRange": [
+          -135,
+          -35
+        ],
+        "bendThumb": -1,
+        "afterHint": "왼쪽 긴 복도로 들어가 직진하세요"
       },
       {
         "k": "w",
@@ -1322,7 +1354,13 @@ const SEGMENTS = {
         "go": 75,
         "t": "오른쪽 접수처 홀로 들어가세요",
         "warn": "",
-        "stepsGoal": 0
+        "stepsGoal": 0,
+        "afterGo": -10,
+        "afterNeedFirstOk": true,
+        "afterSteps": 2,
+        "afterHoldMs": 1800,
+        "noWalk": true,
+        "afterHint": "바로 왼쪽이 냉장 접수처입니다"
       },
       {
         "k": "w",
@@ -1370,7 +1408,10 @@ const SEGMENTS = {
         "go": 0,
         "t": "냉장 접수처 도착! 고생하셨습니다 :)",
         "warn": "",
-        "stepsGoal": 0
+        "stepsGoal": 0,
+        "altImgs": [
+          "n1_9"
+        ]
       }
     ]
   },
@@ -1684,7 +1725,8 @@ const ROUTES = ROUTE_DEFS.map(r => {
     ...s,
     _segId: segId,
     _segStepIdx: idx,
-    img: EXCLUDED_SET.has(s.img) ? "" : s.img
+    img: EXCLUDED_SET.has(s.img) ? "" : s.img,
+    altImgs: Array.isArray(s.altImgs) ? s.altImgs.filter(ak => ak && !EXCLUDED_SET.has(ak)) : []
   })) : []));
   const visibleSteps = allSteps.filter(s => !s.hidden && !hiddenSet.has(`${s._segId}#${s._segStepIdx}`));
   return {
@@ -2562,11 +2604,19 @@ function prepareMatch(){
   if(route.steps[cur]&&route.steps[cur].img) loadFeat(route.steps[cur].img);
   for(let j=cur+1;j<=Math.min(route.steps.length-1,cur+CONFIG.LOOKAHEAD);j++){
     const s=route.steps[j];
-    if(s.img) cands.push(j);
+    if(s.img || (s.altImgs && s.altImgs.length)) cands.push(j);
     if(s.k==="e") break;
   }
-  cands.forEach(j=>loadFeat(route.steps[j].img));
-  const nx=route.steps[cur+CONFIG.LOOKAHEAD+1]; if(nx&&nx.img) loadFeat(nx.img);
+  cands.forEach(j=>{
+    const s=route.steps[j];
+    if(s.img) loadFeat(s.img);
+    if(s.altImgs) s.altImgs.forEach(ak=>loadFeat(ak));
+  });
+  const nx=route.steps[cur+CONFIG.LOOKAHEAD+1];
+  if(nx){
+    if(nx.img) loadFeat(nx.img);
+    if(nx.altImgs) nx.altImgs.forEach(ak=>loadFeat(ak));
+  }
 }
 
 async function checkMatch(){
@@ -2623,22 +2673,35 @@ async function checkMatch(){
 
     let loadedAny = false, missingImgKey = "", bestTh = CONFIG.MATCH_TH, bestM = 0, bestRatio = -1, winScore = -1;
     for(const j of cands){
-      const imgKey = route.steps[j].img;
-      const B=await loadFeat(imgKey);
-      if(!B||!B.length){ if(!missingImgKey) missingImgKey = imgKey; continue; }
-      loadedAny = true;
+      const candStep = route.steps[j];
       const isNext = (j===cur+1);
-      const lowTexScale = Math.min(A.length, B.length) < 350 ? 0.85 : 1;
-      const thFloor = isNext ? 10 : 18;
-      const th = Math.max(thFloor, Math.round((isNext ? CONFIG.MATCH_TH : CONFIG.MATCH_TH_SKIP) * getRoiScaleFactor(imgKey) * lowTexScale));
-      const res=matchScore(A,B);
-      const ratio = res.inl / th;
-      if(ratio > bestRatio || (ratio === bestRatio && (res.inl > best || (res.inl === best && res.m > bestM)))){
-        bestRatio = ratio; best = res.inl; bestTh = th; bestM = res.m;
+      const isNextArrive = isNext && candStep.k === "a";
+      const allowAlt = !isNextArrive || (
+        now - enterT >= Math.max(2000, CONFIG.ENTER_DELAY_MS) &&
+        (simMode || rawHeading == null || stepCount >= 2 || now - enterT >= 4000)
+      );
+      const keysToCheck = [];
+      if (candStep.img) keysToCheck.push({ key: candStep.img, isAlt: false });
+      if (allowAlt && Array.isArray(candStep.altImgs)) {
+        candStep.altImgs.forEach(ak => { if (ak && ak !== candStep.img) keysToCheck.push({ key: ak, isAlt: true }); });
       }
-      // 기준을 넘은 지점이 여러 곳이면 가장 잘 맞는 지점을 고름 (점수가 같으면 가까운 단계)
-      const score = res.inl / getRoiScaleFactor(imgKey);
-      if(res.inl>=th && score>winScore) { J=j; winModel=res.model; winScore=score; }
+      for (const { key: imgKey, isAlt } of keysToCheck) {
+        const B=await loadFeat(imgKey);
+        if(!B||!B.length){ if(!missingImgKey && !isAlt) missingImgKey = imgKey; continue; }
+        loadedAny = true;
+        const lowTexScale = Math.min(A.length, B.length) < 350 ? 0.85 : 1;
+        const arrScale = isNextArrive ? 0.85 : 1;
+        const thFloor = isNextArrive ? 8 : (isNext ? 10 : 18);
+        const th = Math.max(thFloor, Math.round((isNext ? CONFIG.MATCH_TH : CONFIG.MATCH_TH_SKIP) * getRoiScaleFactor(imgKey) * lowTexScale * arrScale));
+        const res=matchScore(A,B);
+        const ratio = res.inl / th;
+        if(ratio > bestRatio || (ratio === bestRatio && (res.inl > best || (res.inl === best && res.m > bestM)))){
+          bestRatio = ratio; best = res.inl; bestTh = th; bestM = res.m;
+        }
+        // 기준을 넘은 지점이 여러 곳이면 가장 잘 맞는 지점을 고름 (점수가 같으면 가까운 단계)
+        const score = res.inl / (getRoiScaleFactor(imgKey) * arrScale);
+        if(res.inl>=th && score>winScore) { J=j; winModel=isAlt ? null : res.model; winScore=score; }
+      }
     }
     // 지금 단계의 사진이 더 잘 맞으면 아직 이 지점에 있는 것이므로 넘어가지 않음
     let heldByCur = false;
@@ -2659,7 +2722,8 @@ async function checkMatch(){
       const pct=heldByCur ? Math.min(45, rawPct) : rawPct;
       $("meter").firstElementChild.style.width=pct+"%";
       $("meter").classList.toggle("hit",J>0);
-      $("nextBtn").classList.toggle("pulse", pct>=55 && cur<route.steps.length-1);
+      const arriveNear = afterPhase && route.steps[cur+1] && route.steps[cur+1].k === "a";
+      $("nextBtn").classList.toggle("pulse", (pct>=55 || arriveNear) && cur<route.steps.length-1);
       if(!autoOn){ $("meterTxt").textContent=TEXTS.matchOff; return; }
       const bi = window.__lastBrightInfo; const bTag = bi ? ` · 밝기 ${bi.mean}${bi.gain > 1.01 ? `(×${bi.gain})` : ''}` : ''; const diag = calibMode ? ` (점수 ${best}/${bestTh} · 후보쌍 ${bestM} · 특징점 ${A.length}${bTag})` : "";
       $("meterTxt").textContent = (J>0 ? TEXTS.matchHit : (pct>=55 ? TEXTS.matchMid : TEXTS.matchLow)) + diag;
@@ -3495,7 +3559,9 @@ function render(){
         }
         let trig = false;
         if (Array.isArray(st.afterTurnRange) && st.afterTurnRange.length === 2 && nowT - enterT >= 1400) {
-          if (turnFromBase >= st.afterTurnRange[0] && turnFromBase <= st.afterTurnRange[1]) trig = true;
+          const rMin = Math.min(st.afterTurnRange[0], st.afterTurnRange[1]);
+          const rMax = Math.max(st.afterTurnRange[0], st.afterTurnRange[1]);
+          if (turnFromBase >= rMin && turnFromBase <= rMax) trig = true;
         }
         if (st.afterReverseDeg && Math.abs(turnFromBase) >= st.afterReverseDeg) {
           if (stepCount >= 4 || nowT - enterT >= 4500) trig = true;
@@ -3509,7 +3575,10 @@ function render(){
         } else if (st.afterSteps && stepCount >= st.afterSteps) {
           trig = true;
         }
-        if (trig) afterPhase = true;
+        if (trig) {
+          afterPhase = true;
+          if (route.steps[cur+1] && route.steps[cur+1].k === "a") $("nextBtn").classList.add("pulse");
+        }
       }
       const useAfter = !calibMode && afterPhase && typeof st.afterGo === "number";
       const targetGo = useAfter ? st.afterGo : st.go;
