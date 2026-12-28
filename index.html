@@ -1016,7 +1016,7 @@ const SEGMENTS = {
       {
         "k": "d",
         "img": "m13_21",
-        "go": 70,
+        "go": 95,
         "t": "복도 끝 오른쪽 비상구(계단) 문",
         "warn": "",
         "stepsGoal": 0
@@ -1064,7 +1064,7 @@ const SEGMENTS = {
       {
         "k": "w",
         "img": "17_12",
-        "go": -3,
+        "go": 12,
         "t": "접수처를 지나 복도 끝까지 직진",
         "warn": "",
         "stepsGoal": 0
@@ -1101,7 +1101,7 @@ const SEGMENTS = {
       {
         "k": "w",
         "img": "m10_56",
-        "go": 95,
+        "go": 77,
         "t": "벽 앞 오른쪽 → 긴 복도 직진",
         "warn": "",
         "stepsGoal": 35
@@ -1133,10 +1133,18 @@ const SEGMENTS = {
       {
         "k": "d",
         "img": "m10_104.5",
-        "go": -70,
+        "go": 0,
         "t": "왼쪽으로 돌아 문 통과",
         "warn": "",
-        "stepsGoal": 0
+        "stepsGoal": 0,
+        "afterGo": 90,
+        "afterSteps": 3,
+        "afterTurnRange": [
+          35,
+          145
+        ],
+        "bendThumb": 1,
+        "afterHint": "오른쪽 '1' 엘리베이터 앞으로 이동하세요"
       },
       {
         "k": "e",
@@ -1152,7 +1160,11 @@ const SEGMENTS = {
         "go": 0,
         "t": "3층 내려서 정면의 회색 양문열고 계단 내려가기",
         "warn": "",
-        "stepsGoal": 0
+        "stepsGoal": 0,
+        "afterGo": 80,
+        "afterSteps": 12,
+        "afterReverseDeg": 125,
+        "afterHint": "왼쪽 흰 선 보행로 방향으로 이동하세요"
       },
       {
         "k": "s",
@@ -1200,7 +1212,17 @@ const SEGMENTS = {
         "go": 75,
         "t": "오른쪽으로 돌면 상온 접수처",
         "warn": "",
-        "stepsGoal": 0
+        "stepsGoal": 0,
+        "afterGo": 155,
+        "afterNeedFirstOk": true,
+        "afterSteps": 2,
+        "afterHoldMs": 1800,
+        "afterTurnRange": [
+          115,
+          180
+        ],
+        "noWalk": true,
+        "afterHint": "오른쪽 '상온 접수처' 문으로 들어가세요"
       }
     ]
   },
@@ -1748,6 +1770,7 @@ let scanCancelToken=0;
 
 // 걸음 수 및 도크 안전 화면 상태
 let stepCount=0, lastStepT=0, gravAvg=9.8;
+let afterPhase=false, firstOkAt=0, firstOkSteps=0, prevWasElevator=false, reanchorOnCurImg=false;
 let safeScreenActive=false, safeDismissedUntil=0, tiltDownSince=0;
 
 function syncToggleBtns(){
@@ -2095,9 +2118,13 @@ async function startCamera(){
   const v=$("cam"); v.srcObject=stream; await v.play();
 }
 
-function arrowSVG(go){
+function arrowSVG(go, bendDir = 0){
   let d, E, u;
-  if(Math.abs(go)>=150){
+  if(bendDir){
+    const s=bendDir>0?1:-1, x0=50-s*8, xTurn=x0+s*18, xEnd=50+s*32;
+    E=[xEnd,84]; u=[s,0];
+    d=`M${x0} 166 L${x0} 102 Q${x0} 84 ${xTurn} 84 L${xEnd-s*16} 84`;
+  }else if(Math.abs(go)>=150){
     const s=go>=0?1:-1, x0=50-s*17, x1=50+s*17;
     E=[x1,146]; u=[0,1];
     d=`M${x0} 166 L${x0} 92 A17 17 0 0 ${s>0?1:0} ${x1} 92 L${x1} ${E[1]-16}`;
@@ -2131,7 +2158,7 @@ function updateWalkUI() {
     return;
   }
   const st = route.steps[cur];
-  if (st.k === "a" || st.k === "e") {
+  if (st.k === "a" || st.k === "e" || st.noWalk) {
     $("walkBox").style.display = "none";
     return;
   }
@@ -2222,9 +2249,14 @@ function calcAutoBaseOffset(model) {
   return Math.max(-maxOff, Math.min(maxOff, rawDeg));
 }
 
-function showStep(autoBaseOffsetDeg = 0){
+function showStep(autoBaseOffsetDeg = 0, opts = {}){
   const st=route.steps[cur], n=route.steps.length, k=st.k;
   stepCount = 0;
+  afterPhase = false;
+  firstOkAt = 0;
+  firstOkSteps = 0;
+  prevWasElevator = !!opts.fromElevator;
+  reanchorOnCurImg = !!(opts.fromElevator && !opts.byAuto);
   tiltDownSince = 0;
   setSafeScreen(false);
 
@@ -2272,8 +2304,9 @@ function showStep(autoBaseOffsetDeg = 0){
     });
   }
   $("refArrow").style.display = isArrive ? "none":"block";
-  $("refArrow").innerHTML=arrowSVG(st.go);
-  $("refCap").textContent = isArrive ? "도착 지점" : (st.img ? `이 장면에서 → ${dirWord(st.go)}` : `현재 위치에서 → ${dirWord(st.go)}`);
+  $("refArrow").innerHTML=arrowSVG(st.go, st.bendThumb || 0);
+  const capDir = st.bendThumb ? `${dirWord(st.go)} 후 ${st.bendThumb > 0 ? "오른쪽" : "왼쪽"}` : dirWord(st.go);
+  $("refCap").textContent = isArrive ? "도착 지점" : (st.img ? `이 장면에서 → ${capDir}` : `현재 위치에서 → ${capDir}`);
 
   updateWalkUI();
 
@@ -2284,7 +2317,10 @@ function showStep(autoBaseOffsetDeg = 0){
   $("meter").style.display = cands.length ? "block":"none";
   $("meterTxt").textContent = !nx ? "" : (cands.length ? (simMode||!camOn ? TEXTS.matchNoCam : TEXTS.matchLow) : TEXTS.matchManual);
 
-  // 정면 기준(base) 설정: 매칭 좌표 오프셋이 있으면 자동 보정 반영
+  // 정면 기준(base) 설정: 엘리베이터 하차 직후에는 센서 스무딩 지연 없이 즉시 현재 정면으로 동기화
+  if (prevWasElevator && !simMode && rawHeading != null) {
+    smooth = rawHeading;
+  }
   base = smooth != null ? (smooth - autoBaseOffsetDeg + 360) % 360 : null;
   enterT=performance.now();
 }
@@ -2550,6 +2586,27 @@ async function checkMatch(){
     const A=feats(v,0,0,v.videoWidth,v.videoHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,null);
     liveA = A;
     const myCur=cur; let best=0, J=-1, winModel=null;
+
+    // 엘리베이터 안에서 수동으로 '다음'을 눌렀을 때, 하차 후 실제 현재 단계 장면이 인식되면 정면(base)을 1회 자동 재동기화
+    if (reanchorOnCurImg && route.steps[myCur] && route.steps[myCur].img) {
+      const curKey0 = route.steps[myCur].img;
+      const Bc = await loadFeat(curKey0);
+      if (cur === myCur && Bc && Bc.length) {
+        const rc = matchScore(A, Bc);
+        const thc = Math.max(10, Math.round(CONFIG.MATCH_TH * 0.85 * getRoiScaleFactor(curKey0)));
+        if (rc.inl >= thc) {
+          reanchorOnCurImg = false;
+          if (!simMode && rawHeading != null) smooth = rawHeading;
+          if (smooth != null) {
+            const offC = calcAutoBaseOffset(rc.model);
+            base = (smooth - offC + 360) % 360;
+            afterPhase = false;
+            firstOkAt = 0;
+            firstOkSteps = 0;
+          }
+        }
+      }
+    }
 
     // 옵션 1: 출발 지점(0단계)에서 시작 직후 실제로 출발 지점 사진을 보고 있는지 빠르게 확인
     if (autoStartScanPending && cur === 0 && !autoStartStep0Matched && route.steps[0] && route.steps[0].img) {
@@ -3384,7 +3441,7 @@ document.addEventListener("visibilitychange", () => {
 $("refBox").onclick=()=>{
   const st=route.steps[cur]; if(!st.img) return;
   setImgWithFallback($("bigImg"), st.img);
-  $("bigArrow").innerHTML=arrowSVG(st.go);
+  $("bigArrow").innerHTML=arrowSVG(st.go, st.bendThumb || 0);
   $("bigArrow").style.display=st.k==="a"?"none":"block";
   $("big").style.display="flex";
 };
@@ -3399,9 +3456,11 @@ function toast(msg,undo){
 function jumpTo(j, byAuto, matchModel = null){
   if(j<=cur||j>route.steps.length-1) return;
   cancelAutoStartScan();
-  const from=cur; cur=j;
+  const from=cur;
+  const fromElev = !!(route && route.steps[from] && route.steps[from].k === "e");
+  cur=j;
   const offsetDeg = byAuto ? calcAutoBaseOffset(matchModel) : 0;
-  showStep(offsetDeg);
+  showStep(offsetDeg, { fromElevator: fromElev, byAuto });
   if(byAuto){
     undoTo=from;
     if(navigator.vibrate) navigator.vibrate(60);
@@ -3426,12 +3485,46 @@ function render(){
       $("calibLive").textContent = `회전: ${turn > 0 ? "+" : ""}${turn}° · ${stepCount}걸음`;
     }
     if(st.k!=="a"){
-      const delta=norm180(base+st.go-smooth);
-      const shown = Math.abs(delta)<=100 ? delta : (Math.abs(delta)>=170 ? (st.go<0?-100:100) : Math.sign(delta)*100);
+      const nowT = performance.now();
+      const turnFromBase = norm180(smooth - base);
+      if (!calibMode && typeof st.afterGo === "number" && !afterPhase) {
+        const d1 = norm180(base + st.go - smooth);
+        if (Math.abs(d1) <= 28 && !firstOkAt) {
+          firstOkAt = nowT;
+          firstOkSteps = stepCount;
+        }
+        let trig = false;
+        if (Array.isArray(st.afterTurnRange) && st.afterTurnRange.length === 2 && nowT - enterT >= 1400) {
+          if (turnFromBase >= st.afterTurnRange[0] && turnFromBase <= st.afterTurnRange[1]) trig = true;
+        }
+        if (st.afterReverseDeg && Math.abs(turnFromBase) >= st.afterReverseDeg) {
+          if (stepCount >= 4 || nowT - enterT >= 4500) trig = true;
+        }
+        if (st.afterNeedFirstOk) {
+          if (firstOkAt > 0) {
+            const needSteps = st.afterSteps || 2;
+            const holdMs = st.afterHoldMs || 1800;
+            if ((stepCount - firstOkSteps) >= needSteps || (nowT - firstOkAt) >= holdMs) trig = true;
+          }
+        } else if (st.afterSteps && stepCount >= st.afterSteps) {
+          trig = true;
+        }
+        if (trig) afterPhase = true;
+      }
+      const useAfter = !calibMode && afterPhase && typeof st.afterGo === "number";
+      const targetGo = useAfter ? st.afterGo : st.go;
+      const delta=norm180(base+targetGo-smooth);
+      const shown = Math.abs(delta)<=100 ? delta : (Math.abs(delta)>=170 ? (targetGo<0?-100:100) : Math.sign(delta)*100);
       $("arrow").style.transform=`rotate(${shown}deg)`;
       const ok=Math.abs(delta)<(CONFIG.OK_ANGLE_TOLERANCE||22);
       $("arrow").classList.toggle("ok",ok);
-      $("hint").textContent= ok ? TEXTS.dirOk : (Math.abs(delta)>=150 ? TEXTS.dirBack : (delta>0 ? TEXTS.dirRight : TEXTS.dirLeft));
+      if (useAfter && st.afterHint) {
+        $("hint").textContent = ok
+          ? `✓ ${st.afterHint}`
+          : (Math.abs(delta)>=150 ? `↻ 뒤로 돌아 ${st.afterHint}` : (delta>0 ? `${st.afterHint} ▶` : `◀ ${st.afterHint}`));
+      } else {
+        $("hint").textContent= ok ? TEXTS.dirOk : (Math.abs(delta)>=150 ? TEXTS.dirBack : (delta>0 ? TEXTS.dirRight : TEXTS.dirLeft));
+      }
     }
   }else{
     if (calibMode) $("calibLive").textContent = `회전: 대기 · ${stepCount}걸음`;
@@ -3442,8 +3535,8 @@ function render(){
 }
 
 $("reanchor").onclick=()=>{
-  const h = simMode ? +$("simrange").value : smooth;
-  if(h!=null){ base=h; if(navigator.vibrate) navigator.vibrate(20); toast("지금 바라보는 방향을 사진 정면으로 맞췄어요",false);}
+  const h = simMode ? +$("simrange").value : (rawHeading != null ? (smooth = rawHeading) : smooth);
+  if(h!=null){ base=h; afterPhase=false; firstOkAt=0; firstOkSteps=stepCount; reanchorOnCurImg=false; if(navigator.vibrate) navigator.vibrate(20); toast("지금 바라보는 방향을 사진 정면으로 맞췄어요",false);}
 };
 $("nextBtn").onclick=()=>{ cancelAutoStartScan(); if(cur<route.steps.length-1){jumpTo(cur+1,false);} else {cur=0;showStep(0);} };
 $("prev").onclick=()=>{ cancelAutoStartScan(); if(cur>0){cur--;showStep(0);} };
