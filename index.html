@@ -554,8 +554,9 @@ const CONFIG = {
   "LIVE_FEAT_MAX": 450,
   "ENTER_DELAY_MS": 1400,
   "AUTO_BASE_CORRECT": true,
+  "CONTINUOUS_BASE_SYNC": true,
   "CAMERA_HFOV": 58,
-  "MAX_BASE_OFFSET": 28,
+  "MAX_BASE_OFFSET": 34,
   "STEP_DETECT_ON": true,
   "STEP_ACCEL_TH": 1.35,
   "SAFE_SCREEN_ON": true,
@@ -1812,7 +1813,7 @@ let scanCancelToken=0;
 
 // 걸음 수 및 도크 안전 화면 상태
 let stepCount=0, lastStepT=0, gravAvg=9.8;
-let afterPhase=false, firstOkAt=0, firstOkSteps=0, prevWasElevator=false, reanchorOnCurImg=false;
+let afterPhase=false, firstOkAt=0, firstOkSteps=0, prevWasElevator=false, reanchorOnCurImg=false, curBaseAnchored=false, manualReanchored=false, lastBaseSyncT=0;
 let safeScreenActive=false, safeDismissedUntil=0, tiltDownSince=0;
 
 function syncToggleBtns(){
@@ -2286,7 +2287,7 @@ function calcAutoBaseOffset(model) {
   const refCenterX = s * 0.5 + tx; // 카메라 중앙(0.5)이 레퍼런스 사진에서 가리키는 x 위치(0~1)
   if (!Number.isFinite(refCenterX)) return 0;
   const hfov = CONFIG.CAMERA_HFOV || 58;
-  const maxOff = CONFIG.MAX_BASE_OFFSET || 28;
+  const maxOff = CONFIG.MAX_BASE_OFFSET || 34;
   const rawDeg = (refCenterX - 0.5) * hfov;
   return Math.max(-maxOff, Math.min(maxOff, rawDeg));
 }
@@ -2299,6 +2300,9 @@ function showStep(autoBaseOffsetDeg = 0, opts = {}){
   firstOkSteps = 0;
   prevWasElevator = !!opts.fromElevator;
   reanchorOnCurImg = !!(opts.fromElevator && !opts.byAuto);
+  curBaseAnchored = !!opts.byAuto;
+  manualReanchored = false;
+  lastBaseSyncT = 0;
   tiltDownSince = 0;
   setSafeScreen(false);
 
@@ -2359,11 +2363,18 @@ function showStep(autoBaseOffsetDeg = 0, opts = {}){
   $("meter").style.display = cands.length ? "block":"none";
   $("meterTxt").textContent = !nx ? "" : (cands.length ? (simMode||!camOn ? TEXTS.matchNoCam : TEXTS.matchLow) : TEXTS.matchManual);
 
-  // 정면 기준(base) 설정: 엘리베이터 하차 직후에는 센서 스무딩 지연 없이 즉시 현재 정면으로 동기화
+  // 정면 기준(base) 설정: 프레임 캡처 시점 헤딩 또는 코너 연속 기준각을 사용해 스무딩 지연 오차 제거
   if (prevWasElevator && !simMode && rawHeading != null) {
     smooth = rawHeading;
   }
-  base = smooth != null ? (smooth - autoBaseOffsetDeg + 360) % 360 : null;
+  if (typeof opts.explicitBase === "number" && Number.isFinite(opts.explicitBase)) {
+    base = (opts.explicitBase % 360 + 360) % 360;
+  } else {
+    const refH = (typeof opts.captureHeading === "number" && Number.isFinite(opts.captureHeading))
+      ? opts.captureHeading
+      : (!simMode && rawHeading != null ? rawHeading : smooth);
+    base = refH != null ? (refH - autoBaseOffsetDeg + 360) % 360 : null;
+  }
   enterT=performance.now();
 }
 
@@ -2514,6 +2525,34 @@ function showStep(autoBaseOffsetDeg = 0, opts = {}){
         }
       }
     }
+    // 전체 인라이어 최소자승(Least-Squares) 재피팅으로 보행 중 비스듬한 매칭 시 정면(base) 각도 오차 최소화
+    if (bestModel && best >= 4) {
+      const s0 = bestModel[0], tx0 = bestModel[1], ty0 = bestModel[2];
+      let sumAx = 0, sumAy = 0, sumBx = 0, sumBy = 0, cnt = 0;
+      const inliers = [];
+      for (const pair of M) {
+        const a = pair[0], b = pair[1];
+        const ex = s0 * a.x + tx0 - b.x, ey = s0 * a.y + ty0 - b.y;
+        if (ex * ex + ey * ey < 0.035 * 0.035) {
+          inliers.push(pair);
+          sumAx += a.x; sumAy += a.y; sumBx += b.x; sumBy += b.y;
+          cnt++;
+        }
+      }
+      if (cnt >= 4) {
+        const mxA = sumAx / cnt, myA = sumAy / cnt, mxB = sumBx / cnt, myB = sumBy / cnt;
+        let varA = 0, covAB = 0;
+        for (const [a, b] of inliers) {
+          const dax = a.x - mxA, day = a.y - myA;
+          varA += dax * dax + day * day;
+          covAB += dax * (b.x - mxB) + day * (b.y - myB);
+        }
+        if (varA > 1e-4) {
+          const sRef = Math.max(0.4, Math.min(2.5, covAB / varA));
+          bestModel = [sRef, mxB - sRef * mxA, myB - sRef * myA];
+        }
+      }
+    }
     return { inl: best, m: M.length, model: bestModel };
   };
   // 1차 고속 필터링용 균일 샘플링 (3단계 피라미드 분포 유지)
@@ -2632,44 +2671,13 @@ async function checkMatch(){
   busy=true;
   let shouldRunAutoMid = false;
   let liveA = null;
+  let liveFrameH = null;
   try{
+    const frameH = simMode ? +$("simrange").value : (rawHeading != null ? rawHeading : smooth);
     const A=feats(v,0,0,v.videoWidth,v.videoHeight,CONFIG.LIVE_FEAT_W,CONFIG.LIVE_FEAT_MAX,null);
     liveA = A;
+    liveFrameH = frameH;
     const myCur=cur; let best=0, J=-1, winModel=null;
-
-    // 엘리베이터 안에서 수동으로 '다음'을 눌렀을 때, 하차 후 실제 현재 단계 장면이 인식되면 정면(base)을 1회 자동 재동기화
-    if (reanchorOnCurImg && route.steps[myCur] && route.steps[myCur].img) {
-      const curKey0 = route.steps[myCur].img;
-      const Bc = await loadFeat(curKey0);
-      if (cur === myCur && Bc && Bc.length) {
-        const rc = matchScore(A, Bc);
-        const thc = Math.max(10, Math.round(CONFIG.MATCH_TH * 0.85 * getRoiScaleFactor(curKey0)));
-        if (rc.inl >= thc) {
-          reanchorOnCurImg = false;
-          if (!simMode && rawHeading != null) smooth = rawHeading;
-          if (smooth != null) {
-            const offC = calcAutoBaseOffset(rc.model);
-            base = (smooth - offC + 360) % 360;
-            afterPhase = false;
-            firstOkAt = 0;
-            firstOkSteps = 0;
-          }
-        }
-      }
-    }
-
-    // 옵션 1: 출발 지점(0단계)에서 시작 직후 실제로 출발 지점 사진을 보고 있는지 빠르게 확인
-    if (autoStartScanPending && cur === 0 && !autoStartStep0Matched && route.steps[0] && route.steps[0].img) {
-      const B0 = await loadFeat(route.steps[0].img);
-      if (B0 && B0.length) {
-        const s0 = matchScore(A, B0).inl;
-        const th0 = Math.max(9, Math.round(CONFIG.MATCH_TH * 0.8 * getRoiScaleFactor(route.steps[0].img)));
-        if (s0 >= th0) {
-          autoStartStep0Matched = true;
-          autoStartScanPending = false;
-        }
-      }
-    }
 
     let loadedAny = false, missingImgKey = "", bestTh = CONFIG.MATCH_TH, bestM = 0, bestRatio = -1, winScore = -1;
     for(const j of cands){
@@ -2703,12 +2711,80 @@ async function checkMatch(){
         if(res.inl>=th && score>winScore) { J=j; winModel=isAlt ? null : res.model; winScore=score; }
       }
     }
-    // 지금 단계의 사진이 더 잘 맞으면 아직 이 지점에 있는 것이므로 넘어가지 않음
+
+    // 현재 단계 사진 매칭 (1회 통합 계산): 조기 전환 방지(heldByCur) + 출발점 확인 + 보행 중 정면(base) 실시간 재동기화
     let heldByCur = false;
-    if(J>0 && route.steps[myCur].img){
-      const curKey = route.steps[myCur].img;
+    const curStep = route.steps[myCur];
+    const curKey = curStep && curStep.img;
+    const wantStep0Check = autoStartScanPending && myCur === 0 && !autoStartStep0Matched;
+    const wantBaseSync = (
+      CONFIG.CONTINUOUS_BASE_SYNC !== false &&
+      !calibMode &&
+      !simMode &&
+      !manualReanchored &&
+      !afterPhase &&
+      curStep &&
+      curStep.k !== "a" &&
+      curStep.k !== "e" &&
+      frameH != null &&
+      (!curBaseAnchored ? stepCount <= 24 : (stepCount <= 12 && now - lastBaseSyncT >= 700))
+    );
+    if (curKey && (J > 0 || reanchorOnCurImg || wantStep0Check || wantBaseSync)) {
       const C = await loadFeat(curKey);
-      if(cur===myCur && C && C.length && matchScore(A,C).inl / getRoiScaleFactor(curKey) > winScore) { J=-1; winModel=null; heldByCur=true; }
+      if (cur === myCur && C && C.length) {
+        const curRes = matchScore(A, C);
+        const curRoiScale = getRoiScaleFactor(curKey);
+        if (wantStep0Check) {
+          const th0 = Math.max(9, Math.round(CONFIG.MATCH_TH * 0.8 * curRoiScale));
+          if (curRes.inl >= th0) {
+            autoStartStep0Matched = true;
+            autoStartScanPending = false;
+          }
+        }
+        if (J > 0 && curRes.inl / curRoiScale > winScore) {
+          J = -1;
+          winModel = null;
+          heldByCur = true;
+        }
+        // 다음 지점으로 넘어가는 프레임이 아닐 때(J < 0) 현재 거점 사진으로 틀어진 정면 기준(base) 재동기화
+        if (J < 0 && frameH != null) {
+          if (reanchorOnCurImg) {
+            const thc = Math.max(10, Math.round(CONFIG.MATCH_TH * 0.85 * curRoiScale));
+            if (curRes.inl >= thc) {
+              reanchorOnCurImg = false;
+              curBaseAnchored = true;
+              lastBaseSyncT = now;
+              if (!simMode && rawHeading != null) smooth = rawHeading;
+              const offC = calcAutoBaseOffset(curRes.model);
+              base = (frameH - offC + 360) % 360;
+              afterPhase = false;
+              firstOkAt = 0;
+              firstOkSteps = 0;
+            }
+          } else if (wantBaseSync && curRes.model) {
+            if (!curBaseAnchored) {
+              const thFirst = Math.max(10, Math.round(CONFIG.MATCH_TH * 0.9 * curRoiScale));
+              if (curRes.inl >= thFirst) {
+                const offC = calcAutoBaseOffset(curRes.model);
+                base = (frameH - offC + 360) % 360;
+                curBaseAnchored = true;
+                lastBaseSyncT = now;
+              }
+            } else {
+              const thRefine = Math.max(13, Math.round(CONFIG.MATCH_TH * 1.15 * curRoiScale));
+              if (curRes.inl >= thRefine && curRes.model[0] >= 0.6 && curRes.model[0] <= 1.65 && base != null) {
+                const offC = calcAutoBaseOffset(curRes.model);
+                const candBase = (frameH - offC + 360) % 360;
+                const diff = norm180(candBase - base);
+                lastBaseSyncT = now;
+                if (Math.abs(diff) >= 3.0 && Math.abs(diff) <= 55) {
+                  base = (base + diff * 0.45 + 360) % 360;
+                }
+              }
+            }
+          }
+        }
+      }
     }
     if(cur!==myCur) return;
     if (cands.length) {
@@ -2732,7 +2808,7 @@ async function checkMatch(){
       if(J===hitJ) hitN++; else { hitJ=J; hitN=1; }
       if(hitN>=CONFIG.HIT_STREAK) {
         autoStartScanPending = false;
-        jumpTo(J, true, winModel);
+        jumpTo(J, true, winModel, frameH);
         return;
       }
     } else if (now-enterT>=CONFIG.ENTER_DELAY_MS) {
@@ -2755,7 +2831,7 @@ async function checkMatch(){
   } finally { busy=false; }
 
   if (shouldRunAutoMid && liveA) {
-    await runAutoMidScan(liveA);
+    await runAutoMidScan(liveA, liveFrameH);
   }
 }
 
@@ -2876,7 +2952,8 @@ async function scanCandidatePool(A, pool, opts = {}) {
       score: res.inl,
       th,
       pct: Math.min(100, Math.round((res.inl / th) * 100)),
-      model: res.model
+      model: res.model,
+      captureHeading: opts.captureHeading ?? null
     });
     await yieldUI();
   }
@@ -2902,7 +2979,7 @@ function applyRecoveryChoice(cand, labelPrefix = "✓ 위치 확인!") {
   routeIdx = cand.rIdx;
   route = ROUTES[routeIdx];
   cur = cand.sIdx;
-  showStep(offsetDeg);
+  showStep(offsetDeg, { byAuto: true, captureHeading: cand.captureHeading });
   if (navigator.vibrate) navigator.vibrate([65, 35, 65]);
   const corrNote = Math.abs(offsetDeg) >= 6 ? ` · 정면 ${offsetDeg > 0 ? "+" : ""}${Math.round(offsetDeg)}° 보정` : "";
   const stepTag = calibMode ? ` (${cur + 1}/${route.steps.length}단계)` : "";
@@ -2953,7 +3030,7 @@ $("midConfirmDismissBtn").onclick = () => {
   toast("출발점 기준으로 안내를 계속합니다. (필요시 상단 '길 잃음' 버튼 사용)", false);
 };
 
-async function runAutoMidScan(liveA) {
+async function runAutoMidScan(liveA, captureHeading = null) {
   if (!autoStartScanPending || busy || safeScreenActive || isElVisible($("lostModal"))) return;
   const pool = getCandidatePoolFor("route", { excludeStep0: true });
   if (!pool.length) { autoStartScanPending = false; return; }
@@ -2963,6 +3040,7 @@ async function runAutoMidScan(liveA) {
     const startCur = cur;
     const res = await scanCandidatePool(liveA, pool, {
       threshold: CONFIG.LOST_MATCH_TH || 13,
+      captureHeading,
       isCancelled: () => !autoStartScanPending || cur !== startCur || isElVisible($("lostModal")) || safeScreenActive,
       onProgress: (done, total) => {
         if (autoStartScanPending && cur === startCur) {
@@ -3086,9 +3164,11 @@ async function checkLostMatch() {
       $("lostScanProgress").textContent = "비교할 사진 거점이 없습니다.";
       return;
     }
+    const lostFrameH = simMode ? +$("simrange").value : (rawHeading != null ? rawHeading : smooth);
     const A = feats(v, 0, 0, v.videoWidth, v.videoHeight, CONFIG.LIVE_FEAT_W, CONFIG.LIVE_FEAT_MAX, null);
     const res = await scanCandidatePool(A, pool, {
       threshold: CONFIG.LOST_MATCH_TH || 13,
+      captureHeading: lostFrameH,
       isCancelled: () => !isElVisible($("lostModal")),
       onProgress: (done, total) => {
         $("lostScanProgress").textContent = `현재 위치 고속 탐색 중… (${done}/${total})`;
@@ -3364,9 +3444,10 @@ $("calibToggleBtn").onclick = () => {
 };
 
 $("calibAnchorBtn").onclick = () => {
-  const h = simMode ? +$("simrange").value : smooth;
+  const h = simMode ? +$("simrange").value : (rawHeading != null ? (smooth = rawHeading) : smooth);
   if (h == null) return toast("방향 센서 값을 아직 읽지 못했습니다", false);
   base = h;
+  manualReanchored = true;
   if (navigator.vibrate) navigator.vibrate(25);
   toast("1️⃣ 사진 정면 기준(0°)을 현재 방향으로 잡았어요. 이제 가야 할 통로를 바라보고 2️⃣번을 누르세요.", false);
 };
@@ -3511,28 +3592,61 @@ $("refBox").onclick=()=>{
 };
 $("big").onclick=()=>{ $("big").style.display="none"; };
 
-let toastT=null, undoTo=null;
+let toastT=null, undoTo=null, undoBase=null, undoAnchored=false;
 function toast(msg,undo){
   $("toastText").textContent=msg; $("undo").style.display=undo?"block":"none";
   $("toast").style.display="flex"; clearTimeout(toastT); toastT=setTimeout(()=>$("toast").style.display="none",4500);
 }
 
-function jumpTo(j, byAuto, matchModel = null){
+function jumpTo(j, byAuto, matchModel = null, captureHeading = null){
   if(j<=cur||j>route.steps.length-1) return;
   cancelAutoStartScan();
   const from=cur;
-  const fromElev = !!(route && route.steps[from] && route.steps[from].k === "e");
+  const prevBase = base;
+  const prevAnchored = curBaseAnchored;
+  const prevSt = route && route.steps[from];
+  const nextSt = route && route.steps[j];
+  const fromElev = !!(prevSt && prevSt.k === "e");
+  const liveH = captureHeading != null ? captureHeading : (simMode ? +$("simrange").value : (rawHeading != null ? rawHeading : smooth));
+
+  // 보행 중 코너를 다 돌기 전에 수동으로 '다음 ▶'을 눌렀을 때 이전 기준각+회전각을 승계해 방향 뒤틀림 방지
+  let explicitBase = null;
+  if (!byAuto && j === from + 1 && !calibMode && !simMode && !fromElev && prevBase != null && liveH != null && prevSt && nextSt && nextSt.k !== "a") {
+    const directSeq = prevSt._segId && prevSt._segId === nextSt._segId && nextSt._segStepIdx === prevSt._segStepIdx + 1;
+    const canChain = prevSt.k !== "e" && prevSt.k !== "s" && !prevSt.afterReverseDeg && (directSeq || typeof prevSt.afterGo === "number");
+    if (canChain) {
+      const prevEffGo = typeof prevSt.afterGo === "number" ? prevSt.afterGo : (+prevSt.go || 0);
+      const chainBase = (prevBase + prevEffGo + 360) % 360;
+      const turnErr = Math.abs(norm180(liveH - chainBase));
+      if (Math.abs(prevEffGo) >= 30 && turnErr > 35) {
+        explicitBase = chainBase;
+      } else if (prevAnchored && turnErr <= 35) {
+        explicitBase = (chainBase + norm180(liveH - chainBase) * 0.35 + 360) % 360;
+      }
+    }
+  }
+
   cur=j;
   const offsetDeg = byAuto ? calcAutoBaseOffset(matchModel) : 0;
-  showStep(offsetDeg, { fromElevator: fromElev, byAuto });
+  showStep(offsetDeg, { fromElevator: fromElev, byAuto, captureHeading: liveH, explicitBase });
   if(byAuto){
     undoTo=from;
+    undoBase=prevBase;
+    undoAnchored=prevAnchored;
     if(navigator.vibrate) navigator.vibrate(60);
     const corrNote = Math.abs(offsetDeg) >= 6 ? ` (정면 각도 ${offsetDeg > 0 ? "+" : ""}${Math.round(offsetDeg)}° 자동 보정)` : "";
     toast((j-from>1 ? (calibMode ? `✓ 지금 위치를 찾아 ${j-from}단계 앞으로 이동했어요` : "✓ 지금 위치를 찾아 안내를 갱신했어요") : "✓ 다음 지점 확인! 이동합니다") + corrNote, true);
   }
 }
-$("undo").onclick=()=>{ const to = undoTo!=null ? undoTo : cur-1; if(to>=0){cur=to; undoTo=null; showStep(0); $("toast").style.display="none";} };
+$("undo").onclick=()=>{
+  const to = undoTo!=null ? undoTo : cur-1;
+  if(to>=0){
+    const rb = undoBase, ra = undoAnchored;
+    cur=to; undoTo=null; undoBase=null; undoAnchored=false;
+    showStep(0, rb != null ? { explicitBase: rb, byAuto: ra } : {});
+    $("toast").style.display="none";
+  }
+};
 
 function render(){
   if(isElVisible($("hud"))) {
@@ -3605,7 +3719,7 @@ function render(){
 
 $("reanchor").onclick=()=>{
   const h = simMode ? +$("simrange").value : (rawHeading != null ? (smooth = rawHeading) : smooth);
-  if(h!=null){ base=h; afterPhase=false; firstOkAt=0; firstOkSteps=stepCount; reanchorOnCurImg=false; if(navigator.vibrate) navigator.vibrate(20); toast("지금 바라보는 방향을 사진 정면으로 맞췄어요",false);}
+  if(h!=null){ base=h; manualReanchored=true; curBaseAnchored=true; afterPhase=false; firstOkAt=0; firstOkSteps=stepCount; reanchorOnCurImg=false; if(navigator.vibrate) navigator.vibrate(20); toast("지금 바라보는 방향을 사진 정면으로 맞췄어요",false);}
 };
 $("nextBtn").onclick=()=>{ cancelAutoStartScan(); if(cur<route.steps.length-1){jumpTo(cur+1,false);} else {cur=0;showStep(0);} };
 $("prev").onclick=()=>{ cancelAutoStartScan(); if(cur>0){cur--;showStep(0);} };
